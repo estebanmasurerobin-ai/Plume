@@ -51,6 +51,11 @@ final class PlumeSchemeHandler: NSObject, WKURLSchemeHandler {
         if let r = html.range(of: old), !html[r.lowerBound...].prefix(200).contains("viewport-fit") {
             html.replaceSubrange(r, with: "width=device-width,initial-scale=1,viewport-fit=cover\"")
         }
+        // Marge du haut réglable par l'app : sur Mac, la place des boutons de la fenêtre (--app-sat).
+        if let re = try? NSRegularExpression(pattern: "env\\(safe-area-inset-top(\\s*,\\s*0(px)?)?\\)") {
+            html = re.stringByReplacingMatches(in: html, range: NSRange(html.startIndex..., in: html),
+                                               withTemplate: "var(--app-sat,env(safe-area-inset-top,0px))")
+        }
         return Data(html.utf8)
     }
 

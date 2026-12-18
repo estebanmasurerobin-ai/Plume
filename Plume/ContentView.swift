@@ -40,12 +40,11 @@ struct ContentView: View {
         ZStack(alignment: .top) {
             model.pageColor.ignoresSafeArea()
             #if os(macOS)
-            // Mac : la page commence sous la zone des boutons rouge/orange/vert, sur la couleur de la page.
-            VStack(spacing: 0) {
-                Color.clear.frame(height: 28)
-                PlumeWebView(model: model)
-            }
-            .ignoresSafeArea()
+            // Mac : la page va jusqu'en haut, sous les boutons rouge/orange/vert (barre de titre transparente).
+            // Elle descend ses barres de 20 pt (juste sous les boutons) grâce à --app-sat (voir plume-bridge.js).
+            PlumeWebView(model: model)
+                .ignoresSafeArea()
+            .background(WindowStyler(color: model.pageColor))
             #else
             // iPhone/iPad : la page va d'un bord à l'autre ; elle place elle-même ses barres
             // avec env(safe-area-inset-*) (encoche, Dynamic Island, coins arrondis, barre d'accueil).
@@ -58,3 +57,30 @@ struct ContentView: View {
         #endif
     }
 }
+
+#if os(macOS)
+/// Barre de titre du Mac transparente, sur la couleur du haut de la page (jamais de bande noire).
+private struct WindowStyler: NSViewRepresentable {
+    let color: Color
+
+    func makeNSView(context: Context) -> NSView {
+        let v = NSView()
+        DispatchQueue.main.async { apply(to: v.window) }
+        return v
+    }
+
+    func updateNSView(_ v: NSView, context: Context) {
+        DispatchQueue.main.async { apply(to: v.window) }
+    }
+
+    private func apply(to window: NSWindow?) {
+        guard let w = window else { return }
+        w.titlebarAppearsTransparent = true
+        w.titleVisibility = .hidden
+        w.styleMask.insert(.fullSizeContentView)
+        w.isOpaque = true
+        w.backgroundColor = NSColor(color)
+        w.titlebarSeparatorStyle = .none
+    }
+}
+#endif

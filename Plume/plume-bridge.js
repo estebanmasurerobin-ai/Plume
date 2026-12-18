@@ -9,6 +9,15 @@
   const isMac = /Macintosh/.test(navigator.userAgent) && !('ontouchend' in document);
   window.plumeApp = { native: true, platform: isMac ? 'mac' : 'ios' };
   document.documentElement.classList.add('plume-app');
+  if (isMac) document.documentElement.classList.add('plume-mac');
+
+  /* Styles propres à l'app :
+     - Mac : la fenêtre n'a plus de barre de titre opaque, la page descend ses barres sous les boutons de la fenêtre.
+     - Bibliothèque : le halo de couleur monte jusqu'en haut de l'écran (pas de bande unie sous l'heure). */
+  const css = document.createElement('style');
+  css.textContent = `html.plume-mac{--app-sat:20px}
+html.plume-app body.lib-open #status-band{display:none!important}`;
+  document.documentElement.appendChild(css);
 
   /* ---------- Réponses de l'app ---------- */
   let n = 0;
@@ -118,24 +127,39 @@
   /* ---------- Impression système ---------- */
   window.print = () => H.plumePrint.postMessage({});
 
-  /* ---------- Couleur de fond de la page → zones autour (heure, batterie, barre de titre du Mac) ---------- */
+  /* ---------- Couleur du haut de la page → zones autour (heure, batterie, barre de titre du Mac) ----------
+     On empile les fonds (semi-transparents compris) de ce qui est affiché tout en haut, au milieu,
+     par-dessus la couleur de fond --bg : c'est la couleur que l'œil voit juste sous la barre de titre. */
   let last = '', probe = null;
-  const report = () => {
-    if (!document.body) return;
+  const parse = c => { const m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return null;
+    const v = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
+  const topColor = () => {
     if (!probe) {
       probe = document.createElement('div');
       probe.setAttribute('aria-hidden', 'true');
       probe.style.cssText = 'position:fixed;width:0;height:0;pointer-events:none;visibility:hidden;background:var(--bg,Canvas)';
       document.body.appendChild(probe);
     }
-    const c = getComputedStyle(probe).backgroundColor;
-    if (c && c !== last && !/rgba\(.*,\s*0\)$/.test(c)) { last = c; H.plumeColor.postMessage({ c }); }
+    let base = parse(getComputedStyle(probe).backgroundColor) || { r: 255, g: 255, b: 255, a: 1 };
+    const stack = (document.elementsFromPoint(innerWidth / 2, 1) || []).filter(el => el !== probe);
+    for (let i = stack.length - 1; i >= 0; i--) {
+      const c = parse(getComputedStyle(stack[i]).backgroundColor);
+      if (!c || c.a === 0) continue;
+      base = { r: c.r * c.a + base.r * (1 - c.a), g: c.g * c.a + base.g * (1 - c.a), b: c.b * c.a + base.b * (1 - c.a), a: 1 };
+    }
+    return `rgb(${Math.round(base.r)}, ${Math.round(base.g)}, ${Math.round(base.b)})`;
+  };
+  const report = () => {
+    if (!document.body) return;
+    let c; try { c = topColor(); } catch (e) { return; }
+    if (c && c !== last) { last = c; H.plumeColor.postMessage({ c }); }
   };
   const start = () => {
     report();
     new MutationObserver(() => setTimeout(report, 30)).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-section'] });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(report, 60));
-    setInterval(report, 2000);
+    setInterval(report, 700);
+    addEventListener('click', () => setTimeout(report, 350), true);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
