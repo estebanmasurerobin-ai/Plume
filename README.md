@@ -43,3 +43,12 @@ elle dure un an et peut s'installer sans câble via TestFlight.
 Le dossier `Web/` est une copie de l'artifact Plume publié (`index.html`, `pdfjs/`, `pyodide/`).
 Pour une nouvelle version de Plume, on remplace `Web/index.html` (et les autres fichiers s'ils ont changé),
 puis on relance ▶︎ dans Xcode.
+
+## Versions
+
+- **1.1** (18 déc. 2026, 22h35) — Mac : plus de bande noire en haut, la page monte sous les boutons
+  de la fenêtre ; halo de la bibliothèque jusqu'en haut ; icône bleue clair/sombre avec texture.
+- **1.0** (18 déc. 2026) — première version : Plume embarqué (Python, pdf.js), enregistrement dans Fichiers,
+  double-tap du Pencil, Apple Intelligence, Claude, impression, 120 Hz.
+
+Pour vérifier la version installée sur le Mac : menu Plume › À propos de Plume.
