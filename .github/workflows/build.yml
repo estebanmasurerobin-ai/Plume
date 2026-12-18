@@ -1,0 +1,27 @@
+name: Compilation
+
+# Vérifie que l'app compile pour iPhone/iPad (simulateur) et pour Mac, sans signature.
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        destination: ["generic/platform=iOS Simulator", "platform=macOS"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Compiler
+        run: |
+          xcodebuild -project Plume.xcodeproj -scheme Plume \
+            -destination "${{ matrix.destination }}" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -60
+          exit ${PIPESTATUS[0]}

@@ -1,0 +1,317 @@
+import Foundation
+import SwiftUI
+import WebKit
+#if os(iOS)
+import UIKit
+#else
+import AppKit
+#endif
+
+/// Le lien entre la page Plume et l'appareil.
+/// Messages reçus de la page (plume-bridge.js) :
+///  - plumeSave  { id, name, b64 }        → « Enregistrer dans Fichiers » (iOS) / fenêtre Enregistrer (Mac)
+///  - plumeAI    { id, prompt, json }     → Apple Intelligence (Foundation Models), réponse via window.plumeAIReply
+///  - plumePrint {}                       → impression système
+///  - plumeColor { c }                    → couleur de fond de la page, pour les zones autour
+@MainActor
+final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
+    let webView: WKWebView
+    private weak var model: PlumeModel?
+    private var pendingSave: (id: Int, url: URL)?
+
+    init(model: PlumeModel) {
+        self.model = model
+
+        let cfg = WKWebViewConfiguration()
+        cfg.websiteDataStore = .default() // documents, carnets, réglages : gardés sur l'appareil
+        let root = Bundle.main.resourceURL!.appendingPathComponent("Web", isDirectory: true)
+        cfg.setURLSchemeHandler(PlumeSchemeHandler(root: root), forURLScheme: "plume")
+        cfg.preferences.javaScriptCanOpenWindowsAutomatically = true
+        cfg.defaultWebpagePreferences.allowsContentJavaScript = true
+        #if os(iOS)
+        cfg.allowsInlineMediaPlayback = true
+        cfg.dataDetectorTypes = []
+        #endif
+
+        if let url = Bundle.main.url(forResource: "plume-bridge", withExtension: "js"),
+           let js = try? String(contentsOf: url, encoding: .utf8) {
+            cfg.userContentController.addUserScript(
+                WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+
+        webView = WKWebView(frame: .zero, configuration: cfg)
+        super.init()
+
+        let weakHandler = WeakScriptHandler(self)
+        for name in ["plumeSave", "plumeAI", "plumePrint", "plumeColor"] {
+            cfg.userContentController.add(weakHandler, name: name)
+        }
+
+        webView.navigationDelegate = self
+        webView.uiDelegate = self
+        webView.allowsBackForwardNavigationGestures = false
+        if #available(iOS 16.4, macOS 13.3, *) { webView.isInspectable = true }
+
+        #if os(iOS)
+        webView.isOpaque = false
+        webView.backgroundColor = .clear
+        webView.scrollView.backgroundColor = .clear
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.scrollView.bounces = false
+        let pencil = UIPencilInteraction()
+        pencil.delegate = self
+        webView.addInteraction(pencil)
+        #else
+        webView.setValue(false, forKey: "drawsBackground")
+        #endif
+
+        webView.load(URLRequest(url: URL(string: "plume://app/index.html")!))
+    }
+
+    // MARK: - Messages de la page
+
+    func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
+        let body = message.body as? [String: Any] ?? [:]
+        switch message.name {
+        case "plumeColor":
+            if let c = body["c"] as? String { model?.setColor(css: c) }
+        case "plumeSave":
+            save(body)
+        case "plumeAI":
+            AppleAI.run(body) { [weak self] id, text, err in
+                self?.js("window.plumeAIReply && window.plumeAIReply(\(id), \(Self.jsString(text)), \(err.map(Self.jsString) ?? "null"))")
+            }
+        case "plumePrint":
+            printPage()
+        default:
+            break
+        }
+    }
+
+    func js(_ source: String) {
+        webView.evaluateJavaScript(source, completionHandler: nil)
+    }
+
+    static func jsString(_ s: String) -> String {
+        guard let d = try? JSONSerialization.data(withJSONObject: s, options: .fragmentsAllowed),
+              let out = String(data: d, encoding: .utf8) else { return "\"\"" }
+        return out
+    }
+
+    private func finishSave(_ id: Int, error: String?) {
+        js("window.__plumeNative && window.__plumeNative.done(\(id), \(error.map(Self.jsString) ?? "null"))")
+    }
+
+    // MARK: - Enregistrer un fichier
+
+    private func save(_ body: [String: Any]) {
+        let id = (body["id"] as? NSNumber)?.intValue ?? 0
+        let rawName = (body["name"] as? String) ?? "Plume"
+        let name = rawName.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
+        guard let b64 = body["b64"] as? String, let data = Data(base64Encoded: b64) else {
+            finishSave(id, error: "failed"); return
+        }
+        #if os(iOS)
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let url = dir.appendingPathComponent(name)
+        do {
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try data.write(to: url)
+        } catch { finishSave(id, error: "failed"); return }
+        guard pendingSave == nil, let top = topViewController() else { finishSave(id, error: "rate_limited"); return }
+        pendingSave = (id, url)
+        let picker = UIDocumentPickerViewController(forExporting: [url], asCopy: true)
+        picker.delegate = self
+        top.present(picker, animated: true)
+        #else
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = name
+        panel.canCreateDirectories = true
+        let done: (NSApplication.ModalResponse) -> Void = { [weak self] resp in
+            guard let self else { return }
+            guard resp == .OK, let url = panel.url else { self.finishSave(id, error: "declined"); return }
+            do { try data.write(to: url, options: .atomic); self.finishSave(id, error: nil) }
+            catch { self.finishSave(id, error: "failed") }
+        }
+        if let w = webView.window { panel.beginSheetModal(for: w, completionHandler: done) }
+        else { done(panel.runModal()) }
+        #endif
+    }
+
+    // MARK: - Impression
+
+    private func printPage() {
+        #if os(iOS)
+        let pc = UIPrintInteractionController.shared
+        pc.printFormatter = webView.viewPrintFormatter()
+        pc.present(animated: true)
+        #else
+        let info = NSPrintInfo.shared
+        let op = webView.printOperation(with: info)
+        op.view?.frame = webView.bounds
+        if let w = webView.window { op.runModal(for: w, delegate: nil, didRun: nil, contextInfo: nil) }
+        else { _ = op.run() }
+        #endif
+    }
+
+    // MARK: - Navigation : les liens web s'ouvrent dans le navigateur
+
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+        guard let url = action.request.url, let scheme = url.scheme?.lowercased() else { return .allow }
+        if ["plume", "about", "blob", "data"].contains(scheme) { return .allow }
+        if action.navigationType == .linkActivated || action.targetFrame == nil || action.targetFrame?.isMainFrame == true {
+            openExternally(url)
+            return .cancel
+        }
+        return .allow
+    }
+
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                 for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = action.request.url, url.scheme != "plume" { openExternally(url) }
+        return nil
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        webView.reload()
+    }
+
+    private func openExternally(_ url: URL) {
+        #if os(iOS)
+        UIApplication.shared.open(url)
+        #else
+        NSWorkspace.shared.open(url)
+        #endif
+    }
+
+    // MARK: - alert / confirm / prompt (bloqués dans claude.ai, disponibles ici)
+
+    #if os(iOS)
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo) async {
+        await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+            let a = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+            a.addAction(UIAlertAction(title: "OK", style: .default) { _ in cont.resume() })
+            present(a) { cont.resume() }
+        }
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo) async -> Bool {
+        await withCheckedContinuation { (cont: CheckedContinuation<Bool, Never>) in
+            let a = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+            a.addAction(UIAlertAction(title: "Annuler", style: .cancel) { _ in cont.resume(returning: false) })
+            a.addAction(UIAlertAction(title: "OK", style: .default) { _ in cont.resume(returning: true) })
+            present(a) { cont.resume(returning: false) }
+        }
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String,
+                 defaultText: String?, initiatedByFrame frame: WKFrameInfo) async -> String? {
+        await withCheckedContinuation { (cont: CheckedContinuation<String?, Never>) in
+            let a = UIAlertController(title: nil, message: prompt, preferredStyle: .alert)
+            a.addTextField { $0.text = defaultText }
+            a.addAction(UIAlertAction(title: "Annuler", style: .cancel) { _ in cont.resume(returning: nil) })
+            a.addAction(UIAlertAction(title: "OK", style: .default) { [weak a] _ in
+                cont.resume(returning: a?.textFields?.first?.text)
+            })
+            present(a) { cont.resume(returning: nil) }
+        }
+    }
+
+    private func present(_ vc: UIViewController, fallback: @escaping () -> Void) {
+        guard let top = topViewController() else { fallback(); return }
+        top.present(vc, animated: true)
+    }
+
+    private func topViewController() -> UIViewController? {
+        var vc = webView.window?.rootViewController
+        while let p = vc?.presentedViewController { vc = p }
+        return vc
+    }
+    #else
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo) async {
+        let a = NSAlert()
+        a.messageText = message
+        a.runModal()
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo) async -> Bool {
+        let a = NSAlert()
+        a.messageText = message
+        a.addButton(withTitle: "OK")
+        a.addButton(withTitle: "Annuler")
+        return a.runModal() == .alertFirstButtonReturn
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String,
+                 defaultText: String?, initiatedByFrame frame: WKFrameInfo) async -> String? {
+        let a = NSAlert()
+        a.messageText = prompt
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 320, height: 24))
+        field.stringValue = defaultText ?? ""
+        a.accessoryView = field
+        a.addButton(withTitle: "OK")
+        a.addButton(withTitle: "Annuler")
+        a.window.initialFirstResponder = field
+        return a.runModal() == .alertFirstButtonReturn ? field.stringValue : nil
+    }
+
+    /// <input type="file"> sur Mac.
+    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
+                 initiatedByFrame frame: WKFrameInfo) async -> [URL]? {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+        panel.canChooseDirectories = parameters.allowsDirectories
+        panel.canChooseFiles = true
+        return panel.runModal() == .OK ? panel.urls : nil
+    }
+    #endif
+}
+
+#if os(iOS)
+// MARK: - Fenêtre « Enregistrer dans Fichiers »
+extension PlumeBridge: UIDocumentPickerDelegate {
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        guard let p = pendingSave else { return }
+        pendingSave = nil
+        try? FileManager.default.removeItem(at: p.url.deletingLastPathComponent())
+        finishSave(p.id, error: nil)
+    }
+
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        guard let p = pendingSave else { return }
+        pendingSave = nil
+        try? FileManager.default.removeItem(at: p.url.deletingLastPathComponent())
+        finishSave(p.id, error: "declined")
+    }
+}
+
+// MARK: - Double-tap de l'Apple Pencil → action choisie dans les réglages du carnet
+extension PlumeBridge: UIPencilInteractionDelegate {
+    private func pencilTap() {
+        js("window.plumePencilDoubleTap && window.plumePencilDoubleTap()")
+    }
+
+    @available(iOS 17.5, *)
+    func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveTap tap: UIPencilInteraction.Tap) {
+        pencilTap()
+    }
+
+    func pencilInteractionDidTap(_ interaction: UIPencilInteraction) {
+        if #available(iOS 17.5, *) { return } // déjà reçu par la méthode ci-dessus
+        pencilTap()
+    }
+}
+#endif
+
+/// Évite que la page garde le pont en vie (WKUserContentController retient ses gestionnaires).
+final class WeakScriptHandler: NSObject, WKScriptMessageHandler {
+    private weak var target: (NSObject & WKScriptMessageHandler)?
+    init(_ target: NSObject & WKScriptMessageHandler) { self.target = target }
+    func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
+        target?.userContentController(ucc, didReceive: message)
+    }
+}

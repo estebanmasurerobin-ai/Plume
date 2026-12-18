@@ -1,0 +1,45 @@
+# Plume — app pour Mac, iPad et iPhone
+
+Une seule app native (SwiftUI) pour les trois appareils, qui embarque la page Plume (dossier `Web/`).
+Tout est local : Python (Pyodide + numpy, matplotlib, sympy…) et pdf.js sont dans l'app, donc rien n'est
+téléchargé au lancement.
+
+## Installer (sur ton Mac)
+
+Il faut **Xcode 26** (App Store, gratuit) et ton **compte Apple**.
+
+1. Télécharge le projet : sur GitHub, bouton vert **Code › Download ZIP**, puis décompresse-le
+   (ou `git clone` si tu préfères).
+2. Double-clique sur **Plume.xcodeproj** : Xcode s'ouvre.
+3. Xcode › Réglages › **Comptes** › « + » › Apple ID : connecte ton compte Apple (une seule fois).
+4. Dans la colonne de gauche, clique sur **Plume** (tout en haut), puis l'onglet **Signing & Capabilities** :
+   dans **Team**, choisis ton nom. Si Xcode dit que l'identifiant est déjà pris, change
+   **Bundle Identifier** (par ex. `fr.tonprenom.plume`).
+5. **Mac** : en haut, choisis « My Mac », puis ▶︎ (ou ⌘R). Plume s'ouvre. Pour la garder :
+   Product › Archive › Distribute App › Copy App, puis glisse Plume.app dans Applications.
+6. **iPhone / iPad** : branche-le au Mac avec le câble, déverrouille-le, accepte « Faire confiance ».
+   Sur l'appareil : Réglages › Confidentialité et sécurité › **Mode développeur** › activé (il redémarre).
+   Dans Xcode, choisis ton iPhone en haut, puis ▶︎.
+   La première fois : sur l'iPhone, Réglages › Général › VPN et gestion de l'appareil › ton compte › **Faire confiance**.
+
+Avec un compte Apple gratuit, l'app installée sur l'iPhone/iPad s'arrête au bout de 7 jours :
+rebranche et refais ▶︎ (tes documents restent). Avec le programme Apple Developer (99 €/an),
+elle dure un an et peut s'installer sans câble via TestFlight.
+
+## Ce que l'app ajoute à la page
+
+| Fonction | Comment |
+|---|---|
+| Affichage d'un bord à l'autre, sans bande noire derrière l'heure | `viewport-fit=cover` + couleur de fond de la page autour |
+| Enregistrer / exporter | « Enregistrer dans Fichiers » (iPhone/iPad), fenêtre Enregistrer (Mac) |
+| Double-tap de l'Apple Pencil | `UIPencilInteraction` → `window.plumePencilDoubleTap()` (action choisie dans le carnet) |
+| IA « Apple » | Apple Intelligence sur l'appareil (Foundation Models, iOS/macOS 26) |
+| IA « Claude » | API Claude avec ta clé (demandée à la première utilisation, gardée sur l'appareil) |
+| Impression | impression système |
+| 120 images/s | `CADisableMinimumFrameDurationOnPhone` |
+
+## Mettre à jour la page
+
+Le dossier `Web/` est une copie de l'artifact Plume publié (`index.html`, `pdfjs/`, `pyodide/`).
+Pour une nouvelle version de Plume, on remplace `Web/index.html` (et les autres fichiers s'ils ont changé),
+puis on relance ▶︎ dans Xcode.
