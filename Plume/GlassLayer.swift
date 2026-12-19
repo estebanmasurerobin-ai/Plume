@@ -21,6 +21,12 @@ struct GlassItem: Identifiable, Equatable {
     let holeRadii: [CGFloat]
     let clip: CGRect?         // partie visible quand la bulle est coupée (barre qui défile)
     let z: Int
+    let thumbs: [Thumb]       // bulles des choix glissants, dessinées par l'app (comme la barre du bas)
+
+    struct Thumb: Equatable {
+        let rect: CGRect      // dans la bulle
+        let hold: Bool        // touchée ou glissée : devient une goutte de verre, plus large
+    }
 
     init?(_ d: [String: Any]) {
         func n(_ k: String) -> Double? { (d[k] as? NSNumber)?.doubleValue }
@@ -41,6 +47,15 @@ struct GlassItem: Identifiable, Equatable {
             clip = CGRect(x: c[0].doubleValue, y: c[1].doubleValue, width: c[2].doubleValue, height: c[3].doubleValue)
         } else { clip = nil }
         z = Int(n("z") ?? 0)
+        thumbs = (d["th"] as? [[NSNumber]] ?? []).compactMap { a in
+            a.count >= 5 ? Thumb(rect: CGRect(x: a[0].doubleValue, y: a[1].doubleValue, width: a[2].doubleValue, height: a[3].doubleValue),
+                                 hold: a[4].intValue != 0) : nil
+        }
+    }
+
+    /// Même verre (position, forme, trous) : le verre n'a pas à être redessiné
+    func sameGlass(_ o: GlassItem) -> Bool {
+        rect == o.rect && radius == o.radius && opacity == o.opacity && holes == o.holes && holeRadii == o.holeRadii && clip == o.clip
     }
 }
 
@@ -50,7 +65,7 @@ final class GlassStore: ObservableObject {
     /// Teinte du verre : couleur des panneaux + force (réglage d'opacité des barres : 0 = verre seul)
     @Published var tint: [Double] = [1, 1, 1, 0]
     /// Image des icônes et textes de chaque bulle (id → version, image)
-    @Published var images: [Int: (v: Int, img: PlatformImage)] = [:]
+    @Published var images: [Int: (v: Int, img: PlatformImage, accent: PlatformImage?)] = [:]
 
     func update(_ json: String) {
         guard let d = json.data(using: .utf8),
@@ -71,18 +86,22 @@ final class GlassStore: ObservableObject {
     /// Décodage hors du fil principal (une grande image de menu prend quelques millisecondes)
     private static let decodeQueue = DispatchQueue(label: "plume.glass.decode", qos: .userInteractive)
 
-    func setImage(id: Int, v: Int, png: String) {
+    func setImage(id: Int, v: Int, png: String, png2: String) {
         Self.decodeQueue.async {
-            guard let data = Data(base64Encoded: png), let img = PlatformImage(data: data) else { return }
-            #if os(iOS)
-            let ready = img.preparingForDisplay() ?? img
-            #else
-            let ready = img
-            #endif
+            func decode(_ b64: String) -> PlatformImage? {
+                guard !b64.isEmpty, let data = Data(base64Encoded: b64), let img = PlatformImage(data: data) else { return nil }
+                #if os(iOS)
+                return img.preparingForDisplay() ?? img
+                #else
+                return img
+                #endif
+            }
+            guard let ready = decode(png) else { return }
+            let accent = decode(png2)
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 if let cur = self.images[id], cur.v >= v { return }
-                self.images[id] = (v, ready)
+                self.images[id] = (v, ready, accent)
             }
         }
     }
@@ -118,7 +137,7 @@ struct GlassLayer: View {
                         Color.clear
                         ForEach(its) { it in
                             let entry = store.images[it.id]
-                            GlassIcons(item: it, imageVersion: entry?.v ?? 0, image: entry?.img).equatable()
+                            GlassIcons(item: it, imageVersion: entry?.v ?? 0, image: entry?.img, accent: entry?.accent).equatable()
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -138,10 +157,16 @@ private struct GlassPiece: View, Equatable {
     let item: GlassItem
     let tint: [Double]
 
+    static func == (a: GlassPiece, b: GlassPiece) -> Bool { a.item.sameGlass(b.item) && a.tint == b.tint }
+
     private var glass: Glass {
         // grands menus et fenêtres : un peu plus mats pour lire sans effort
+        // Réglage « Transparence de la barre et des menus » : Transparente = verre clair, Intermédiaire = verre
+        // normal, Opaque = verre teinté. Les grands menus restent lisibles (jamais verre clair, un peu teintés).
         let big = min(item.rect.width, item.rect.height) > 120
-        let a = big ? max(tint[3], 0.45) : tint[3]
+        let level = tint[3]
+        if level < 0 && !big { return .clear }
+        let a = big ? max(level, 0.45) : level
         if a <= 0.01 { return .regular }
         return .regular.tint(Color(.sRGB, red: tint[0], green: tint[1], blue: tint[2], opacity: a))
     }
@@ -169,30 +194,56 @@ private struct GlassPiece: View, Equatable {
 }
 
 /// Les icônes et textes d'une bulle, nets et à leur vraie couleur, posés sur le verre.
+/// Choix glissants : la bulle est dessinée par l'app, exactement comme celle de la barre du bas
+/// (fond gris discret, couleur d'accent seulement dans la bulle ; touchée = goutte de verre bien plus large).
 private struct GlassIcons: View, Equatable {
     let item: GlassItem
     let imageVersion: Int
     let image: PlatformImage?
+    let accent: PlatformImage?
 
     static func == (a: GlassIcons, b: GlassIcons) -> Bool {
         a.item == b.item && a.imageVersion == b.imageVersion
     }
 
     var body: some View {
-        Group {
+        let sz = item.imageSize
+        ZStack(alignment: .topLeading) {
             if let im = image {
-                picture(im)
-                    .resizable()
-                    .interpolation(.high)
-                    .antialiased(true)
-                    .frame(width: item.imageSize.width, height: item.imageSize.height)
+                if item.thumbs.isEmpty {
+                    picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
+                } else {
+                    ForEach(item.thumbs.indices, id: \.self) { i in
+                        Capsule()
+                            .fill(Color.primary.opacity(item.thumbs[i].hold ? 0.14 : 0.10))
+                            .frame(width: bubbleWidth(item.thumbs[i]), height: item.thumbs[i].rect.height)
+                            .offset(x: bubbleX(item.thumbs[i]), y: item.thumbs[i].rect.minY)
+                    }
+                    picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
+                        .mask(alignment: .topLeading) { ThumbMask(thumbs: item.thumbs, inside: false, widen: widen).fill(style: FillStyle(eoFill: true)) }
+                    if let ac = accent {
+                        picture(ac).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
+                            .mask(alignment: .topLeading) { ThumbMask(thumbs: item.thumbs, inside: true, widen: widen).fill() }
+                    }
+                    ForEach(item.thumbs.indices, id: \.self) { i in
+                        ThumbDrop(active: item.thumbs[i].hold)
+                            .frame(width: bubbleWidth(item.thumbs[i]), height: item.thumbs[i].rect.height)
+                            .offset(x: bubbleX(item.thumbs[i]), y: item.thumbs[i].rect.minY)
+                    }
+                }
             } else {
                 Color.clear
             }
         }
+        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: item.thumbs.map(\.hold))
         .frame(width: item.rect.width, height: item.rect.height, alignment: .topLeading)
-        .modifier(Placed(item: item))
+        .modifier(Placed(item: item, overflow: item.thumbs.isEmpty ? 40 : 200))
     }
+
+    private static let widenFactor: CGFloat = 1.6
+    private var widen: CGFloat { Self.widenFactor }
+    private func bubbleWidth(_ t: GlassItem.Thumb) -> CGFloat { t.rect.width * (t.hold ? widen : 1) }
+    private func bubbleX(_ t: GlassItem.Thumb) -> CGFloat { t.rect.minX - (bubbleWidth(t) - t.rect.width) / 2 }
 
     private func picture(_ im: PlatformImage) -> Image {
         #if os(iOS)
@@ -203,9 +254,40 @@ private struct GlassIcons: View, Equatable {
     }
 }
 
+/// Les bulles des choix glissants (inside) ou tout sauf elles
+private struct ThumbMask: Shape {
+    let thumbs: [GlassItem.Thumb]
+    let inside: Bool
+    let widen: CGFloat
+    func path(in rect: CGRect) -> Path {
+        var p = inside ? Path() : Path(rect.insetBy(dx: -300, dy: -300))
+        for t in thumbs {
+            let w = t.rect.width * (t.hold ? widen : 1)
+            let r = CGRect(x: t.rect.minX - (w - t.rect.width) / 2, y: t.rect.minY, width: w, height: t.rect.height)
+            p.addPath(Path(roundedRect: r, cornerRadius: r.height / 2, style: .continuous))
+        }
+        return p
+    }
+}
+
+/// Goutte de verre d'Apple d'une bulle touchée (iOS 26 / macOS 26)
+private struct ThumbDrop: View {
+    let active: Bool
+    var body: some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            Color.clear
+                .glassEffect(.clear, in: Capsule())
+                .opacity(active ? 1 : 0)
+        } else {
+            Color.clear
+        }
+    }
+}
+
 /// Place une bulle à sa position, coupée si besoin (barre qui défile), avec son opacité.
 private struct Placed: ViewModifier {
     let item: GlassItem
+    var overflow: CGFloat = 40   // marge où la bulle peut dépasser (ombre, goutte élargie)
     func body(content: Content) -> some View {
         let it = item, w = it.rect.width, h = it.rect.height
         content
@@ -216,7 +298,7 @@ private struct Placed: ViewModifier {
                         .frame(width: max(0, c.width), height: max(0, c.height))
                         .offset(x: c.minX - it.rect.minX, y: c.minY - it.rect.minY)
                 } else {
-                    Rectangle().frame(width: w + 80, height: h + 80).offset(x: -40, y: -40)
+                    Rectangle().frame(width: w + 2 * overflow, height: h + 2 * overflow).offset(x: -overflow, y: -overflow)
                 }
             }
             .opacity(it.opacity)

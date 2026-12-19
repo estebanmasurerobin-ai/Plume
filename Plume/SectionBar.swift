@@ -16,6 +16,8 @@ struct SectionBar: View {
     private static let kinds = ["pdf", "docs", "code", "carnets"]
     private static let labels = ["PDF", "Documents", "Code", "Carnets"]
     private static let spring = Animation.spring(response: 0.42, dampingFraction: 0.78)
+    /// Bulle touchée ou glissée : bien plus large (elle déborde de la pilule), jamais plus haute
+    static let widen: CGFloat = 1.6
 
     var body: some View {
         GeometryReader { geo in
@@ -54,9 +56,8 @@ struct SectionBar: View {
         return GlassGroup {
             ZStack(alignment: .leading) {
                 bubble(active: active)
-                    .frame(width: iw, height: 56)
-                    .scaleEffect(x: active ? 1.2 : 1, y: 1)
-                    .offset(x: x)
+                    .frame(width: iw * (active ? Self.widen : 1), height: 56)
+                    .offset(x: x - (active ? iw * (Self.widen - 1) / 2 : 0))
                     .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                 // Icônes et noms normaux…
                 row(iw: iw, colored: false)
@@ -65,9 +66,8 @@ struct SectionBar: View {
                 row(iw: iw, colored: true)
                     .mask(alignment: .leading) {
                         Capsule()
-                            .frame(width: iw, height: 56)
-                            .scaleEffect(x: active ? 1.2 : 1, y: 1)
-                            .offset(x: x)
+                            .frame(width: iw * (active ? Self.widen : 1), height: 56)
+                            .offset(x: x - (active ? iw * (Self.widen - 1) / 2 : 0))
                             .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                     }
                     .allowsHitTesting(false)
@@ -81,9 +81,8 @@ struct SectionBar: View {
         // goutte de verre d'Apple, soulevée au-dessus des icônes, qui s'étire avec la vitesse puis se pose.
         .overlay(alignment: .leading) {
             Drop(active: active)
-                .frame(width: iw, height: 56)
-                .scaleEffect(x: (active ? 1.2 : 1) * (1 + stretch), y: 1)
-                .offset(x: 5 + x)
+                .frame(width: iw * (active ? Self.widen : 1) * (1 + stretch), height: 56)
+                .offset(x: 5 + x - (active ? iw * (Self.widen * (1 + stretch) - 1) / 2 : 0))
                 .animation(drag == nil ? Self.spring : .interactiveSpring(response: 0.18, dampingFraction: 0.7), value: stretch)
                 .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                 .animation(.spring(response: 0.3, dampingFraction: 0.6), value: active)
@@ -181,7 +180,7 @@ private struct Drop: View {
     var body: some View {
         if #available(iOS 26.0, macOS 26.0, *) {
             Color.clear
-                .glassEffect(.clear.interactive(), in: Capsule())
+                .glassEffect(.clear, in: Capsule())
                 .opacity(active ? 1 : 0)
         } else {
             Color.clear
