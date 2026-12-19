@@ -14,11 +14,13 @@ import AppKit
 ///  - plumePrint {}                       → impression système
 ///  - plumeColor { c }                    → couleur de fond de la page, pour les zones autour
 ///  - plumeStore { op, name, from, b64 }  → copie automatique dans le dossier Plume de l'app Fichiers (iPhone/iPad)
+///  - plumeFS    { op, … }                → synchro entre appareils par un dossier iCloud Drive (SyncFolder)
 @MainActor
 final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
     let webView: WKWebView
     private weak var model: PlumeModel?
     private var pendingSave: (id: Int, url: URL)?
+    private var sync: SyncFolder!
 
     init(model: PlumeModel) {
         self.model = model
@@ -42,9 +44,10 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
 
         webView = WKWebView(frame: .zero, configuration: cfg)
         super.init()
+        sync = SyncFolder(webView: webView)
 
         let weakHandler = WeakScriptHandler(self)
-        for name in ["plumeSave", "plumeAI", "plumePrint", "plumeColor", "plumeStore"] {
+        for name in ["plumeSave", "plumeAI", "plumePrint", "plumeColor", "plumeStore", "plumeFS"] {
             cfg.userContentController.add(weakHandler, name: name)
         }
 
@@ -86,6 +89,8 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
             printPage()
         case "plumeStore":
             Self.store(body)
+        case "plumeFS":
+            sync.handle(body)
         default:
             break
         }

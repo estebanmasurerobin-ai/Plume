@@ -46,6 +46,8 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.5** (19 déc. 2026) — synchro entre iPhone, iPad et Mac par un dossier iCloud Drive choisi dans
+  Réglages › Synchronisation (compte Apple gratuit suffisant) : documents, carnets, PDF, code, réglages.
 - **1.4** (19 déc. 2026) — dossier Plume de Fichiers rangé par section : Documents (.docx), Carnets et PDF
   (.pdf avec les annotations), Code (fichiers tels quels). Renommer/supprimer suit dans Fichiers.
 - **1.3** (19 déc. 2026) — iPhone et iPad : dossier « Plume » dans l'app Fichiers (Sur mon iPhone/iPad),

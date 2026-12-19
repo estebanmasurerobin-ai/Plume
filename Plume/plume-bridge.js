@@ -274,9 +274,65 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
   sample.json = async (p, o = {}) => parseJSON((await claudeSample(p, { ...o, json: true })).text);
   sample.limits = async () => ({ images: true });
 
-  /* Les autres capacités de claude.ai (dictée, synchro par claude.ai…) n'existent pas ici : null = désactivé proprement. */
+  /* ---------- Synchro entre appareils par un dossier iCloud Drive ----------
+     La synchro de Plume (plumeSync, dans la page) parle à une « base » de documents. Ici, cette base est un
+     dossier choisi par l'utilisateur (le même sur iPhone, iPad et Mac, par exemple iCloud Drive › Plume) :
+     un document = un fichier JSON dans « Données Plume/ ». L'app native lit et écrit ces fichiers (SyncFolder.swift)
+     et renvoie ce que les autres appareils ont changé. */
+  const FS = { name: undefined, waiters: [], subs: new Set() };
+  window.__plumeFS = {
+    folder(name) {
+      FS.name = name || null; FS.waiters.splice(0).forEach(r => r(FS.name));
+      paintSyncUI();
+      if (FS.name) setTimeout(() => dispatchEvent(new Event('focus')), 300); // la synchro de la page démarre (heal → start)
+    },
+    changes(list, initial) {
+      const snap = {
+        docChanges: () => list.map(c => ({ type: c.t, doc: { id: c.id, data: () => c.d } })),
+        metadata: { fromCache: false }
+      };
+      FS.subs.forEach(s => { try { s(snap); } catch (e) { console.warn('synchro', e); } });
+    }
+  };
+  const folderName = () => FS.name !== undefined ? Promise.resolve(FS.name)
+    : new Promise(r => { FS.waiters.push(r); H.plumeFS.postMessage({ op: 'status' }); });
+  const fsDB = {
+    collection: () => ({
+      doc: id => ({
+        set: async obj => { H.plumeFS.postMessage({ op: 'set', id, v: JSON.stringify(obj) }); },
+        delete: async () => { H.plumeFS.postMessage({ op: 'del', id }); }
+      }),
+      onSnapshot(cb) { FS.subs.add(cb); H.plumeFS.postMessage({ op: 'start' }); return () => FS.subs.delete(cb); }
+    })
+  };
+  const fsUser = { id: async () => 'plume' };
+  // Réglages › Synchronisation : bouton pour choisir le dossier, texte clair à la place de « ouvre Plume dans Claude »
+  function paintSyncUI() {
+    if (!document.body) return;
+    document.querySelectorAll('.mh').forEach(h => {
+      if (h.textContent.trim() !== 'Synchronisation') return;
+      const line = h.nextElementSibling; if (!line || !line.classList.contains('look-sync')) return;
+      const off = FS.name ? 'Connexion au dossier…' : 'Désactivée : choisis un dossier iCloud Drive, le même sur l’iPhone, l’iPad et le Mac.';
+      if (/^Désactivée ici/.test(line.textContent) && line.textContent !== off) line.textContent = off;
+      let b = line.nextElementSibling;
+      if (!b || !b.classList.contains('plume-fs-btn')) {
+        b = document.createElement('button'); b.className = 'mi plume-fs-btn'; b.type = 'button';
+        b.addEventListener('click', e => { e.stopPropagation(); H.plumeFS.postMessage({ op: 'pick' }); });
+        line.after(b);
+      }
+      const t = FS.name ? `Dossier : ${FS.name} · Changer…` : 'Choisir le dossier de synchro…';
+      if (b.textContent !== t) b.textContent = t;
+    });
+  }
+  const watchSyncUI = () => { new MutationObserver(() => paintSyncUI()).observe(document.body, { childList: true, subtree: true }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchSyncUI); else watchSyncUI();
+
+  /* Les autres capacités de claude.ai (dictée…) n'existent pas ici : null = désactivé proprement. */
   window.claude = {
-    use: async name => name === 'downloads' ? downloads : name === 'sample' ? sample : null
+    use: async name => name === 'downloads' ? downloads : name === 'sample' ? sample
+      : name === 'user' ? (H.plumeFS ? fsUser : null)
+      : name === 'db' ? (H.plumeFS && await folderName() ? fsDB : null)
+      : null
   };
 
   /* ---------- Impression système ---------- */
