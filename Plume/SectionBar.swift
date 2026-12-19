@@ -75,17 +75,6 @@ struct SectionBar: View {
             .frame(width: w, height: 66)
             .modifier(GlassCapsule())
         }
-        // La bulle est une vraie lentille en verre d'Apple, posée AU-DESSUS des icônes et des noms :
-        // elle les déforme un peu (la pilule, elle, ne change pas).
-        .overlay(alignment: .leading) {
-            Lens()
-                .frame(width: iw, height: 56)
-                .scaleEffect(x: active ? 1.2 : 1, y: active ? 1.5 : 1)
-                .offset(x: 5 + x)
-                .animation(drag == nil ? Self.spring : nil, value: model.libKind)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        }
         .contentShape(Capsule())
         .gesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local)

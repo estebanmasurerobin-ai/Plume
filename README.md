@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.50** (19 déc. 2026) — Plus de verre posé par-dessus les bulles ni de lentille sur les onglets (reflets à l'envers des textes). Pilule du bas inchangée.
 - **1.49** (19 déc. 2026) — Barre des sections : la bulle déborde plus de la pilule quand on appuie ou glisse ; icône PDF sans texte dedans.
 - **1.48** (19 déc. 2026) — Vrai Liquid Glass d'Apple de retour sur toutes les bulles, gardé seulement sur leur bord (anneau fin) : plus de reflet à l'envers des icônes et textes. Même chose pour la bulle de la barre des sections.
 - **1.47** (19 déc. 2026) — Barre des sections : la bulle est une lentille en verre d'Apple qui déforme un peu les icônes et les noms dessous (pilule inchangée).
