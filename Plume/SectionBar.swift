@@ -53,7 +53,7 @@ struct SectionBar: View {
             ZStack(alignment: .leading) {
                 bubble(active: active)
                     .frame(width: iw, height: 56)
-                    .scaleEffect(x: active ? 1.12 : 1, y: active ? 1.3 : 1)
+                    .scaleEffect(x: active ? 1.2 : 1, y: active ? 1.5 : 1)
                     .offset(x: x)
                     .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                 // Icônes et noms normaux…
@@ -64,7 +64,7 @@ struct SectionBar: View {
                     .mask(alignment: .leading) {
                         Capsule()
                             .frame(width: iw, height: 56)
-                            .scaleEffect(x: active ? 1.12 : 1, y: active ? 1.3 : 1)
+                            .scaleEffect(x: active ? 1.2 : 1, y: active ? 1.5 : 1)
                             .offset(x: x)
                             .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                     }
@@ -80,7 +80,7 @@ struct SectionBar: View {
         .overlay(alignment: .leading) {
             Lens()
                 .frame(width: iw, height: 56)
-                .scaleEffect(x: active ? 1.12 : 1, y: active ? 1.3 : 1)
+                .scaleEffect(x: active ? 1.2 : 1, y: active ? 1.5 : 1)
                 .offset(x: 5 + x)
                 .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                 .allowsHitTesting(false)
@@ -150,14 +150,7 @@ struct SectionBar: View {
     @ViewBuilder private func icon(_ i: Int) -> some View {
         switch i {
         case 0:
-            ZStack {
-                Image(systemName: "doc.fill").font(.system(size: 22))
-                Text("PDF")
-                    .font(.system(size: 6.5, weight: .heavy))
-                    .offset(y: 3.5)
-                    .blendMode(.destinationOut)
-            }
-            .compositingGroup()
+            Image(systemName: "doc.fill").font(.system(size: 22))
         case 1:
             Image(systemName: "doc.text.fill").font(.system(size: 22))
         case 2:
