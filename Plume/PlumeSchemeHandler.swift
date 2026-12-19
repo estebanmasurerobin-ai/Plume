@@ -71,6 +71,11 @@ final class PlumeSchemeHandler: NSObject, WKURLSchemeHandler {
         if let r = html.range(of: swipeEnd) {
             html.replaceSubrange(r, with: "library.addEventListener('touchend', e => { if (!t0 || window.__plumeTouchSwipe) return;")
         }
+        // Bibliothèque : pas de second titre « Fichiers de code » / « Carnets » / « PDF » sous « Récents » (comme Documents)
+        for (old, new) in [("${list.length || !q ? `<h3>${q ? 'Résultats' : 'Fichiers de code'}</h3>` : ''}", "${q && list.length ? `<h3>Résultats</h3>` : ''}"),
+                           ("${l.length || !q ? `<h3>${q ? 'Résultats' : isPdf ? 'PDF' : 'Carnets'}</h3>` : ''}", "${q && l.length ? `<h3>Résultats</h3>` : ''}")] {
+            if let r = html.range(of: old) { html.replaceSubrange(r, with: new) }
+        }
         let cnHook = "  async function printCarnet(){"
         if let r = html.range(of: cnHook) {
             html.replaceSubrange(r, with: "  window.__plumeCn = { active: () => (cur && data && el) ? { id: cur.id, name: cur.name || 'Carnet', kind: cur.kind === 'pdf' ? 'pdf' : 'cn', open: !el.hidden } : null, pdf: async () => { await flush(); const parts = []; lightOut = true; try { for (let i = 0; i < data.pages.length; i++) { const { w, h } = sizeOf(i), s = Math.min(2, Math.sqrt(12e6 / (w * h))), c = await pageCanvas(i, s), b = await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); parts.push({ bytes: new Uint8Array(await b.arrayBuffer()), iw: c.width, ih: c.height, pw: w * .75, ph: h * .75 }); await new Promise(r => setTimeout(r, 0)); } } finally { lightOut = false; } return new Blob([makePDF(parts)], { type: 'application/pdf' }); } };\n" + cnHook)
