@@ -5,24 +5,28 @@ import SwiftUI
 /// (captures automatiques), pour valider le rendu avant de refaire toutes les barres.
 struct GlassPreview: View {
     @StateObject private var model = PlumeModel()
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         ZStack(alignment: .top) {
             page
-            VStack(spacing: 14) {
+            VStack(spacing: 0) {
                 toolbar
+                Spacer().frame(height: 120)
                 HStack {
                     Spacer()
-                    round("gearshape")
+                    round("sparkle")
                 }
                 .padding(.horizontal, 16)
             }
-            .padding(.top, 8)
+            .padding(.top, 6)
+            .frame(maxWidth: .infinity)
             SectionBar(model: model)
         }
         .onAppear {
             model.libOpen = true
             model.libKind = "docs"
+            model.isDark = scheme == .dark
             model.tabColors = [Color(red: 1, green: 0.23, blue: 0.19), Color(red: 1, green: 0.58, blue: 0),
                                Color(red: 0.16, green: 0.69, blue: 0.3), Color(red: 0.1, green: 0.63, blue: 0.88)]
         }
@@ -32,7 +36,7 @@ struct GlassPreview: View {
     private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Color.clear.frame(height: 130)
+                Color.clear.frame(height: 20)
                 Text("Bienvenue dans Plume").font(.system(size: 34, weight: .bold, design: .serif))
                 Text("Ceci est un texte d'exemple. Le verre des boutons au-dessus déforme ce qui passe dessous, comme dans les apps d'Apple.")
                     .font(.system(size: 19, design: .serif))
@@ -47,19 +51,21 @@ struct GlassPreview: View {
                 }
             }
             .padding(24)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(Color(red: 1, green: 0.97, blue: 0.93))
+        .foregroundStyle(scheme == .dark ? Color.white : Color.black)
+        .background(scheme == .dark ? Color.black : Color(red: 1, green: 0.97, blue: 0.93))
         .ignoresSafeArea()
     }
 
     /// Barre d'outils : groupes de boutons dans des bulles en verre
     private var toolbar: some View {
         GlassGroupPreview {
-            HStack(spacing: 10) {
-                group(["square.grid.2x2", "sidebar.left"])
+            HStack(spacing: 8) {
+                group(["square.grid.2x2"])
                 group(["arrow.uturn.backward", "arrow.uturn.forward"])
-                group(["bold", "italic", "underline", "textformat.size"])
-                group(["sparkle", "ellipsis"])
+                group(["bold", "italic", "underline"])
+                group(["ellipsis"])
             }
             .padding(.horizontal, 12)
         }
@@ -71,13 +77,14 @@ struct GlassPreview: View {
                 Button {} label: {
                     Image(systemName: n)
                         .font(.system(size: 17, weight: .medium))
-                        .frame(width: 40, height: 40)
+                        .foregroundStyle(scheme == .dark ? Color.white : Color.black)
+                        .frame(width: 38, height: 38)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(4)
+        .padding(3)
         .modifier(PreviewGlass())
     }
 
@@ -85,6 +92,7 @@ struct GlassPreview: View {
         Button {} label: {
             Image(systemName: icon)
                 .font(.system(size: 19, weight: .medium))
+                .foregroundStyle(scheme == .dark ? Color.white : Color.black)
                 .frame(width: 48, height: 48)
         }
         .buttonStyle(.plain)

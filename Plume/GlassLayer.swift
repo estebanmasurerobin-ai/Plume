@@ -1,27 +1,172 @@
 import SwiftUI
+#if os(iOS)
+import UIKit
+typealias PlatformImage = UIImage
+#else
+import AppKit
+typealias PlatformImage = NSImage
+#endif
 
-/// Une bulle en verre de la page (barre d'outils, menu, bouton rond…), en points, depuis le coin haut-gauche de la page.
+/// Une bulle de la page (barre d'outils, menu, bouton rond…), en points, depuis le coin haut-gauche de la page.
+/// L'app la dessine elle-même : le vrai verre d'Apple, puis par-dessus l'image de ses icônes et textes
+/// (dessinée par la page, sans fond). La bulle de la page est alors invisible mais reste touchable.
 struct GlassItem: Identifiable, Equatable {
     let id: Int
     let rect: CGRect
     let radius: CGFloat
     let opacity: Double
-    let clip: CGRect?   // partie visible quand la bulle est coupée (barre qui défile)
+    let version: Int          // version de l'image des icônes
+    let imageSize: CGSize     // taille de l'image en points (celle de la bulle quand elle a été dessinée)
+    let holes: [CGRect]       // champs de texte, dessinés par la page : pas de verre devant
+    let holeRadii: [CGFloat]
+    let clip: CGRect?         // partie visible quand la bulle est coupée (barre qui défile)
+    let z: Int
 
-    /// [id, x, y, w, h, arrondi, opacité, (clip x, y, w, h)]
-    init?(_ a: [Double]) {
-        guard a.count >= 7 else { return nil }
-        id = Int(a[0])
-        rect = CGRect(x: a[1], y: a[2], width: a[3], height: a[4])
-        radius = a[5]
-        opacity = a[6]
-        clip = a.count >= 11 ? CGRect(x: a[7], y: a[8], width: a[9], height: a[10]) : nil
+    init?(_ d: [String: Any]) {
+        func n(_ k: String) -> Double? { (d[k] as? NSNumber)?.doubleValue }
+        guard let id = n("id"), let x = n("x"), let y = n("y"), let w = n("w"), let h = n("h") else { return nil }
+        self.id = Int(id)
+        rect = CGRect(x: x, y: y, width: w, height: h)
+        radius = n("r") ?? 0
+        opacity = n("o") ?? 1
+        version = Int(n("v") ?? 0)
+        imageSize = CGSize(width: n("iw") ?? w, height: n("ih") ?? h)
+        var hs: [CGRect] = [], rs: [CGFloat] = []
+        for a in d["holes"] as? [[NSNumber]] ?? [] where a.count >= 4 {
+            hs.append(CGRect(x: a[0].doubleValue, y: a[1].doubleValue, width: a[2].doubleValue, height: a[3].doubleValue))
+            rs.append(a.count > 4 ? a[4].doubleValue : 0)
+        }
+        holes = hs; holeRadii = rs
+        if let c = d["clip"] as? [NSNumber], c.count == 4 {
+            clip = CGRect(x: c[0].doubleValue, y: c[1].doubleValue, width: c[2].doubleValue, height: c[3].doubleValue)
+        } else { clip = nil }
+        z = Int(n("z") ?? 0)
     }
 }
 
 @MainActor
 final class GlassStore: ObservableObject {
     @Published var items: [GlassItem] = []
+    /// Teinte du verre : couleur des panneaux + force (réglage d'opacité des barres : 0 = verre seul)
+    @Published var tint: [Double] = [1, 1, 1, 0]
+    /// Image des icônes et textes de chaque bulle (id → version, image)
+    @Published var images: [Int: (v: Int, img: PlatformImage)] = [:]
+
+    func update(_ json: String) {
+        guard let d = json.data(using: .utf8),
+              let obj = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return }
+        let its = (obj["items"] as? [[String: Any]] ?? []).compactMap(GlassItem.init)
+        if let t = obj["tint"] as? [NSNumber], t.count == 4 {
+            let tv = t.map(\.doubleValue)
+            if tv != tint { tint = tv }
+        }
+        if its != items { items = its }
+        // images des bulles disparues : la page les renverra si elles reviennent
+        let live = Set(its.map(\.id))
+        if images.keys.contains(where: { !live.contains($0) }) {
+            images = images.filter { live.contains($0.key) }
+        }
+    }
+
+    func setImage(id: Int, v: Int, png: String) {
+        guard let data = Data(base64Encoded: png), let img = PlatformImage(data: data) else { return }
+        if let cur = images[id], cur.v >= v { return }
+        images[id] = (v, img)
+    }
+}
+
+/// Le vrai Liquid Glass d'Apple sur chaque bulle de la page (iOS 26 / macOS 26) :
+/// le verre, puis par-dessus les icônes et textes de la bulle (jamais dessous : rien ne se reflète à l'envers).
+/// Il ne prend aucune touche : tout passe à la page, aux mêmes boutons.
+struct GlassLayer: View {
+    @ObservedObject var store: GlassStore
+
+    var body: some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            ZStack(alignment: .topLeading) {
+                Color.clear
+                ForEach(store.items) { it in
+                    piece(it)
+                        .zIndex(Double(it.z))
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+
+    @available(iOS 26.0, macOS 26.0, *)
+    private func glass(for it: GlassItem) -> Glass {
+        let t = store.tint
+        // grands menus et fenêtres : un peu plus mats pour lire sans effort
+        let big = min(it.rect.width, it.rect.height) > 120
+        let a = big ? max(t[3], 0.45) : t[3]
+        if a <= 0.01 { return .regular }
+        return .regular.tint(Color(.sRGB, red: t[0], green: t[1], blue: t[2], opacity: a))
+    }
+
+    @available(iOS 26.0, macOS 26.0, *)
+    @ViewBuilder private func piece(_ it: GlassItem) -> some View {
+        let shape = RoundedRectangle(cornerRadius: it.radius, style: .continuous)
+        let w = it.rect.width, h = it.rect.height
+        ZStack(alignment: .topLeading) {
+            if it.holes.isEmpty {
+                Color.clear
+                    .frame(width: w, height: h)
+                    .glassEffect(glass(for: it), in: shape)
+            } else {
+                Color.clear
+                    .frame(width: w, height: h)
+                    .glassEffect(glass(for: it), in: shape)
+                    .mask {
+                        HoleMask(holes: it.holes, radii: it.holeRadii)
+                            .fill(style: FillStyle(eoFill: true))
+                    }
+            }
+            if let im = store.images[it.id]?.img {
+                image(im)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: it.imageSize.width, height: it.imageSize.height)
+            }
+        }
+        .frame(width: w, height: h, alignment: .topLeading)
+        .mask(alignment: .topLeading) {
+            if let c = it.clip {
+                Rectangle()
+                    .frame(width: max(0, c.width), height: max(0, c.height))
+                    .offset(x: c.minX - it.rect.minX, y: c.minY - it.rect.minY)
+            } else {
+                Rectangle().frame(width: w + 80, height: h + 80).offset(x: -40, y: -40)
+            }
+        }
+        .opacity(it.opacity)
+        .offset(x: it.rect.minX, y: it.rect.minY)
+    }
+
+    private func image(_ im: PlatformImage) -> Image {
+        #if os(iOS)
+        Image(uiImage: im)
+        #else
+        Image(nsImage: im)
+        #endif
+    }
+}
+
+/// Toute la bulle, moins les champs de texte (remplissage pair-impair)
+private struct HoleMask: Shape {
+    let holes: [CGRect]
+    let radii: [CGFloat]
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path(rect.insetBy(dx: -40, dy: -40))
+        for (i, r) in holes.enumerated() {
+            p.addPath(Path(roundedRect: r, cornerRadius: min(radii[i], r.width / 2, r.height / 2), style: .continuous))
+        }
+        return p
+    }
 }
 
 /// Anneau le long du bord d'une forme arrondie : le verre d'Apple n'est gardé QUE là.
@@ -44,51 +189,5 @@ struct GlassRing: Shape {
             p.addPath(Path(roundedRect: inner, cornerRadius: max(0, r - width), style: .continuous))
         }
         return p
-    }
-}
-
-/// Le vrai Liquid Glass d'Apple posé sur chaque bulle de la page (iOS 26 / macOS 26).
-/// Verre « clair » : il réfracte et fait briller ce qui est dessous, y compris les icônes de la bulle,
-/// sans les flouter. Il ne prend aucune touche : tout passe à la page.
-struct GlassLayer: View {
-    @ObservedObject var store: GlassStore
-
-    var body: some View {
-        if #available(iOS 26.0, macOS 26.0, *) {
-            ZStack(alignment: .topLeading) {
-                Color.clear
-                ForEach(store.items) { it in
-                    piece(it)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-        }
-    }
-
-    @available(iOS 26.0, macOS 26.0, *)
-    @ViewBuilder private func piece(_ it: GlassItem) -> some View {
-        let shape = RoundedRectangle(cornerRadius: it.radius, style: .continuous)
-        let ring = GlassRing(cornerRadius: it.radius, width: GlassRing.width(for: it.rect.size))
-        let glass = Color.clear
-            .frame(width: it.rect.width, height: it.rect.height)
-            .glassEffect(.clear, in: shape)
-            .mask { ring.fill(style: FillStyle(eoFill: true)) }
-        if let c = it.clip {
-            glass
-                .mask(alignment: .topLeading) {
-                    Rectangle()
-                        .frame(width: c.width, height: c.height)
-                        .offset(x: c.minX - it.rect.minX, y: c.minY - it.rect.minY)
-                }
-                .opacity(it.opacity)
-                .offset(x: it.rect.minX, y: it.rect.minY)
-        } else {
-            glass
-                .opacity(it.opacity)
-                .offset(x: it.rect.minX, y: it.rect.minY)
-        }
     }
 }
