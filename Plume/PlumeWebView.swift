@@ -47,7 +47,18 @@ struct PlumeWebView: NSViewRepresentable {
     @ObservedObject var model: PlumeModel
 
     func makeCoordinator() -> PlumeBridge { PlumeBridge(model: model) }
-    func makeNSView(context: Context) -> WKWebView { context.coordinator.webView }
+    func makeNSView(context: Context) -> WKWebView {
+        let wv = context.coordinator.webView
+        // Sur Mac, WebKit réserve d'office la hauteur de la barre de titre en haut de la page
+        // (bande vide, noire en mode sombre). On l'enlève : la page monte tout en haut,
+        // elle place elle-même ses barres sous les boutons de la fenêtre (--app-sat).
+        if #available(macOS 26.0, *) { wv.obscuredContentInsets = NSEdgeInsetsZero }
+        let sel = Selector(("_setAutomaticallyAdjustsContentInsets:"))
+        if wv.responds(to: sel) { wv.setValue(false, forKey: "_automaticallyAdjustsContentInsets") }
+        let sel2 = Selector(("_setTopContentInset:"))
+        if wv.responds(to: sel2) { wv.setValue(0.0, forKey: "_topContentInset") }
+        return wv
+    }
     func updateNSView(_ view: WKWebView, context: Context) {
         view.underPageBackgroundColor = NSColor(model.pageColor)
     }
