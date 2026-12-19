@@ -566,13 +566,15 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       if (!lib || lib.hidden || e.touches.length !== 1 || !lib.contains(e.target) || lib.classList.contains('lib-selecting')) return;
       if (e.target.closest('.lib-actions,input,textarea,.pop,.lg-seg,.tabbar-ios,.lib-kinds')) return;
       for (let n = e.target; n && n !== lib; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return; }
-      const t = e.touches[0]; g = { x: t.clientX, y: t.clientY, done: false };
+      const t = e.touches[0]; g = { x: t.clientX, y: t.clientY, done: false, axis: '' };
     }, { capture: true, passive: true });
     addEventListener('touchmove', e => {
       if (!g || g.done || e.touches.length !== 1) return;
       const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
-      if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) { g = null; return; } // défilement vertical
-      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      // le sens du geste se décide une seule fois, aux 10 premiers points : vertical = défilement, jamais de changement de section
+      if (!g.axis) { if (Math.hypot(dx, dy) < 10) return; g.axis = Math.abs(dx) > Math.abs(dy) * 1.3 ? 'x' : 'y'; }
+      if (g.axis !== 'x') { g = null; return; }
+      if (Math.abs(dx) < 44) return;
       g.done = true; const j = curIdx() + (dx < 0 ? 1 : -1);
       if (j < 0 || j >= ORD.length) return;
       const b = tab(ORD[j]); if (b) b.click();
@@ -587,6 +589,15 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const fix = () => { const p = pop(); if (!p || p.hidden) return; const o = document.querySelector('[data-cmore][aria-expanded="true"],[data-code-more][aria-expanded="true"]'); if (!o) return; const h = p.querySelector(':scope > .mh:first-child'); if (h && !h.hidden) h.hidden = true; };
     const go = () => { const p = pop(); if (p) new MutationObserver(fix).observe(p, { childList: true, attributes: true, attributeFilter: ['hidden'] }); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  }
+
+  /* ---------- Bibliothèque : chaque section garde sa propre position de défilement (pas de saut en changeant) ---------- */
+  {
+    const pos = {}; let from = null;
+    const body = () => document.getElementById('lib-body');
+    const cur = () => { const on = [...document.querySelectorAll('.library .lib-kinds [data-kind][aria-checked="true"]')].find(e => !e.closest('.lgr') && !e.closest('.lg-tint-in')); return on ? on.dataset.kind : null; };
+    addEventListener('click', e => { const b = e.target.closest && e.target.closest('.library .lib-kinds [data-kind]'); if (!b) { from = null; return; } const lb = body(); from = cur(); if (lb && from) pos[from] = lb.scrollTop; }, true);
+    addEventListener('click', e => { const b = e.target.closest && e.target.closest('.library .lib-kinds [data-kind]'); if (!b || !from) return; const k = cur(), lb = body(); if (!lb || !k || k === from) return; const y = pos[k] || 0; if (lb.scrollTop !== y) lb.scrollTop = y; from = null; });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
