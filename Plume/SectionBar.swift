@@ -10,6 +10,8 @@ struct SectionBar: View {
     @State private var drag: CGFloat?        // position de la bulle pendant un glissé (nil = au repos)
     @GestureState private var pressing = false   // revient tout seul à false si le geste est annulé
     @State private var startKind: String?
+    @State private var stretch: CGFloat = 0        // étirement de la bulle selon sa vitesse (goutte d'eau)
+    @State private var lastDrag: (x: CGFloat, t: TimeInterval)?
 
     private static let kinds = ["pdf", "docs", "code", "carnets"]
     private static let labels = ["PDF", "Documents", "Code", "Carnets"]
@@ -75,6 +77,19 @@ struct SectionBar: View {
             .frame(width: w, height: 66)
             .modifier(GlassCapsule())
         }
+        // Effet Liquid Glass de la bulle : tant qu'on la touche ou la fait glisser, elle devient une vraie
+        // goutte de verre d'Apple, soulevée au-dessus des icônes, qui s'étire avec la vitesse puis se pose.
+        .overlay(alignment: .leading) {
+            Drop(active: active)
+                .frame(width: iw, height: 56)
+                .scaleEffect(x: (active ? 1.2 : 1) * (1 + stretch), y: (active ? 1.5 : 1) * (1 - stretch * 0.45))
+                .offset(x: 5 + x)
+                .animation(drag == nil ? Self.spring : .interactiveSpring(response: 0.18, dampingFraction: 0.7), value: stretch)
+                .animation(drag == nil ? Self.spring : nil, value: model.libKind)
+                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: active)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
         .contentShape(Capsule())
         .gesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local)
@@ -85,6 +100,13 @@ struct SectionBar: View {
                     if startKind == nil { startKind = model.libKind }
                     if drag != nil || abs(g.translation.width) > 6 {
                         drag = g.location.x - 5 - iw / 2
+                        // vitesse → étirement (comme une goutte qu'on tire), puis retour à la forme ronde
+                        let now = Date().timeIntervalSinceReferenceDate
+                        if let l = lastDrag, now - l.t > 0.001 {
+                            let v = abs(g.location.x - l.x) / CGFloat(now - l.t)
+                            stretch = min(0.22, v / 4000)
+                        }
+                        lastDrag = (g.location.x, now)
                     }
                 }
                 .onEnded { g in
@@ -98,8 +120,10 @@ struct SectionBar: View {
                     let changed = k != model.libKind
                     withAnimation(Self.spring) {
                         drag = nil
+                        stretch = 0
                         model.libKind = k
                     }
+                    lastDrag = nil
                     startKind = nil
                     if changed { model.runJS?("window.__plumeSection && window.__plumeSection('\(k)')") }
                 }
@@ -146,6 +170,21 @@ struct SectionBar: View {
             Image(systemName: "chevron.left.forwardslash.chevron.right").font(.system(size: 18, weight: .semibold))
         default:
             Image(systemName: "book.closed.fill").font(.system(size: 21))
+        }
+    }
+}
+
+/// Goutte de verre de la bulle (iOS 26 / macOS 26) : verre clair d'Apple, réactif, visible seulement quand on
+/// touche la barre ; au repos elle disparaît et la bulle redevient le fond gris discret.
+private struct Drop: View {
+    let active: Bool
+    var body: some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            Color.clear
+                .glassEffect(.clear.interactive(), in: Capsule())
+                .opacity(active ? 1 : 0)
+        } else {
+            Color.clear
         }
     }
 }

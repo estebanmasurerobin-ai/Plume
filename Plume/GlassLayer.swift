@@ -68,10 +68,23 @@ final class GlassStore: ObservableObject {
         }
     }
 
+    /// Décodage hors du fil principal (une grande image de menu prend quelques millisecondes)
+    private static let decodeQueue = DispatchQueue(label: "plume.glass.decode", qos: .userInteractive)
+
     func setImage(id: Int, v: Int, png: String) {
-        guard let data = Data(base64Encoded: png), let img = PlatformImage(data: data) else { return }
-        if let cur = images[id], cur.v >= v { return }
-        images[id] = (v, img)
+        Self.decodeQueue.async {
+            guard let data = Data(base64Encoded: png), let img = PlatformImage(data: data) else { return }
+            #if os(iOS)
+            let ready = img.preparingForDisplay() ?? img
+            #else
+            let ready = img
+            #endif
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                if let cur = self.images[id], cur.v >= v { return }
+                self.images[id] = (v, ready)
+            }
+        }
     }
 }
 
@@ -83,50 +96,68 @@ struct GlassLayer: View {
 
     var body: some View {
         if #available(iOS 26.0, macOS 26.0, *) {
-            ZStack(alignment: .topLeading) {
-                Color.clear
-                ForEach(store.items) { it in
-                    piece(it)
-                        .zIndex(Double(it.z))
+            // Un seul conteneur de verre pour toutes les bulles : Apple les rend ensemble (plus rapide).
+            // Espacement 0 : deux bulles ne se fondent que si elles se touchent.
+            GlassEffectContainer(spacing: 0) {
+                ZStack(alignment: .topLeading) {
+                    Color.clear
+                    ForEach(store.items) { it in
+                        let entry = store.images[it.id]
+                        GlassPiece(item: it, imageVersion: entry?.v ?? 0, image: entry?.img, tint: store.tint)
+                            .equatable()
+                            .zIndex(Double(it.z))
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
     }
+}
 
-    @available(iOS 26.0, macOS 26.0, *)
-    private func glass(for it: GlassItem) -> Glass {
-        let t = store.tint
-        // grands menus et fenêtres : un peu plus mats pour lire sans effort
-        let big = min(it.rect.width, it.rect.height) > 120
-        let a = big ? max(t[3], 0.45) : t[3]
-        if a <= 0.01 { return .regular }
-        return .regular.tint(Color(.sRGB, red: t[0], green: t[1], blue: t[2], opacity: a))
+/// Une bulle : le verre d'Apple, puis ses icônes et textes par-dessus.
+/// Redessinée seulement si elle a changé (position, taille, image).
+@available(iOS 26.0, macOS 26.0, *)
+private struct GlassPiece: View, Equatable {
+    let item: GlassItem
+    let imageVersion: Int
+    let image: PlatformImage?
+    let tint: [Double]
+
+    static func == (a: GlassPiece, b: GlassPiece) -> Bool {
+        a.item == b.item && a.imageVersion == b.imageVersion && a.tint == b.tint
     }
 
-    @available(iOS 26.0, macOS 26.0, *)
-    @ViewBuilder private func piece(_ it: GlassItem) -> some View {
+    private var glass: Glass {
+        // grands menus et fenêtres : un peu plus mats pour lire sans effort
+        let big = min(item.rect.width, item.rect.height) > 120
+        let a = big ? max(tint[3], 0.45) : tint[3]
+        if a <= 0.01 { return .regular }
+        return .regular.tint(Color(.sRGB, red: tint[0], green: tint[1], blue: tint[2], opacity: a))
+    }
+
+    var body: some View {
+        let it = item
         let shape = RoundedRectangle(cornerRadius: it.radius, style: .continuous)
         let w = it.rect.width, h = it.rect.height
         ZStack(alignment: .topLeading) {
             if it.holes.isEmpty {
                 Color.clear
                     .frame(width: w, height: h)
-                    .glassEffect(glass(for: it), in: shape)
+                    .glassEffect(glass, in: shape)
             } else {
                 Color.clear
                     .frame(width: w, height: h)
-                    .glassEffect(glass(for: it), in: shape)
+                    .glassEffect(glass, in: shape)
                     .mask {
                         HoleMask(holes: it.holes, radii: it.holeRadii)
                             .fill(style: FillStyle(eoFill: true))
                     }
             }
-            if let im = store.images[it.id]?.img {
-                image(im)
+            if let im = image {
+                picture(im)
                     .resizable()
                     .interpolation(.high)
                     .frame(width: it.imageSize.width, height: it.imageSize.height)
@@ -146,7 +177,7 @@ struct GlassLayer: View {
         .offset(x: it.rect.minX, y: it.rect.minY)
     }
 
-    private func image(_ im: PlatformImage) -> Image {
+    private func picture(_ im: PlatformImage) -> Image {
         #if os(iOS)
         Image(uiImage: im)
         #else
