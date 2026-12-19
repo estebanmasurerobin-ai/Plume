@@ -11,6 +11,16 @@
   // La page peut ne pas encore avoir de <html> au tout début : on (re)marque à DOMContentLoaded.
   const APP_CSS = `html.plume-mac{--app-sat:20px}
 html.plume-mac.plume-fs{--app-sat:0px}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library:not(.view-in){animation:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.view-in{animation:view-in2 .3s cubic-bezier(.22,1,.36,1) both!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) body.lib-open main.page{transition:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet .plume-zw{position:absolute;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:7;border-radius:20px;padding:4px;display:flex;align-items:center;background:color-mix(in srgb,var(--panel,#fff) var(--glass-a2,90%),transparent);-webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.9),inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.45),0 0 0 .5px var(--glass-line,rgba(0,0,0,.1)),0 6px 20px rgba(0,0,0,.14)}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet .plume-zw[hidden]{display:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet .cn-pnum :is(.cn-pz,.cn-psep){display:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet .cn-pnum:not(:has(.cn-pg)){display:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet .plume-zw #cn-zoom{display:grid!important;place-items:center!important;position:static!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--fg)!important;font:600 13px/1 var(--ui-font)!important;font-variant-numeric:tabular-nums!important;height:34px!important;min-width:64px!important;width:auto!important;padding:0 12px!important;margin:0!important;border-radius:999px!important;white-space:nowrap!important;cursor:pointer}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet .plume-zw #cn-zoom::before,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet .plume-zw #cn-zoom::after{display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#carnet,#studio) .tb[data-pdiv]{position:relative}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#carnet,#studio) .tb[data-pdiv]::after{content:""!important;display:block!important;position:absolute!important;left:calc(-.5px - var(--pdg,0px))!important;top:30%!important;bottom:30%!important;width:1px!important;border-radius:1px!important;background:rgba(60,60,67,.2)!important;pointer-events:none!important;opacity:1!important}
 @media (prefers-color-scheme: dark){html.plume-app:not([data-theme="light"]):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#carnet,#studio) .tb[data-pdiv]::after{background:rgba(235,235,245,.2)!important}}
@@ -287,6 +297,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       finally { busy = false; }
     };
     setInterval(() => mirror(false), 4000);
+    window.__plumeResave = () => setTimeout(() => mirror(true), 800); // retour à l'accueil : copie Fichiers, sans fenêtre
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') mirror(true); });
     addEventListener('pagehide', () => mirror(true));
   }
@@ -476,5 +487,67 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     setInterval(report, 700);
     addEventListener('click', () => setTimeout(report, 350), true);
   };
+
+  /* ---------- Carnets et PDF : le pourcentage de zoom en bas à gauche, à la place de la carte du tableau blanc ---------- */
+  {
+    let zw = null, raf = 0;
+    const place = () => {
+      raf = 0; const cn = document.getElementById('carnet'), z = document.getElementById('cn-zoom');
+      if (!cn || !z) return;
+      if (!zw || zw.parentElement !== cn) { zw = document.createElement('div'); zw.className = 'plume-zw'; cn.append(zw); }
+      if (z.parentElement !== zw) { zw.append(z); }
+      if (z.hasAttribute('data-div')) z.removeAttribute('data-div');
+      if (z.hasAttribute('data-pdiv')) z.removeAttribute('data-pdiv');
+      const mini = cn.querySelector('.cn-mini'), board = !!(mini && !mini.hidden);
+      if (zw.hidden !== board) zw.hidden = board;
+      // iPhone : au-dessus de la barre d'outils du bas
+      const dock = cn.querySelector('.cn-bar.cn-dock'); let b = '';
+      if (dock && dock.offsetParent && innerWidth <= 600) { const r = dock.getBoundingClientRect(), cr = cn.getBoundingClientRect(); b = Math.round(cr.bottom - r.top + 10) + 'px'; }
+      if (zw.style.bottom !== b) zw.style.bottom = b;
+      if (mini && b && mini.style.bottom !== b) mini.style.bottom = b;
+    };
+    const soon = () => { if (!raf) raf = requestAnimationFrame(place); };
+    const go = () => { new MutationObserver(ms => { if (ms.every(m => zw && (m.target === zw || zw.contains(m.target)) && m.type !== 'childList')) return; soon(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); addEventListener('resize', soon); soon(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  }
+
+  /* ---------- iPhone / iPad : les menus ne font plus sauter le clavier (concentration, machine à écrire…) ---------- */
+  if (!isMac) {
+    const keep = e => {
+      const t = e.target; if (!t || !t.closest) return;
+      if (!t.closest('#pop,.pop-scrim,.pop')) return;
+      if (t.closest('input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable="true"]')) return;
+      const a = document.activeElement; if (!a || !(a.isContentEditable || /^(TEXTAREA|INPUT)$/.test(a.tagName))) return;
+      e.preventDefault(); // le texte garde le curseur : le clavier ne se ferme pas et ne se rouvre pas
+    };
+    addEventListener('mousedown', keep, true);
+  }
+
+  /* ---------- iPhone / iPad : glisser de côté dans la bibliothèque change de section tout de suite ---------- */
+  if (!isMac) {
+    window.__plumeTouchSwipe = true;
+    const ORD = ['pdf', 'docs', 'code', 'carnets'];
+    const tab = k => [...document.querySelectorAll(`.library .lib-kinds [data-kind="${k}"]`)].find(e => !e.closest('.lgr') && !e.closest('.lg-tint-in'));
+    const curIdx = () => { const on = [...document.querySelectorAll('.library .lib-kinds [data-kind][aria-checked="true"]')].find(e => !e.closest('.lgr') && !e.closest('.lg-tint-in')); return on ? ORD.indexOf(on.dataset.kind) : -1; };
+    let g = null;
+    addEventListener('touchstart', e => {
+      const lib = document.getElementById('library'); g = null;
+      if (!lib || lib.hidden || e.touches.length !== 1 || !lib.contains(e.target) || lib.classList.contains('lib-selecting')) return;
+      if (e.target.closest('.lib-actions,input,textarea,.pop,.lg-seg,.tabbar-ios,.lib-kinds')) return;
+      for (let n = e.target; n && n !== lib; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return; }
+      const t = e.touches[0]; g = { x: t.clientX, y: t.clientY, done: false };
+    }, { capture: true, passive: true });
+    addEventListener('touchmove', e => {
+      if (!g || g.done || e.touches.length !== 1) return;
+      const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+      if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) { g = null; return; } // défilement vertical
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      g.done = true; const j = curIdx() + (dx < 0 ? 1 : -1);
+      if (j < 0 || j >= ORD.length) return;
+      const b = tab(ORD[j]); if (b) b.click();
+    }, { capture: true, passive: true });
+    addEventListener('touchend', () => { g = null; }, { capture: true, passive: true });
+    addEventListener('touchcancel', () => { g = null; }, { capture: true, passive: true });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
