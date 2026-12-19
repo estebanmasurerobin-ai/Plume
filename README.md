@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.62** (20 déc. 2026) — Choix d'Estéban : tout ce qui défile (bibliothèque, ⋯ des fichiers, barres dans le document) garde le verre dessiné par la page, collé au pixel ; le verre d'Apple reste sur les barres fixes et les menus.
 - **1.61** (20 déc. 2026) — Bords de la bulle déformants (Liquid Glass) : ce qui passe près d'une paroi est serré vers elle, uniquement sur les côtés (shader Lens.metal), barre du bas et tous les choix glissants. Menus dessinés déjà finis (plus gris puis noirs). Boutons de la bibliothèque refaits à neuf pour chaque section (jamais la couleur de la section d'avant).
 - **1.60** (20 déc. 2026) — Retour de la petite bulle grise d'origine (barre du bas et tous les choix glissants), la pilule garde son verre. Moins de lag : une bulle dont rien de visible n'a changé n'est plus redessinée, et l'image est encodée sans figer la page.
 - **1.59** (20 déc. 2026) — Mac : la page défile elle-même au même instant que le verre (molette et trackpad, avec l'élan), les bulles restent collées à leurs boutons pendant le défilement.
