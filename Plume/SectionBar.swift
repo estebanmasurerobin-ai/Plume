@@ -172,7 +172,16 @@ struct SectionBar: View {
 private struct Lens: View {
     var body: some View {
         if #available(iOS 26.0, macOS 26.0, *) {
-            Color.clear.glassEffect(.clear, in: Capsule())
+            // Verre gardé seulement sur le bord de la bulle : les lettres qui touchent le bord sont déformées,
+            // le reste est net (pas de reflet à l'envers)
+            GeometryReader { g in
+                Color.clear
+                    .glassEffect(.clear, in: Capsule())
+                    .mask {
+                        GlassRing(cornerRadius: 999, width: GlassRing.width(for: g.size))
+                            .fill(style: FillStyle(eoFill: true))
+                    }
+            }
         } else {
             Color.clear
         }

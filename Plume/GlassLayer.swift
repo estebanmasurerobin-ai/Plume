@@ -24,6 +24,29 @@ final class GlassStore: ObservableObject {
     @Published var items: [GlassItem] = []
 }
 
+/// Anneau le long du bord d'une forme arrondie : le verre d'Apple n'est gardé QUE là.
+/// Le verre réfracte surtout près de son bord ; si son bord passe sur des icônes ou du texte, il les
+/// reflète à l'envers. En ne gardant qu'un anneau fin (sur la marge vide de la bulle), on garde le bord,
+/// les reflets et la déformation de ce qui passe autour, et l'intérieur reste net.
+struct GlassRing: Shape {
+    var cornerRadius: CGFloat
+    var width: CGFloat
+
+    static func width(for size: CGSize) -> CGFloat {
+        max(3, min(6, min(size.width, size.height) * 0.13))
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let r = min(cornerRadius, rect.width / 2, rect.height / 2)
+        var p = Path(roundedRect: rect, cornerRadius: r, style: .continuous)
+        let inner = rect.insetBy(dx: width, dy: width)
+        if inner.width > 0 && inner.height > 0 {
+            p.addPath(Path(roundedRect: inner, cornerRadius: max(0, r - width), style: .continuous))
+        }
+        return p
+    }
+}
+
 /// Le vrai Liquid Glass d'Apple posé sur chaque bulle de la page (iOS 26 / macOS 26).
 /// Verre « clair » : il réfracte et fait briller ce qui est dessous, y compris les icônes de la bulle,
 /// sans les flouter. Il ne prend aucune touche : tout passe à la page.
@@ -48,9 +71,11 @@ struct GlassLayer: View {
     @available(iOS 26.0, macOS 26.0, *)
     @ViewBuilder private func piece(_ it: GlassItem) -> some View {
         let shape = RoundedRectangle(cornerRadius: it.radius, style: .continuous)
+        let ring = GlassRing(cornerRadius: it.radius, width: GlassRing.width(for: it.rect.size))
         let glass = Color.clear
             .frame(width: it.rect.width, height: it.rect.height)
             .glassEffect(.clear, in: shape)
+            .mask { ring.fill(style: FillStyle(eoFill: true)) }
         if let c = it.clip {
             glass
                 .mask(alignment: .topLeading) {
