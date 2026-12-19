@@ -265,6 +265,14 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         return nil
     }
 
+    /// Aperçus automatiques (simulateur, GitHub) : -plumePreviewJS "<js>" au lancement est exécuté 4 s après le chargement.
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard let js = UserDefaults.standard.string(forKey: "plumePreviewJS"), !js.isEmpty else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak webView] in
+            webView?.evaluateJavaScript(js, completionHandler: nil)
+        }
+    }
+
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         webView.reload()
     }
