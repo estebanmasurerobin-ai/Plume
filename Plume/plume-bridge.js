@@ -58,25 +58,48 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     }
   };
   mark();
-  /* ---------- Mac : glisser à deux doigts vers le côté (trackpad) dans la bibliothèque change de section ---------- */
+  /* ---------- Mac : glisser à deux doigts vers le côté (trackpad) dans la bibliothèque change de section.
+     La liste suit les doigts ; relâchée après un quart de largeur (ou d'un coup sec) elle passe à la section voisine,
+     sinon elle revient en place. Un geste = une section au plus. ---------- */
   if (isMac) {
     const ORD = ['pdf', 'docs', 'code', 'carnets'];
-    let acc = 0, locked = false, idle = 0, until = 0;
+    let axis = null, x = 0, idle = 0, done = false, last = 0, v = 0;
+    const body = () => document.getElementById('lib-body');
+    const secIdx = () => { const s = document.documentElement.dataset.section; return ORD.indexOf(s === 'documents' ? 'docs' : s); };
     const scrollsX = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { if (e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true; } return false; };
+    const put = (tx, anim) => { const b = body(); if (!b) return; b.style.transition = anim ? 'transform .32s cubic-bezier(.2,.8,.2,1), opacity .32s' : 'none'; b.style.transform = tx ? `translateX(${tx}px)` : ''; b.style.opacity = tx ? String(Math.max(.35, 1 - Math.abs(tx) / (innerWidth * .9))) : ''; };
+    const go = dir => {
+      const i = secIdx(), j = i + dir; done = true;
+      const btn = j >= 0 && j < ORD.length && [...document.querySelectorAll(`.library [data-kind="${ORD[j]}"]`)].find(e => !e.closest('.lgr') && e.offsetWidth > 0);
+      if (!btn) { put(0, true); return; }
+      const w = innerWidth;
+      put(-dir * w * .35, true);
+      setTimeout(() => { btn.click(); put(dir * w * .35, false); requestAnimationFrame(() => requestAnimationFrame(() => put(0, true))); }, 170);
+    };
+    const end = () => {
+      if (axis === 'x' && !done) {
+        const w = innerWidth;
+        if (Math.abs(x) > w * .22 || (Math.abs(v) > 1.2 && Math.abs(x) > 40)) go(x < 0 ? 1 : -1); else put(0, true);
+      }
+      axis = null; x = 0; v = 0; last = 0; done = false;
+    };
     addEventListener('wheel', e => {
       const lib = document.getElementById('library') || document.querySelector('.library');
-      if (!lib || lib.hidden || !document.body.classList.contains('lib-open') || lib.classList.contains('lib-selecting')) return;
-      if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.5) { acc = 0; return; }
-      if (e.target.closest && (e.target.closest('input,textarea,.pop') || scrollsX(e.target))) return;
-      clearTimeout(idle); idle = setTimeout(() => { acc = 0; locked = false; }, 220); // geste fini (inertie comprise)
-      if (locked || performance.now() < until) return;
-      acc += e.deltaX;
-      if (Math.abs(acc) < 90) return;
-      locked = true; until = performance.now() + 700;
-      const sec = document.documentElement.dataset.section, i = ORD.indexOf(sec === 'documents' ? 'docs' : sec);
-      const j = i + (acc > 0 ? 1 : -1); acc = 0;
-      if (i < 0 || j < 0 || j >= ORD.length) return;
-      const b = [...document.querySelectorAll(`.library [data-kind="${ORD[j]}"]`)].find(x => !x.closest('.lgr') && x.offsetWidth > 0); if (b) b.click();
+      if (!lib || lib.hidden || !document.body.classList.contains('lib-open') || lib.classList.contains('lib-selecting') || e.ctrlKey) return;
+      clearTimeout(idle); idle = setTimeout(end, 140);
+      if (axis === null) {
+        if (Math.abs(e.deltaX) < 1 && Math.abs(e.deltaY) < 1) return;
+        axis = Math.abs(e.deltaX) > Math.abs(e.deltaY) && !(e.target.closest && (e.target.closest('input,textarea,.pop') || scrollsX(e.target))) ? 'x' : 'y';
+      }
+      if (axis !== 'x' || done) return;
+      const now = performance.now(), i = secIdx();
+      x -= e.deltaX;
+      const edge = (x > 0 && i <= 0) || (x < 0 && i >= ORD.length - 1);
+      const shown = edge ? Math.sign(x) * 60 * (1 - Math.exp(-Math.abs(x) / 120)) : x; // bord : élastique
+      if (last) v = v * .6 + (-e.deltaX / Math.max(8, now - last)) * .4;
+      last = now;
+      put(shown, false);
+      if (!edge && Math.abs(x) > innerWidth * .4) go(x < 0 ? 1 : -1);
     }, { passive: true });
   }
   /* ---------- Carnets, PDF et Code : petits traits verticaux entre les boutons d'une même bulle, comme dans Documents ---------- */

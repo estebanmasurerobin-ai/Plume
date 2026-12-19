@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.22** (19 déc. 2026) — Mac : balayage trackpad refait, la liste suit les doigts (sens naturel du trackpad), bascule après un quart de largeur, sinon revient ; élastique aux bouts.
 - **1.21** (19 déc. 2026) — Mac : glisser à deux doigts vers le côté sur le trackpad, dans la bibliothèque, passe à la section voisine (comme le balayage sur iPad/iPhone).
 - **1.20** (19 déc. 2026) — Mac : la page couvre toute la fenêtre (zone de la barre de titre comprise, plein écran aussi), sans marge de sécurité en haut.
 - **1.19** (19 déc. 2026) — Mac : correction du plantage au lancement de la 1.18.
