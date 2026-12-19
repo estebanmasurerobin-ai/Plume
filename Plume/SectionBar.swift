@@ -55,7 +55,7 @@ struct SectionBar: View {
             ZStack(alignment: .leading) {
                 bubble(active: active)
                     .frame(width: iw, height: 56)
-                    .scaleEffect(x: active ? 1.2 : 1, y: active ? 1.5 : 1)
+                    .scaleEffect(x: active ? 1.2 : 1, y: 1)
                     .offset(x: x)
                     .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                 // Icônes et noms normaux…
@@ -66,7 +66,7 @@ struct SectionBar: View {
                     .mask(alignment: .leading) {
                         Capsule()
                             .frame(width: iw, height: 56)
-                            .scaleEffect(x: active ? 1.2 : 1, y: active ? 1.5 : 1)
+                            .scaleEffect(x: active ? 1.2 : 1, y: 1)
                             .offset(x: x)
                             .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                     }
@@ -82,7 +82,7 @@ struct SectionBar: View {
         .overlay(alignment: .leading) {
             Drop(active: active)
                 .frame(width: iw, height: 56)
-                .scaleEffect(x: (active ? 1.2 : 1) * (1 + stretch), y: (active ? 1.5 : 1) * (1 - stretch * 0.45))
+                .scaleEffect(x: (active ? 1.2 : 1) * (1 + stretch), y: 1)
                 .offset(x: 5 + x)
                 .animation(drag == nil ? Self.spring : .interactiveSpring(response: 0.18, dampingFraction: 0.7), value: stretch)
                 .animation(drag == nil ? Self.spring : nil, value: model.libKind)
