@@ -88,6 +88,22 @@ final class GlassStore: ObservableObject {
     private static let decodeQueue = DispatchQueue(label: "plume.glass.decode", qos: .userInteractive)
 
     func setImage(id: Int, v: Int, png: String, png2: String) {
+        func decode(_ b64: String) -> PlatformImage? {
+            guard !b64.isEmpty, let data = Data(base64Encoded: b64), let img = PlatformImage(data: data) else { return nil }
+            #if os(iOS)
+            return img.preparingForDisplay() ?? img
+            #else
+            return img
+            #endif
+        }
+        // petite image (boutons, barres) : décodée tout de suite, elle est prête AVANT que la bulle change
+        // (jamais l'ancienne image, ex. la couleur de l'onglet précédent, montrée avec la nouvelle bulle)
+        if png.count + png2.count < 400_000 {
+            guard let ready = decode(png) else { return }
+            if let cur = images[id], cur.v >= v { return }
+            images[id] = (v, ready, decode(png2))
+            return
+        }
         Self.decodeQueue.async {
             func decode(_ b64: String) -> PlatformImage? {
                 guard !b64.isEmpty, let data = Data(base64Encoded: b64), let img = PlatformImage(data: data) else { return nil }
@@ -214,10 +230,12 @@ private struct GlassIcons: View, Equatable {
                     }
                     // 2. Icônes et textes normaux hors de la bulle, colorés dedans (petite bulle grise d'origine)
                     picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
+                        .modifier(LensMany(walls: walls, band: 20))
                         .mask(alignment: .topLeading) { ThumbMask(thumbs: item.thumbs, inside: false).fill(style: FillStyle(eoFill: true)) }
                     // 4. Centre de la bulle : net, en couleur
                     if let ac = accent {
                         picture(ac).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
+                            .modifier(LensMany(walls: walls, band: 20))
                             .mask(alignment: .topLeading) { ThumbMask(thumbs: item.thumbs, inside: true).fill() }
                     }
                 }
@@ -239,6 +257,14 @@ private struct GlassIcons: View, Equatable {
         guard t.hold else { return t.rect }
         let w = t.rect.width * growW, h = t.rect.height * growH
         return CGRect(x: t.rect.midX - w / 2, y: t.rect.midY - h / 2, width: w, height: h)
+    }
+
+    /// Parois des bulles (gauche, droite, haut, bas) pour la déformation latérale de leurs bords
+    private var walls: [Float] {
+        item.thumbs.flatMap { t -> [Float] in
+            let r = Self.bubbleRect(t)
+            return [Float(r.minX), Float(r.maxX), Float(r.minY - 4), Float(r.maxY + 4)]
+        }
     }
 
     private func picture(_ im: PlatformImage) -> Image {
@@ -334,5 +360,35 @@ struct GlassRing: Shape {
             p.addPath(Path(roundedRect: inner, cornerRadius: max(0, r - width), style: .continuous))
         }
         return p
+    }
+}
+
+/// Bord de bulle déformant (Liquid Glass) : ce qui passe près d'une paroi de la bulle est serré vers elle,
+/// uniquement sur les côtés (jamais en hauteur). Shader Lens.metal.
+struct LensEdges: ViewModifier, Animatable {
+    var l: CGFloat
+    var r: CGFloat
+    var band: CGFloat = 22
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { .init(l, r) }
+        set { l = newValue.first; r = newValue.second }
+    }
+    func body(content: Content) -> some View {
+        content.modifier(LensMany(walls: [Float(l), Float(r), -10_000, 10_000], band: band))
+    }
+}
+
+/// Même déformation pour plusieurs bulles : walls = [gauche, droite, haut, bas] × n
+struct LensMany: ViewModifier {
+    var walls: [Float]
+    var band: CGFloat = 22
+    func body(content: Content) -> some View {
+        if walls.count >= 4 {
+            content.distortionEffect(
+                ShaderLibrary.plumeLens(.floatArray(walls), .float(Float(band))),
+                maxSampleOffset: CGSize(width: band, height: 0))
+        } else {
+            content
+        }
     }
 }
