@@ -36,9 +36,13 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         cfg.dataDetectorTypes = []
         #endif
 
-        // Verre d'Apple posé PAR-DESSUS les bulles de la page : DÉSACTIVÉ (1.45 et 1.48 testées sur appareil).
-        // Le verre d'Apple reflète à l'envers tout ce qui est près de son bord, donc les textes et icônes de la
-        // bulle elle-même. Il ne marche bien que sous des boutons dessinés par l'app (barre des sections).
+        // Vrai Liquid Glass d'Apple sur toutes les bulles (iOS 26 / macOS 26) : l'app dessine le verre, puis par-dessus
+        // les icônes et textes de la bulle (image envoyée par la page) ; la bulle de la page devient invisible mais
+        // reste touchable. Rien de la bulle n'est sous le verre, donc rien ne s'y reflète à l'envers (GlassLayer).
+        if #available(iOS 26.0, macOS 26.0, *) {
+            cfg.userContentController.addUserScript(
+                WKUserScript(source: "window.__plumeNG = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         if let url = Bundle.main.url(forResource: "plume-bridge", withExtension: "js"),
            let js = try? String(contentsOf: url, encoding: .utf8) {
             cfg.userContentController.addUserScript(
@@ -65,7 +69,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         #endif
 
         let weakHandler = WeakScriptHandler(self)
-        for name in ["plumeSave", "plumeAI", "plumePrint", "plumeColor", "plumeStore", "plumeFS", "plumeLib", "plumeGlass"] {
+        for name in ["plumeSave", "plumeAI", "plumePrint", "plumeColor", "plumeStore", "plumeFS", "plumeLib", "plumeGlass", "plumeGlassImg"] {
             cfg.userContentController.add(weakHandler, name: name)
         }
 
@@ -110,11 +114,13 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         case "plumeFS":
             sync.handle(body)
         case "plumeGlass":
-            // Texte JSON : [[id, x, y, w, h, arrondi, opacité, (clip…)], …]
-            if let str = message.body as? String, let d = str.data(using: .utf8),
-               let arr = try? JSONSerialization.jsonObject(with: d) as? [[Double]], let m = model {
-                let items = arr.compactMap(GlassItem.init)
-                if items != m.glass.items { m.glass.items = items }
+            // Texte JSON : { tint: [r, g, b, a], items: [{ id, x, y, w, h, r, o, v, iw, ih, holes, clip, z }, …] }
+            if let str = message.body as? String { model?.glass.update(str) }
+        case "plumeGlassImg":
+            // Icônes et textes d'une bulle : { id, v, png (base64) }
+            if let id = (body["id"] as? NSNumber)?.intValue, let v = (body["v"] as? NSNumber)?.intValue,
+               let png = body["png"] as? String {
+                model?.glass.setImage(id: id, v: v, png: png)
             }
         case "plumeLib":
             if let m = model {

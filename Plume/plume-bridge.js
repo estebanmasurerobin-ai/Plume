@@ -11,9 +11,13 @@
   // La page peut ne pas encore avoir de <html> au tout début : on (re)marque à DOMContentLoaded.
   const APP_CSS = `html.plume-mac{--app-sat:20px}
 html.plume-mac.plume-fs{--app-sat:0px}
-/* vrai Liquid Glass d'Apple (iOS 26 / macOS 26) : l'app pose son verre sur chaque bulle (bord, reflets, ombre) ;
-   la page garde sa teinte et son flou (réglage d'opacité) mais plus son faux bord dessiné */
-html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.tb-group,.chips.lg-seg,#pop,.plume-zw,.cn-mini,.lib-selbar,#findbar,#tablebar,#selbar,#ai-dock,.style-pill,.cn-fab,.cn-cap,.cell-bar,#paint-btn,.sec-bar-toggle,.lib-act,.cn-addpage){box-shadow:none!important;border-color:transparent!important}
+/* vrai Liquid Glass d'Apple (iOS 26 / macOS 26) : l'app dessine chaque bulle (son verre, puis ses icônes et textes
+   par-dessus) ; la bulle de la page devient transparente, son contenu invisible mais toujours touchable */
+html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-on{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-color:transparent!important;outline:0!important}
+html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-on::before,html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-on::after{opacity:0!important}
+html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-on:not(.ng-paint) [data-ngh]{opacity:0!important;transition:none!important}
+html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-on.ng-txt:not(.ng-paint){color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
+html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-paint,html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-paint *,html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-paint *::before,html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-paint *::after{transition:none!important}
 /* barre des sections : dessinée par l'app (vrai Liquid Glass), celle de la page est masquée */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library .lib-kinds.tabbar-ios{display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lib-caps,.tb-group):active{transform:none!important;scale:none!important}
@@ -175,20 +179,293 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     };
     document.body ? watch() : document.addEventListener('DOMContentLoaded', watch);
   }
-  /* ---------- Vrai Liquid Glass d'Apple sur TOUTES les bulles (barres, menus, accueil) — iOS 26 / macOS 26.
-     La page dit à l'app où sont ses bulles (position, arrondi, opacité, partie visible) ; l'app pose son verre
-     exactement dessus (GlassLayer.swift), au-dessus de la page, sans prendre les touches. ---------- */
-  if (window.__plumeNG) {
-    const GSEL = '.tb-group,.chips.lg-seg,#pop,.plume-zw,.cn-mini,.lib-selbar,#findbar,#tablebar,#selbar,#ai-dock,.style-pill,.cn-fab,.cn-cap,.cell-bar,#paint-btn,.sec-bar-toggle,.lib-act,.cn-addpage';
+  /* ---------- Vrai Liquid Glass d'Apple sur TOUTES les bulles (barres, menus, boutons ronds…) — iOS 26 / macOS 26.
+     L'app dessine elle-même chaque bulle : le verre d'Apple, puis PAR-DESSUS les icônes et les textes de la bulle.
+     La page dessine ici chaque bulle (icônes, textes, état appuyé/choisi) dans une image transparente et l'envoie à
+     l'app ; elle rend ensuite sa propre bulle invisible (mais toujours touchable : les touches arrivent aux mêmes
+     boutons). Sous le verre il n'y a donc plus que la page : rien ne se reflète à l'envers.
+     Les champs de texte (recherche, saisie…) restent dessinés par la page, dans un trou du verre. ---------- */
+  if (window.__plumeNG && H.plumeGlassImg && H.plumeGlass) {
+    const GSEL = ['.tb-group', '.chips.lg-seg', '.pop', '.plume-zw', '.cn-mini', '.lib-selbar', '.findbar', '.tablebar', '.selbar',
+      '.ai-dock', '.style-pill', '.paint-pill', '.cn-fab', '.cn-cap', '.cell-bar', '#paint-btn', '.sec-bar-toggle', '.lib-act',
+      '.cn-addpage', '.lib-caps', '.bar-toggle', '.cpanel', '.mathpanel', '.toast', '.kp', '.dict-pill', '.pt-timer', '.rd-player',
+      '.cn-pnum', '.cn-selbar', '.wl-pop', '.pres-bar', '.cn-busy', '.cn-toolpill', '.lib-more'].join(',');
+    const SKIP = '.lgr,.lg-tint-in,.lib-ghost';
+    // bulles qui flottent au-dessus des autres (menus, fenêtres, messages) : celle qu'elles cachent garde son verre, dessous
+    const FLOAT = '.pop,.toast,.selbar,.cpanel,.mathpanel,.wl-pop,.ai-dock,.style-pill,.paint-pill,.kp,.findbar,.tablebar,.cn-selbar,.dict-pill';
+    const FORM = 'input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select,[contenteditable=""],[contenteditable="true"],.CodeMirror';
     const ids = new WeakMap(); let nid = 1, sent = '', until = 0, raf = 0;
     const idOf = e => { let i = ids.get(e); if (!i) { i = nid++; ids.set(e, i); } return i; };
     const R = v => Math.round(v * 2) / 2;
+    const DPR = () => Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+    const transparent = c => !c || c === 'transparent' || /^rgba\([^,]+,[^,]+,[^,]+,\s*0(\.0*)?\)$/.test(c) || /\/\s*0(\.0*)?\)$/.test(c);
+
+    /* ----- Peintre : dessine le contenu d'une bulle dans un canevas (sans son fond : c'est le verre) ----- */
+    const svgCache = new Map();   // texte SVG → image décodée
+    const urlCache = new Map();   // url (masques, images) → image décodée
+    const loadImg = (src, cache) => {
+      let p = cache.get(src);
+      if (!p) {
+        p = new Promise(res => { const im = new Image(); im.decoding = 'sync'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+        cache.set(src, p);
+        if (cache.size > 400) cache.delete(cache.keys().next().value);
+      }
+      return p;
+    };
+    const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin',
+      'stroke-dasharray', 'opacity', 'display', 'font-family', 'font-size', 'font-weight', 'letter-spacing', 'text-anchor', 'visibility'];
+    const svgText = (svg, w, h) => {
+      const cl = svg.cloneNode(true);
+      const a = [svg, ...svg.querySelectorAll('*')], b = [cl, ...cl.querySelectorAll('*')];
+      for (let i = 0; i < a.length; i++) {
+        const c = getComputedStyle(a[i]); let st = '';
+        for (const p of SVG_PROPS) { const v = c.getPropertyValue(p); if (v) st += `${p}:${v};`; }
+        b[i].setAttribute('style', st);
+        b[i].removeAttribute('class');
+      }
+      cl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      cl.setAttribute('width', w); cl.setAttribute('height', h);
+      cl.style.color = getComputedStyle(svg).color;
+      return new XMLSerializer().serializeToString(cl);
+    };
+    const radiusOf = (c, w, h) => Math.min(parseFloat(c.borderTopLeftRadius) || 0, w / 2, h / 2);
+    const rrect = (ctx, x, y, w, h, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, Math.max(0, r)); else ctx.rect(x, y, w, h); };
+    const parseGrad = (ctx, bgi, x, y, w, h) => {
+      const m = /linear-gradient\((.*)\)\s*$/.exec(bgi); if (!m) return null;
+      const parts = m[1].split(/,(?![^(]*\))/).map(s => s.trim());
+      let ang = 180;
+      if (/deg$/.test(parts[0])) ang = parseFloat(parts.shift());
+      else if (/^to /.test(parts[0])) { const d = parts.shift(); ang = { 'to top': 0, 'to right': 90, 'to bottom': 180, 'to left': 270 }[d] ?? 180; }
+      const rad = ang * Math.PI / 180, cx = x + w / 2, cy = y + h / 2;
+      const L = Math.abs(w * Math.sin(rad)) + Math.abs(h * Math.cos(rad));
+      const dx = Math.sin(rad) * L / 2, dy = -Math.cos(rad) * L / 2;
+      const g = ctx.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
+      parts.forEach((p, i) => {
+        const mm = /^(.*?)(?:\s+(-?[\d.]+)%)?$/.exec(p);
+        const off = mm[2] != null ? +mm[2] / 100 : parts.length > 1 ? i / (parts.length - 1) : 0;
+        try { g.addColorStop(Math.min(1, Math.max(0, off)), mm[1]); } catch (_) {}
+      });
+      return g;
+    };
+    const shadowRing = (ctx, c, x, y, w, h, r) => {
+      const bs = c.boxShadow; if (!bs || bs === 'none') return;
+      for (const s of bs.split(/,(?![^(]*\))/)) {
+        if (/inset/.test(s)) continue;
+        const col = (/(rgba?\([^)]*\)|color\([^)]*\)|#[0-9a-f]+)/i.exec(s) || [])[1];
+        const nums = s.replace(/(rgba?\([^)]*\)|color\([^)]*\)|#[0-9a-f]+)/ig, '').trim().split(/\s+/).map(parseFloat);
+        if (!col || transparent(col) || nums.length < 4) continue;
+        const [ox, oy, blur, spread] = nums;
+        if (blur > 0.5 || !(spread > 0)) continue;  // ombres floues : le verre a les siennes
+        ctx.fillStyle = col; rrect(ctx, x + ox - spread, y + oy - spread, w + 2 * spread, h + 2 * spread, r + spread); ctx.fill();
+      }
+    };
+    const clipPath = (ctx, c, x, y, w, h) => {
+      const cp = c.clipPath; if (!cp || cp === 'none') return;
+      let m = /^path\((?:(evenodd|nonzero),\s*)?["'](.*)["']\)$/.exec(cp);
+      if (m) { ctx.translate(x, y); try { ctx.clip(new Path2D(m[2]), m[1] || 'nonzero'); } catch (_) {} ctx.translate(-x, -y); return; }
+      m = /^inset\(([^)]*)\)$/.exec(cp);
+      if (m) {
+        const [ins, rr] = m[1].split(' round ');
+        const v = ins.trim().split(/\s+/).map(t => /%$/.test(t) ? null : parseFloat(t) || 0);
+        const [t, r = t, b = t, l = r] = v.map(q => q ?? 0);
+        rrect(ctx, x + l, y + t, w - l - r, h - t - b, parseFloat(rr) || 0); ctx.clip();
+      }
+    };
+    // Lecture (synchrone) : la bulle devient une liste d'ordres de dessin ; le dessin vient ensuite (images chargées).
+    const textOps = (ops, node, c) => {
+      const txt = node.nodeValue; if (!txt || !txt.trim()) return;
+      const rg = document.createRange(); rg.selectNodeContents(node);
+      const rects = [...rg.getClientRects()].filter(r => r.width > 0);
+      if (!rects.length) return;
+      const base = { t: 'text', font: `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`, size: parseFloat(c.fontSize) || 14,
+        color: c.webkitTextFillColor && !transparent(c.webkitTextFillColor) ? c.webkitTextFillColor : c.color,
+        ls: c.letterSpacing === 'normal' ? '0px' : c.letterSpacing, up: c.textTransform === 'uppercase',
+        ul: /underline/.test(c.textDecorationLine) ? [parseFloat(c.textDecorationThickness) || 1, parseFloat(c.textUnderlineOffset) || 2, c.textDecorationColor] : null };
+      if (rects.length === 1) { const r = rects[0]; ops.push({ ...base, s: txt.replace(/\s+/g, ' '), x: r.left, y: r.top, h: r.height, w: r.width }); return; }
+      const re = /\S+/g; let m;
+      while ((m = re.exec(txt))) {
+        rg.setStart(node, m.index); rg.setEnd(node, m.index + m[0].length);
+        const r = rg.getBoundingClientRect(); if (r.width > 0) ops.push({ ...base, s: m[0], x: r.left, y: r.top, h: r.height, w: r.width });
+      }
+    };
+    const readEl = (ops, el, alpha, holes, isRoot, ox, oy) => {
+      const c = getComputedStyle(el);
+      if (c.display === 'none') return;
+      if (!isRoot && el.matches('.lgr,.lib-ghost')) return;
+      const r = el.getBoundingClientRect();
+      if (!isRoot && el.matches(FORM)) {   // champ de texte : la page le dessine, trou dans le verre
+        if (r.width > 0 && r.height > 0) holes.push([R(r.left - ox), R(r.top - oy), R(r.width), R(r.height), R(radiusOf(c, r.width, r.height))]);
+        return;
+      }
+      const a = alpha * (isRoot ? 1 : +c.opacity);
+      if (a < 0.01) return;
+      const vis = c.visibility !== 'hidden';
+      const x = r.left, y = r.top, w = r.width, h = r.height, rad = radiusOf(c, w, h);
+      ops.push({ t: 'save', a });
+      if (c.clipPath && c.clipPath !== 'none') ops.push({ t: 'clippath', cp: c.clipPath, x, y, w, h });
+      if (vis && !isRoot) {
+        if (c.boxShadow && c.boxShadow !== 'none') ops.push({ t: 'ring', bs: c.boxShadow, x, y, w, h, r: rad });
+        const mask = c.webkitMaskImage || c.maskImage;
+        const mu = mask && mask !== 'none' && /url\(["']?(.*?)["']?\)\s*$/.exec(mask);
+        const bg = c.backgroundColor, bgi = c.backgroundImage;
+        if (mu) ops.push({ t: 'mask', src: mu[1], x, y, w, h, fill: transparent(bg) ? c.color : bg, grad: bgi && bgi !== 'none' ? bgi : null });
+        else {
+          if (!transparent(bg)) ops.push({ t: 'fill', c: bg, x, y, w, h, r: rad });
+          if (bgi && bgi !== 'none') {
+            if (/linear-gradient/.test(bgi)) ops.push({ t: 'grad', g: bgi, x, y, w, h, r: rad });
+            else { const u = /url\(["']?(.*?)["']?\)/.exec(bgi); if (u) ops.push({ t: 'img', src: u[1], x, y, w, h }); }
+          }
+        }
+        const bw = parseFloat(c.borderTopWidth) || 0;
+        if (bw > 0 && c.borderTopStyle !== 'none' && !transparent(c.borderTopColor)) ops.push({ t: 'stroke', c: c.borderTopColor, lw: bw, x, y, w, h, r: rad });
+        for (const ps of ['::before', '::after']) {
+          const p = getComputedStyle(el, ps);
+          if (p.content === 'none' || p.display === 'none' || p.position !== 'absolute') continue;
+          const pw = parseFloat(p.width), ph = parseFloat(p.height), pl = parseFloat(p.left), pt = parseFloat(p.top), pa = +p.opacity;
+          if (!(pw > 0 && ph > 0) || isNaN(pl) || isNaN(pt) || pa < .01) continue;
+          const px = x + (parseFloat(c.borderLeftWidth) || 0) + pl, py = y + (parseFloat(c.borderTopWidth) || 0) + pt, pr = radiusOf(p, pw, ph);
+          ops.push({ t: 'save', a: pa });
+          if (!transparent(p.backgroundColor)) ops.push({ t: 'fill', c: p.backgroundColor, x: px, y: py, w: pw, h: ph, r: pr });
+          const pbw = parseFloat(p.borderTopWidth) || 0;
+          if (pbw > 0 && p.borderTopStyle !== 'none' && !transparent(p.borderTopColor)) ops.push({ t: 'stroke', c: p.borderTopColor, lw: pbw, x: px, y: py, w: pw, h: ph, r: pr });
+          ops.push({ t: 'restore' });
+        }
+      }
+      if (el instanceof SVGSVGElement) {
+        if (vis && w > 0 && h > 0) {
+          const tr = c.transform && c.transform !== 'none' ? new DOMMatrix(c.transform) : null;
+          const sw = tr ? parseFloat(c.width) || w : w, sh = tr ? parseFloat(c.height) || h : h;
+          ops.push({ t: 'svg', src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText(el, sw, sh)), x, y, w, h, sw, sh, tr: tr ? [tr.a, tr.b, tr.c, tr.d] : null });
+        }
+        ops.push({ t: 'restore' }); return;
+      }
+      const tag = el.tagName;
+      if (tag === 'IMG' || tag === 'CANVAS' || tag === 'VIDEO') {
+        if (vis) ops.push({ t: 'el', el, x, y, w, h });
+        ops.push({ t: 'restore' }); return;
+      }
+      if (!isRoot && (c.overflowX !== 'visible' || c.overflowY !== 'visible')) ops.push({ t: 'clip', x, y, w, h, r: rad });
+      for (const ch of el.childNodes) {
+        if (ch.nodeType === 3) { if (vis) textOps(ops, ch, c); }
+        else if (ch.nodeType === 1) readEl(ops, ch, a, holes, false, ox, oy);
+      }
+      ops.push({ t: 'restore' });
+    };
+    // Dessin (après chargement des images)
+    const render = async (ctx, ops, ox, oy, k) => {
+      const srcs = new Map();
+      for (const o of ops) if (o.src && !srcs.has(o.src)) srcs.set(o.src, loadImg(o.src, o.t === 'svg' ? svgCache : urlCache));
+      const imgs = new Map();
+      for (const [s, p] of srcs) imgs.set(s, await p);
+      const al = [1];
+      for (const o of ops) {
+        const x = o.x - ox, y = o.y - oy;
+        switch (o.t) {
+          case 'save': ctx.save(); al.push(al[al.length - 1] * o.a); ctx.globalAlpha = al[al.length - 1]; break;
+          case 'restore': ctx.restore(); al.pop(); break;
+          case 'clippath': clipPath(ctx, { clipPath: o.cp }, x, y, o.w, o.h); break;
+          case 'clip': rrect(ctx, x, y, o.w, o.h, o.r); ctx.clip(); break;
+          case 'ring': shadowRing(ctx, { boxShadow: o.bs }, x, y, o.w, o.h, o.r); break;
+          case 'fill': ctx.fillStyle = o.c; rrect(ctx, x, y, o.w, o.h, o.r); ctx.fill(); break;
+          case 'grad': { const g = parseGrad(ctx, o.g, x, y, o.w, o.h); if (g) { ctx.fillStyle = g; rrect(ctx, x, y, o.w, o.h, o.r); ctx.fill(); } break; }
+          case 'stroke': ctx.strokeStyle = o.c; ctx.lineWidth = o.lw; rrect(ctx, x + o.lw / 2, y + o.lw / 2, o.w - o.lw, o.h - o.lw, o.r - o.lw / 2); ctx.stroke(); break;
+          case 'img': { const im = imgs.get(o.src); if (im) ctx.drawImage(im, x, y, o.w, o.h); break; }
+          case 'el': try { ctx.drawImage(o.el, x, y, o.w, o.h); } catch (_) {} break;
+          case 'svg': {
+            const im = imgs.get(o.src); if (!im) break;
+            if (o.tr) { ctx.save(); ctx.translate(x + o.w / 2, y + o.h / 2); ctx.transform(o.tr[0], o.tr[1], o.tr[2], o.tr[3], 0, 0); ctx.drawImage(im, -o.sw / 2, -o.sh / 2, o.sw, o.sh); ctx.restore(); }
+            else ctx.drawImage(im, x, y, o.w, o.h);
+            break;
+          }
+          case 'mask': {
+            const im = imgs.get(o.src); if (!im) break;
+            const tmp = document.createElement('canvas');
+            tmp.width = Math.max(1, Math.round(o.w * k)); tmp.height = Math.max(1, Math.round(o.h * k));
+            const t = tmp.getContext('2d');
+            t.drawImage(im, 0, 0, tmp.width, tmp.height);
+            t.globalCompositeOperation = 'source-in';
+            t.fillStyle = (o.grad && parseGrad(t, o.grad, 0, 0, tmp.width, tmp.height)) || o.fill; t.fillRect(0, 0, tmp.width, tmp.height);
+            ctx.drawImage(tmp, x, y, o.w, o.h);
+            break;
+          }
+          case 'text': {
+            ctx.font = o.font; ctx.fillStyle = o.color; ctx.textBaseline = 'alphabetic';
+            if ('letterSpacing' in ctx) ctx.letterSpacing = o.ls;
+            const fm = ctx.measureText('Hg'), asc = fm.fontBoundingBoxAscent || o.size * .8, desc = fm.fontBoundingBoxDescent || o.size * .2;
+            const by = y + (o.h - asc - desc) / 2 + asc;
+            ctx.fillText(o.up ? o.s.toUpperCase() : o.s, x, by);
+            if (o.ul) { if (o.ul[2]) ctx.fillStyle = o.ul[2]; ctx.fillRect(x, by + o.ul[1], o.w, o.ul[0]); }
+            break;
+          }
+        }
+      }
+    };
+
+    /* ----- Cache des images par bulle ----- */
+    const st = new WeakMap();   // bulle → { v, sig, w, h, holes, busy, dirty, tint }
+    let ver = 1;
+    const live = new Set();
+    const stateOf = e => { let s = st.get(e); if (!s) { s = { v: 0, w: 0, h: 0, holes: [], busy: false, dirty: true, ok: false }; st.set(e, s); } return s; };
+    const dirty = e => { const s = st.get(e); if (s) s.dirty = true; };
+    const bubbleOf = n => { const el = n && (n.nodeType === 1 ? n : n.parentElement); if (!el || !el.closest) return null; let b = el.closest(GSEL); if (!b) return null; for (let p = b.parentElement && b.parentElement.closest(GSEL); p; p = p.parentElement && p.parentElement.closest(GSEL)) b = p; return b; };
+    // teinte du verre : réglage d'opacité des barres (Transparente / Intermédiaire / Opaque), couleur des panneaux
+    let tintC = null;
+    const tintNow = () => {
+      if (tintC) return tintC;
+      const root = document.documentElement, g = root.dataset.glass || '';
+      const a = g === 'opaque' ? .8 : g === 'mi' ? .35 : 0;
+      const t = document.createElement('canvas').getContext('2d');
+      t.fillStyle = '#ffffff'; t.fillStyle = (getComputedStyle(root).getPropertyValue('--panel') || '').trim() || '#ffffff';
+      const f = t.fillStyle; let rgb = [1, 1, 1];
+      if (f[0] === '#') rgb = [1, 3, 5].map(i => parseInt(f.slice(i, i + 2), 16) / 255);
+      else { const m = /rgba?\(([^)]*)\)/.exec(f); if (m) rgb = m[1].split(',').slice(0, 3).map(v => parseFloat(v) / 255); }
+      return (tintC = [...rgb.map(v => Math.round(v * 1000) / 1000), a]);
+    };
+    const hideMarks = (e, on) => {
+      // contenu invisible (mais touchable) ; les champs de texte restent visibles
+      const walk = n => {
+        for (const ch of n.children) {
+          if (ch.matches(FORM)) continue;
+          if (ch.querySelector(FORM)) { ch.removeAttribute('data-ngh'); walk(ch); }
+          else if (on) { if (!ch.hasAttribute('data-ngh')) ch.setAttribute('data-ngh', ''); }
+          else ch.removeAttribute('data-ngh');
+        }
+      };
+      walk(e);
+      // texte posé directement dans la bulle (ex. « Nouvelle page ») : rendu transparent
+      const txt = on && [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim());
+      if (txt !== e.classList.contains('ng-txt')) e.classList.toggle('ng-txt', txt);
+    };
+    const release = e => { e.classList.remove('ng-on', 'ng-txt'); hideMarks(e, false); for (const x of e.querySelectorAll('[data-ngh]')) x.removeAttribute('data-ngh'); const s = st.get(e); if (s) { s.ok = false; s.dirty = true; } };
+    const paint = async (e, s, w, h) => {
+      s.busy = true; s.dirty = false;
+      try {
+        // lecture synchrone, contenu montré le temps de lire ses vrais styles (aucun dessin à l'écran entre les deux)
+        const was = e.classList.contains('ng-on');
+        e.classList.add('ng-paint');
+        const r = e.getBoundingClientRect(), holes = [], ops = [];
+        try { readEl(ops, e, 1, holes, true, r.left, r.top); } finally { e.classList.remove('ng-paint'); }
+        const k = DPR(), cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.ceil(w * k)); cv.height = Math.max(1, Math.ceil(h * k));
+        const ctx = cv.getContext('2d'); ctx.scale(k, k);
+        await render(ctx, ops, r.left, r.top, k);
+        if (s.dirty) return;   // changé pendant le dessin : on recommence
+        const url = cv.toDataURL('image/png');
+        s.v = ++ver; s.w = w; s.h = h; s.holes = holes; s.ok = true;
+        H.plumeGlassImg.postMessage({ id: idOf(e), v: s.v, png: url.slice(url.indexOf(',') + 1) });
+        if (!was) e.classList.add('ng-on');
+        hideMarks(e, true);
+        kick(300);
+      } catch (err) {
+        console.log('[G] ' + err); s.ok = false; release(e); s.dirty = false; s.bad = performance.now() + 3000;   // pas de boucle d'essais
+      } finally { s.busy = false; if (s.dirty) kick(100); }
+    };
+
     const measure = () => {
       const vv = window.visualViewport, ox = vv ? vv.offsetLeft : 0, oy = vv ? vv.offsetTop : 0;
-      if (vv && vv.scale > 1.02) return [];
-      const out = [];
-      for (const e of document.querySelectorAll(GSEL)) {
-        if (e.closest('.lgr,.lg-tint-in,.lib-ghost')) continue;
+      const out = [], seen = new Set();
+      if (!(vv && vv.scale > 1.02)) for (const e of document.querySelectorAll(GSEL)) {
+        if (e.closest(SKIP)) continue;
         if (e.parentElement && e.parentElement.closest(GSEL)) continue; // pas de bulle dans la bulle
         const c = getComputedStyle(e); if (c.display === 'none' || c.visibility === 'hidden') continue;
         const r = e.getBoundingClientRect(); if (r.width < 8 || r.height < 8) continue;
@@ -202,31 +479,69 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           }
         }
         if (o < .02 || rr - l < 2 || bb - t < 2 || r.right <= l || r.left >= rr || r.bottom <= t || r.top >= bb) continue;
-        // recouverte par autre chose (menu, bibliothèque, feuille) ? alors pas de verre
-        const px = Math.min(Math.max(r.left + r.width / 2, l + 1), rr - 1), py = Math.min(Math.max(r.top + r.height / 2, t + 1), bb - 1);
-        const hit = document.elementFromPoint(px, py);
-        if (hit && !e.contains(hit) && !hit.contains(e)) continue;
+        // recouverte par autre chose que des bulles (feuille, fenêtre) ? alors pas de verre
+        // (centre + 4 points vers les coins : centre caché, ou 2 coins cachés = bulle cachée)
+        let over = null, hidden = 0;
+        const L = Math.max(r.left, l), T = Math.max(r.top, t), W = Math.min(r.right, rr) - L, Hh = Math.min(r.bottom, bb) - T;
+        for (const [fx, fy, wgt] of [[.5, .5, 2], [.2, .25, 1], [.8, .25, 1], [.2, .75, 1], [.8, .75, 1]]) {
+          const hit = document.elementFromPoint(L + W * fx, T + Hh * fy);
+          if (!hit || e.contains(hit) || hit.contains(e)) continue;
+          const ob = bubbleOf(hit);
+          if (ob && ob !== e && ob.matches(FLOAT)) { if (!over) over = ob; } else hidden += wgt;
+        }
+        if (hidden >= 2) continue;
+        const s = stateOf(e);
+        const w = R(r.width), h = R(r.height);
+        if (Math.abs(w - s.w) > .6 || Math.abs(h - s.h) > .6) s.dirty = true;
+        if (s.bad && performance.now() > s.bad) { s.bad = 0; s.dirty = true; }
+        if (s.dirty && !s.busy && !s.bad) paint(e, s, r.width, r.height);
+        seen.add(e);
+        if (!s.ok) continue;
         const rad = Math.min(parseFloat(c.borderTopLeftRadius) || 0, r.width / 2, r.height / 2);
         const cut = l > r.left + .5 || t > r.top + .5 || rr < r.right - .5 || bb < r.bottom - .5;
-        out.push([idOf(e), R(r.left + ox), R(r.top + oy), R(r.width), R(r.height), R(rad), Math.round(Math.min(1, o) * 100) / 100,
-          ...(cut ? [R(l + ox), R(t + oy), R(rr - l), R(bb - t)] : [])]);
+        out.push({ e, over, d: { id: idOf(e), x: R(r.left + ox), y: R(r.top + oy), w: R(r.width), h: R(r.height), r: R(rad),
+          o: Math.round(Math.min(1, o) * 100) / 100, v: s.v, iw: R(s.w), ih: R(s.h), holes: s.holes,
+          clip: cut ? [R(l + ox), R(t + oy), R(rr - l), R(bb - t)] : null, z: 0 } });
       }
-      return out;
+      // une bulle posée sur une autre (menu sur la barre) est dessinée après elle
+      for (let pass = 0; pass < 2; pass++) for (const it of out) if (it.over) { const u = out.find(q => q.e === it.over); if (u && u.d.z <= it.d.z) u.d.z = it.d.z + 1; }
+      for (const e of live) if (!seen.has(e)) release(e);
+      live.clear(); for (const e of seen) live.add(e);
+      return out.map(q => q.d).sort((a, b) => a.z - b.z);
     };
     const frame = () => {
       raf = 0;
-      if (H && H.plumeGlass) { const st = JSON.stringify(measure()); if (st !== sent) { sent = st; H.plumeGlass.postMessage(st); } }
+      if (H && H.plumeGlass) { const s = JSON.stringify({ tint: tintNow(), items: measure() }); if (s !== sent) { sent = s; H.plumeGlass.postMessage(s); } }
       if (performance.now() < until) raf = requestAnimationFrame(frame);
     };
     const kick = ms => { until = Math.max(until, performance.now() + ms); if (!raf) raf = requestAnimationFrame(frame); };
+    const dirtyFrom = n => { const b = bubbleOf(n); if (b) dirty(b); };
+    const markAll = () => { tintC = null; for (const e of live) dirty(e); };
     const start = () => {
-      new MutationObserver(() => kick(700)).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open', 'aria-checked', 'aria-pressed'] });
-      new MutationObserver(() => kick(700)).observe(document.documentElement, { attributes: true });
-      addEventListener('scroll', () => kick(250), { capture: true, passive: true });
-      addEventListener('resize', () => kick(500));
+      new MutationObserver(recs => {
+        for (const m of recs) {
+          if (m.type === 'attributes' && m.attributeName === 'data-ngh') continue;
+          if (m.type === 'attributes' && m.attributeName === 'class') {
+            const strip = v => (v || '').split(/\s+/).filter(x => x && x !== 'ng-on' && x !== 'ng-paint' && x !== 'ng-txt').sort().join(' ');
+            if (strip(m.oldValue) === strip(m.target.getAttribute('class'))) continue;   // nos propres classes
+          }
+          const bb = bubbleOf(m.target);
+          if (bb) dirty(bb);
+          else if (m.type === 'attributes') { for (const e of live) if (m.target.contains(e)) dirty(e); }   // ancêtre (thème, section…)
+        }
+        kick(700);
+      }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true,
+        attributeFilter: ['class', 'style', 'hidden', 'open', 'aria-checked', 'aria-pressed', 'aria-selected', 'disabled', 'src', 'value'] });
+      new MutationObserver(() => { markAll(); kick(700); }).observe(document.documentElement, { attributes: true });
+      addEventListener('scroll', ev => { const b = bubbleOf(ev.target); if (b && ev.target !== document) dirty(b); kick(250); }, { capture: true, passive: true });
+      addEventListener('resize', () => { markAll(); kick(500); });
       if (window.visualViewport) { visualViewport.addEventListener('resize', () => kick(500)); visualViewport.addEventListener('scroll', () => kick(250)); }
-      for (const ev of ['transitionrun', 'animationstart']) addEventListener(ev, () => kick(900), true);
-      for (const ev of ['pointerdown', 'pointerup', 'keydown', 'focusin', 'focusout']) addEventListener(ev, () => kick(400), true);
+      for (const ev of ['transitionrun', 'transitionend', 'animationstart', 'animationend']) addEventListener(ev, e => { dirtyFrom(e.target); kick(900); }, true);
+      // état appuyé (:active) et survol : pas de mutation, on redessine la bulle touchée
+      const press = e => { dirtyFrom(e.target); kick(400); setTimeout(() => { dirtyFrom(e.target); kick(300); }, 180); };
+      for (const ev of ['pointerdown', 'pointerup', 'pointercancel', 'keydown', 'keyup', 'focusin', 'focusout']) addEventListener(ev, press, true);
+      addEventListener('pointerover', press, true); addEventListener('pointerout', press, true);
+      if (matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { markAll(); kick(800); });
       kick(1500);
     };
     document.body ? start() : document.addEventListener('DOMContentLoaded', start);
