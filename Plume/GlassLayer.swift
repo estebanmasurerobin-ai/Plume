@@ -94,22 +94,37 @@ final class GlassStore: ObservableObject {
 struct GlassLayer: View {
     @ObservedObject var store: GlassStore
 
+    private var levels: [Int] { Array(Set(store.items.map(\.z))).sorted() }
+
     var body: some View {
         if #available(iOS 26.0, macOS 26.0, *) {
-            // Un seul conteneur de verre pour toutes les bulles : Apple les rend ensemble (plus rapide).
-            // Espacement 0 : deux bulles ne se fondent que si elles se touchent.
-            GlassEffectContainer(spacing: 0) {
-                ZStack(alignment: .topLeading) {
-                    Color.clear
-                    ForEach(store.items) { it in
-                        let entry = store.images[it.id]
-                        GlassPiece(item: it, imageVersion: entry?.v ?? 0, image: entry?.img, tint: store.tint)
-                            .equatable()
-                            .zIndex(Double(it.z))
+            // Par étage (une bulle posée sur une autre est un étage au-dessus) : d'abord le verre de l'étage, réuni
+            // dans un conteneur de verre (Apple le rend plus vite), puis PAR-DESSUS, hors du conteneur, les icônes
+            // et textes : jamais derrière le verre (sinon gris et flous).
+            ZStack(alignment: .topLeading) {
+                Color.clear
+                ForEach(levels, id: \.self) { z in
+                    let its = store.items.filter { $0.z == z }
+                    GlassEffectContainer(spacing: 0) {
+                        ZStack(alignment: .topLeading) {
+                            Color.clear
+                            ForEach(its) { it in
+                                GlassPiece(item: it, tint: store.tint).equatable()
+                            }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     }
+                    ZStack(alignment: .topLeading) {
+                        Color.clear
+                        ForEach(its) { it in
+                            let entry = store.images[it.id]
+                            GlassIcons(item: it, imageVersion: entry?.v ?? 0, image: entry?.img).equatable()
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -117,18 +132,11 @@ struct GlassLayer: View {
     }
 }
 
-/// Une bulle : le verre d'Apple, puis ses icônes et textes par-dessus.
-/// Redessinée seulement si elle a changé (position, taille, image).
+/// Le verre d'une bulle. Redessiné seulement si la bulle a changé.
 @available(iOS 26.0, macOS 26.0, *)
 private struct GlassPiece: View, Equatable {
     let item: GlassItem
-    let imageVersion: Int
-    let image: PlatformImage?
     let tint: [Double]
-
-    static func == (a: GlassPiece, b: GlassPiece) -> Bool {
-        a.item == b.item && a.imageVersion == b.imageVersion && a.tint == b.tint
-    }
 
     private var glass: Glass {
         // grands menus et fenêtres : un peu plus mats pour lire sans effort
@@ -141,40 +149,49 @@ private struct GlassPiece: View, Equatable {
     var body: some View {
         let it = item
         let shape = RoundedRectangle(cornerRadius: it.radius, style: .continuous)
-        let w = it.rect.width, h = it.rect.height
-        ZStack(alignment: .topLeading) {
+        Group {
             if it.holes.isEmpty {
                 Color.clear
-                    .frame(width: w, height: h)
+                    .frame(width: it.rect.width, height: it.rect.height)
                     .glassEffect(glass, in: shape)
             } else {
                 Color.clear
-                    .frame(width: w, height: h)
+                    .frame(width: it.rect.width, height: it.rect.height)
                     .glassEffect(glass, in: shape)
                     .mask {
                         HoleMask(holes: it.holes, radii: it.holeRadii)
                             .fill(style: FillStyle(eoFill: true))
                     }
             }
+        }
+        .modifier(Placed(item: it))
+    }
+}
+
+/// Les icônes et textes d'une bulle, nets et à leur vraie couleur, posés sur le verre.
+private struct GlassIcons: View, Equatable {
+    let item: GlassItem
+    let imageVersion: Int
+    let image: PlatformImage?
+
+    static func == (a: GlassIcons, b: GlassIcons) -> Bool {
+        a.item == b.item && a.imageVersion == b.imageVersion
+    }
+
+    var body: some View {
+        Group {
             if let im = image {
                 picture(im)
                     .resizable()
                     .interpolation(.high)
-                    .frame(width: it.imageSize.width, height: it.imageSize.height)
-            }
-        }
-        .frame(width: w, height: h, alignment: .topLeading)
-        .mask(alignment: .topLeading) {
-            if let c = it.clip {
-                Rectangle()
-                    .frame(width: max(0, c.width), height: max(0, c.height))
-                    .offset(x: c.minX - it.rect.minX, y: c.minY - it.rect.minY)
+                    .antialiased(true)
+                    .frame(width: item.imageSize.width, height: item.imageSize.height)
             } else {
-                Rectangle().frame(width: w + 80, height: h + 80).offset(x: -40, y: -40)
+                Color.clear
             }
         }
-        .opacity(it.opacity)
-        .offset(x: it.rect.minX, y: it.rect.minY)
+        .frame(width: item.rect.width, height: item.rect.height, alignment: .topLeading)
+        .modifier(Placed(item: item))
     }
 
     private func picture(_ im: PlatformImage) -> Image {
@@ -183,6 +200,27 @@ private struct GlassPiece: View, Equatable {
         #else
         Image(nsImage: im)
         #endif
+    }
+}
+
+/// Place une bulle à sa position, coupée si besoin (barre qui défile), avec son opacité.
+private struct Placed: ViewModifier {
+    let item: GlassItem
+    func body(content: Content) -> some View {
+        let it = item, w = it.rect.width, h = it.rect.height
+        content
+            .frame(width: w, height: h, alignment: .topLeading)
+            .mask(alignment: .topLeading) {
+                if let c = it.clip {
+                    Rectangle()
+                        .frame(width: max(0, c.width), height: max(0, c.height))
+                        .offset(x: c.minX - it.rect.minX, y: c.minY - it.rect.minY)
+                } else {
+                    Rectangle().frame(width: w + 80, height: h + 80).offset(x: -40, y: -40)
+                }
+            }
+            .opacity(it.opacity)
+            .offset(x: it.rect.minX, y: it.rect.minY)
     }
 }
 
