@@ -21,6 +21,7 @@ html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):
 /* barre des sections : dessinée par l'app (vrai Liquid Glass), celle de la page est masquée */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library .lib-kinds.tabbar-ios{display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lib-caps,.tb-group):active{transform:none!important;scale:none!important}
+html.plume-app,html.plume-app body{overscroll-behavior:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.CodeMirror-scroll,.CodeMirror-vscrollbar,.CodeMirror-hscrollbar,#studio .st-scroll){overscroll-behavior:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] :is(.cn-card,.lib-row[data-code]){align-self:start!important;align-content:start!important;container-type:inline-size!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lg-seg,.tabbar-ios,.lib-kinds),html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lg-seg,.tabbar-ios,.lib-kinds):is(.lg-drag,:active){scale:none!important}
@@ -518,24 +519,38 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         for (const a of cd.ops) o *= +getComputedStyle(a).opacity;
         let l = 0, t = 0, rr = innerWidth, bb = innerHeight;
         for (const a of cd.clips) { const q = a.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); rr = Math.min(rr, q.right); bb = Math.min(bb, q.bottom); }
-        if (o < .02 || rr - l < 2 || bb - t < 2 || r.right <= l || r.left >= rr || r.bottom <= t || r.top >= bb) continue;
+        // hors de la zone visible (défilée) : on garde son image, pour qu'elle revienne sans clignoter
+        if (o < .02 || rr - l < 2 || bb - t < 2 || r.right <= l || r.left >= rr || r.bottom <= t || r.top >= bb) { if (st.get(e) && st.get(e).ok) seen.add(e); continue; }
         // recouverte par autre chose que des bulles (feuille, fenêtre) ? alors pas de verre
         // (centre + 4 points vers les coins : centre caché, ou 2 coins cachés = bulle cachée).
         // Relu quand la page change, ou toutes les 8 images si la bulle bouge.
         const moved = Math.abs(r.left - cd.lx) > .5 || Math.abs(r.top - cd.ly) > .5;
         if (fresh || (moved && frameN - cd.occ >= 8)) {
-          cd.occ = frameN; cd.lx = r.left; cd.ly = r.top; cd.over = null;
+          cd.occ = frameN; cd.lx = r.left; cd.ly = r.top; cd.over = null; cd.ct = -1e9; cd.cb = 1e9;
           let hidden = 0;
+          // bande collée en haut ou en bas (titre + recherche de la bibliothèque…) : la bulle qui passe dessous
+          // garde son verre, coupé au bord de la bande (jamais remplacé par l'ancien fond plus sombre)
+          const band = h => { for (let a = h, i = 0; a && a !== document.body && i < 8; a = a.parentElement, i++) { const p = getComputedStyle(a).position; if (p === 'sticky' || p === 'fixed') return a; } return null; };
           const L = Math.max(r.left, l), T = Math.max(r.top, t), W = Math.min(r.right, rr) - L, Hh = Math.min(r.bottom, bb) - T;
           for (const [fx, fy, wgt] of [[.5, .5, 2], [.2, .25, 1], [.8, .25, 1], [.2, .75, 1], [.8, .75, 1]]) {
             const hit = document.elementFromPoint(L + W * fx, T + Hh * fy);
             if (!hit || e.contains(hit) || hit.contains(e)) continue;
             const ob = bubbleOf(hit);
-            if (ob && ob !== e && ob.matches(FLOAT)) { if (!cd.over) cd.over = ob; } else hidden += wgt;
+            if (ob && ob !== e && ob.matches(FLOAT)) { if (!cd.over) cd.over = ob; continue; }
+            const bd = !ob && band(hit);
+            if (bd && !bd.contains(e)) {
+              const q = bd.getBoundingClientRect();
+              if (q.bottom < r.bottom - 1 && q.top <= r.top + 1) { cd.ct = Math.max(cd.ct, q.bottom); continue; }
+              if (q.top > r.top + 1 && q.bottom >= r.bottom - 1) { cd.cb = Math.min(cd.cb, q.top); continue; }
+            }
+            hidden += wgt;
           }
           cd.hid = hidden >= 2;
         }
         if (cd.hid) continue;
+        if (cd.ct > t) t = cd.ct;
+        if (cd.cb < bb) bb = cd.cb;
+        if (bb - t < 2 || r.bottom <= t || r.top >= bb) { if (st.get(e) && st.get(e).ok) seen.add(e); continue; }
         // bulle coupée par une rangée qui défile (iPhone) : la page la dessine comme avant (fondu), pas de verre coupé net
         const over = cd.over;
         const s = stateOf(e);
@@ -555,8 +570,11 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           if (!t.isConnected || +t.style.opacity === 0) continue;
           const q = t.getBoundingClientRect(), tw = t.offsetWidth, tH = t.offsetHeight;
           if (tw < 2 || q.width < 1) continue;
-          const ch = t.parentElement, hold = t.classList.contains('lg-hold') || ch.classList.contains('lg-drag');
           const cx = q.left + q.width / 2, cy = q.top + q.height / 2, k = r.width / lw;
+          // la goutte reste levée pendant qu'elle glisse vers le choix touché (comme la barre du bas)
+          if (t.__ngX != null && Math.abs(cx - r.left - t.__ngX) > .5) { t.__ngMv = nowT; kick(160); }
+          t.__ngX = cx - r.left;
+          const ch = t.parentElement, hold = t.classList.contains('lg-hold') || ch.classList.contains('lg-drag') || nowT - (t.__ngMv || -1e9) < 120;
           th.push([R(cx - tw * k / 2 - r.left), R(cy - tH * k / 2 - r.top), R(tw * k), R(tH * k), hold ? 1 : 0]);
         }
         const cut = l > r.left + .5 || t > r.top + .5 || rr < r.right - .5 || bb < r.bottom - .5;
@@ -586,9 +604,10 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       live.clear(); for (const e of seen) live.add(e);
       return out.map(q => q.d).sort((a, b) => a.z - b.z);
     };
+    const postNow = () => { if (H && H.plumeGlass) { const s = JSON.stringify({ tint: tintNow(), items: measure() }); if (s !== sent) { sent = s; H.plumeGlass.postMessage(s); } } };
     const frame = () => {
       raf = 0;
-      if (H && H.plumeGlass) { const s = JSON.stringify({ tint: tintNow(), items: measure() }); if (s !== sent) { sent = s; H.plumeGlass.postMessage(s); } }
+      postNow();
       if (performance.now() < until && !raf) raf = requestAnimationFrame(frame);   // (jamais deux rappels par image)
     };
     const kick = ms => { until = Math.max(until, performance.now() + ms); if (!raf) raf = requestAnimationFrame(frame); };
@@ -616,7 +635,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true,
         attributeFilter: ['class', 'style', 'hidden', 'open', 'aria-checked', 'aria-pressed', 'aria-selected', 'disabled', 'src', 'value'] });
       new MutationObserver(() => { bump(); markAll(); kick(700); }).observe(document.documentElement, { attributes: true });
-      addEventListener('scroll', ev => { const b = bubbleOf(ev.target); if (b && ev.target !== document) dirty(b); kick(250); }, { capture: true, passive: true });
+      // pendant un défilement, le verre suit dans le même instant (pas une image plus tard) : collé aux boutons
+      addEventListener('scroll', ev => { const b = bubbleOf(ev.target); if (b && ev.target !== document) dirty(b); kick(250); postNow(); }, { capture: true, passive: true });
       addEventListener('resize', () => { bump(); markAll(); kick(500); });
       if (window.visualViewport) { visualViewport.addEventListener('resize', () => kick(500)); visualViewport.addEventListener('scroll', () => kick(250)); }
       const segAnim = t => t && t.nodeType === 1 && t.closest && t.closest('.lg-thumb,.lg-tint,.lg-ch,.lgr');
