@@ -36,11 +36,9 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         cfg.dataDetectorTypes = []
         #endif
 
-        // Système avec le vrai Liquid Glass d'Apple : la page laisse l'app poser le verre sur ses bulles
-        if #available(iOS 26.0, macOS 26.0, *) {
-            cfg.userContentController.addUserScript(
-                WKUserScript(source: "window.__plumeNG = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        }
+        // Verre d'Apple posé PAR-DESSUS les bulles de la page (1.45) : désactivé, car le verre déforme alors
+        // les icônes et les textes de la bulle elle-même (reflets à l'envers sur les bords). Le vrai verre ne va
+        // que sur ce que l'app dessine elle-même (barre des sections). Pour le remettre : window.__plumeNG = true.
         if let url = Bundle.main.url(forResource: "plume-bridge", withExtension: "js"),
            let js = try? String(contentsOf: url, encoding: .utf8) {
             cfg.userContentController.addUserScript(

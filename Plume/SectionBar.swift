@@ -8,7 +8,7 @@ import SwiftUI
 struct SectionBar: View {
     @ObservedObject var model: PlumeModel
     @State private var drag: CGFloat?        // position de la bulle pendant un glissé (nil = au repos)
-    @State private var pressing = false
+    @GestureState private var pressing = false   // revient tout seul à false si le geste est annulé
     @State private var startKind: String?
 
     private static let kinds = ["pdf", "docs", "code", "carnets"]
@@ -78,11 +78,11 @@ struct SectionBar: View {
         .contentShape(Capsule())
         .gesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                .updating($pressing, body: { _, st, tx in
+                    if !st { tx.animation = .spring(response: 0.3, dampingFraction: 0.6); st = true }
+                })
                 .onChanged { g in
-                    if !pressing {
-                        startKind = model.libKind
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { pressing = true }
-                    }
+                    if startKind == nil { startKind = model.libKind }
                     if drag != nil || abs(g.translation.width) > 6 {
                         drag = g.location.x - 5 - iw / 2
                     }
@@ -98,7 +98,6 @@ struct SectionBar: View {
                     let changed = k != model.libKind
                     withAnimation(Self.spring) {
                         drag = nil
-                        pressing = false
                         model.libKind = k
                     }
                     startKind = nil
