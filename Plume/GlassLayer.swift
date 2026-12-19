@@ -117,22 +117,20 @@ struct GlassLayer: View {
 
     var body: some View {
         if #available(iOS 26.0, macOS 26.0, *) {
-            // Par étage (une bulle posée sur une autre est un étage au-dessus) : d'abord le verre de l'étage, réuni
-            // dans un conteneur de verre (Apple le rend plus vite), puis PAR-DESSUS, hors du conteneur, les icônes
-            // et textes : jamais derrière le verre (sinon gris et flous).
+            // Par étage (une bulle posée sur une autre est un étage au-dessus) : d'abord le verre de l'étage,
+            // puis PAR-DESSUS les icônes et textes : jamais derrière le verre (sinon gris).
             ZStack(alignment: .topLeading) {
                 Color.clear
                 ForEach(levels, id: \.self) { z in
                     let its = store.items.filter { $0.z == z }
-                    GlassEffectContainer(spacing: 0) {
-                        ZStack(alignment: .topLeading) {
-                            Color.clear
-                            ForEach(its) { it in
-                                GlassPiece(item: it, tint: store.tint).equatable()
-                            }
+                    // (pas de conteneur de verre : il fondait deux bulles voisines en une seule, trop large)
+                    ZStack(alignment: .topLeading) {
+                        Color.clear
+                        ForEach(its) { it in
+                            GlassPiece(item: it, tint: store.tint).equatable()
                         }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     ZStack(alignment: .topLeading) {
                         Color.clear
                         ForEach(its) { it in

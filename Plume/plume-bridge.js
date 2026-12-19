@@ -404,7 +404,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 
     /* ----- Cache des images par bulle ----- */
     const st = new WeakMap();   // bulle → { v, sig, w, h, holes, busy, dirty, tint }
-    let ver = 1;
+    let ver = 1, pressUntil = 0;
     const live = new Set();
     const stateOf = e => { let s = st.get(e); if (!s) { s = { v: 0, w: 0, h: 0, holes: [], busy: false, dirty: true, ok: false }; st.set(e, s); } return s; };
     const dirty = e => { const s = st.get(e); if (s) s.dirty = true; };
@@ -476,7 +476,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 
     // Ce qui ne change qu'avec la page (liste des bulles, parents qui coupent ou s'effacent) est lu une fois par
     // changement (epoch) ; à chaque image on ne relit que les positions : le défilement reste fluide.
-    let epoch = 1, cEpoch = 0, cands = [], frameN = 0;
+    let epoch = 1, cEpoch = 0, cands = [], frameN = 0, lastRebuild = -1e9;
     const bump = () => { epoch++; };
     const animated = s => (s.animationName && s.animationName !== 'none') ||
       (/(^|,\s*)(all|opacity)(\s|,|$)/.test(s.transitionProperty) && /[1-9]/.test(s.transitionDuration));
@@ -503,8 +503,9 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       const vv = window.visualViewport, ox = vv ? vv.offsetLeft : 0, oy = vv ? vv.offsetTop : 0;
       const out = [], seen = new Set();
       frameN++;
-      const fresh = cEpoch !== epoch;
-      if (fresh) rebuild();
+      const nowT = performance.now();
+      const fresh = cEpoch !== epoch && nowT - lastRebuild > 120;
+      if (fresh) { lastRebuild = nowT; rebuild(); } else if (cEpoch !== epoch) kick(150);
       if (!(vv && vv.scale > 1.02)) for (const cd of cands) {
         const e = cd.e;
         if (!e.isConnected) continue;
@@ -531,13 +532,17 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           cd.hid = hidden >= 2;
         }
         if (cd.hid) continue;
+        // bulle coupée par une rangée qui défile (iPhone) : la page la dessine comme avant (fondu), pas de verre coupé net
+        if (l > r.left + 1 || rr < r.right - 1 || t > r.top + 1 || bb < r.bottom - 1) continue;
         const over = cd.over;
         const s = stateOf(e);
         // taille de mise en page (sans l'agrandissement d'une animation) : on ne redessine pas à chaque image d'une animation
         const lw = e.offsetWidth || r.width, lh = e.offsetHeight || r.height, sc = r.width / lw;
         if (Math.abs(lw - (s.lw || 0)) > .6 || Math.abs(lh - (s.lh || 0)) > .6) s.dirty = true;
         if (s.bad && performance.now() > s.bad) { s.bad = 0; s.dirty = true; }
-        if (s.dirty && !s.busy && !s.bad) paint(e, s, r.width, r.height);
+        if (s.dirty && !s.busy && !s.bad) {
+          if (nowT - (s.at || -1e9) > 150 || nowT < pressUntil) { s.at = nowT; paint(e, s, r.width, r.height); } else kick(160);
+        }
         seen.add(e);
         if (!s.ok) continue;
         const rad = Math.min(cd.rad, r.width / 2, r.height / 2);
@@ -556,6 +561,22 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           o: Math.round(Math.min(1, o) * 100) / 100, v: s.v, iw: R(s.w * sc / (s.ps || 1)), ih: R(s.h * sc / (s.ps || 1)), holes: s.holes,
           clip: cut ? [R(l + ox), R(t + oy), R(rr - l), R(bb - t)] : null, th, z: 0 } });
       }
+      // deux bulles de barre qui se chevauchent (rangée qui défile sous la bulle ✦ ⋯) : celle de dessous est coupée
+      // juste avant l'autre, comme dans la page (sinon les deux verres se fondent en une bulle trop large)
+      for (const a of out) for (const q of out) {
+        if (a === q || a.over || q.over) continue;
+        const A = a.d, Q = q.d;
+        const ix = Math.min(A.x + A.w, Q.x + Q.w) - Math.max(A.x, Q.x), iy = Math.min(A.y + A.h, Q.y + Q.h) - Math.max(A.y, Q.y);
+        if (ix <= 0 || iy <= A.h * .5) continue;
+        // celle de dessous = celle que le point au milieu du chevauchement ne touche pas
+        const hit = document.elementFromPoint(Math.max(A.x, Q.x) + ix / 2 - ox, Math.max(A.y, Q.y) + iy / 2 - oy);
+        if (!hit || !a.e.contains(hit) === false) continue;
+        if (!q.e.contains(hit)) continue;
+        const c = A.clip ? [...A.clip] : [A.x, A.y, A.w, A.h];
+        if (Q.x > A.x) { const right = Math.min(c[0] + c[2], Q.x - 6); c[2] = Math.max(0, right - c[0]); }
+        else { const left = Math.max(c[0], Q.x + Q.w + 6); c[2] = Math.max(0, c[0] + c[2] - left); c[0] = left; }
+        A.clip = c;
+      }
       // une bulle posée sur une autre (menu sur la barre) est dessinée après elle
       for (let pass = 0; pass < 2; pass++) for (const it of out) if (it.over) { const u = out.find(q => q.e === it.over); if (u && u.d.z <= it.d.z) u.d.z = it.d.z + 1; }
       for (const e of live) if (!seen.has(e)) release(e);
@@ -565,7 +586,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const frame = () => {
       raf = 0;
       if (H && H.plumeGlass) { const s = JSON.stringify({ tint: tintNow(), items: measure() }); if (s !== sent) { sent = s; H.plumeGlass.postMessage(s); } }
-      if (performance.now() < until) raf = requestAnimationFrame(frame);
+      if (performance.now() < until && !raf) raf = requestAnimationFrame(frame);   // (jamais deux rappels par image)
     };
     const kick = ms => { until = Math.max(until, performance.now() + ms); if (!raf) raf = requestAnimationFrame(frame); };
     const dirtyFrom = n => { const b = bubbleOf(n); if (b) dirty(b); };
@@ -580,7 +601,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           }
           // animation de la bulle des choix glissants (position, couleur découpée, lettres) : l'app la suit image par image
           const tg = m.target;
-          if (tg.nodeType === 1 && (tg.classList.contains('lg-thumb') || tg.closest('.lg-tint') ||
+          if (tg.nodeType !== 1 && tg.parentElement && tg.parentElement.closest('.lgr')) continue;
+          if (tg.nodeType === 1 && (tg.classList.contains('lg-thumb') || tg.closest('.lg-tint,.lgr') ||
               (m.attributeName === 'style' && tg.closest('.lg-seg')) || (m.attributeName === 'class' && tg.classList.contains('lg-seg')))) continue;
           bump();
           const bb = bubbleOf(m.target);
@@ -594,11 +616,11 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       addEventListener('scroll', ev => { const b = bubbleOf(ev.target); if (b && ev.target !== document) dirty(b); kick(250); }, { capture: true, passive: true });
       addEventListener('resize', () => { bump(); markAll(); kick(500); });
       if (window.visualViewport) { visualViewport.addEventListener('resize', () => kick(500)); visualViewport.addEventListener('scroll', () => kick(250)); }
-      const segAnim = t => t && t.nodeType === 1 && t.closest && t.closest('.lg-thumb,.lg-tint,.lg-ch');
+      const segAnim = t => t && t.nodeType === 1 && t.closest && t.closest('.lg-thumb,.lg-tint,.lg-ch,.lgr');
       for (const ev of ['transitionrun', 'transitionend', 'animationstart', 'animationend']) addEventListener(ev, e => { if (segAnim(e.target)) { kick(400); return; } bump(); dirtyFrom(e.target); kick(900); }, true);
       // état appuyé (:active) et survol : pas de mutation, on redessine la bulle touchée
       // (pas au simple survol de la souris : ce serait un dessin à chaque mouvement)
-      const press = e => { bump(); dirtyFrom(e.target); kick(400); setTimeout(() => { dirtyFrom(e.target); kick(300); }, 180); };
+      const press = e => { pressUntil = performance.now() + 400; bump(); dirtyFrom(e.target); kick(400); setTimeout(() => { dirtyFrom(e.target); kick(300); }, 180); };
       for (const ev of ['pointerdown', 'pointerup', 'pointercancel', 'keydown', 'keyup', 'focusin', 'focusout']) addEventListener(ev, press, true);
       if (matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { bump(); markAll(); kick(800); });
       kick(1500);
