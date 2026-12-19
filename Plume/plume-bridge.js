@@ -459,8 +459,12 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         if (th && !th.closest('.lgr')) {
           const tint = th.parentElement.querySelector('.lg-tint-o');
           const ac = (tint && getComputedStyle(tint).color) || getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#007aff';
+          // seulement les icônes et textes (pas les fonds des pilules : sinon la bulle devient un aplat de couleur)
           const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height;
-          const x2 = c2.getContext('2d'); x2.drawImage(cv, 0, 0); x2.globalCompositeOperation = 'source-in'; x2.fillStyle = ac; x2.fillRect(0, 0, c2.width, c2.height);
+          const x2 = c2.getContext('2d'); x2.scale(k, k);
+          await render(x2, ops.filter(o => !/^(fill|grad|stroke|ring)$/.test(o.t)), r.left, r.top, k);
+          if (s.dirty) return;
+          x2.setTransform(1, 0, 0, 1, 0, 0); x2.globalCompositeOperation = 'source-in'; x2.fillStyle = ac; x2.fillRect(0, 0, c2.width, c2.height);
           url2 = c2.toDataURL('image/png');
         }
         s.v = ++ver; s.w = w; s.h = h; s.holes = holes; s.ok = true;
@@ -533,7 +537,6 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         }
         if (cd.hid) continue;
         // bulle coupée par une rangée qui défile (iPhone) : la page la dessine comme avant (fondu), pas de verre coupé net
-        if (l > r.left + 1 || rr < r.right - 1 || t > r.top + 1 || bb < r.bottom - 1) continue;
         const over = cd.over;
         const s = stateOf(e);
         // taille de mise en page (sans l'agrandissement d'une animation) : on ne redessine pas à chaque image d'une animation

@@ -211,22 +211,28 @@ private struct GlassIcons: View, Equatable {
                 if item.thumbs.isEmpty {
                     picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
                 } else {
+                    // 1. Au repos : fond gris discret. Touchée : il laisse place à la goutte de verre.
                     ForEach(item.thumbs.indices, id: \.self) { i in
+                        let r = Self.bubbleRect(item.thumbs[i])
                         Capsule()
-                            .fill(Color.primary.opacity(item.thumbs[i].hold ? 0.14 : 0.10))
-                            .frame(width: bubbleWidth(item.thumbs[i]), height: item.thumbs[i].rect.height)
-                            .offset(x: bubbleX(item.thumbs[i]), y: item.thumbs[i].rect.minY)
+                            .fill(Color.primary.opacity(0.10))
+                            .opacity(item.thumbs[i].hold ? 0 : 1)
+                            .frame(width: r.width, height: r.height)
+                            .offset(x: r.minX, y: r.minY)
                     }
+                    // 2. Goutte de verre d'Apple, SOUS les icônes (comme chez Apple : le contenu reste net par-dessus)
+                    ForEach(item.thumbs.indices, id: \.self) { i in
+                        let r = Self.bubbleRect(item.thumbs[i])
+                        ThumbDrop(active: item.thumbs[i].hold)
+                            .frame(width: r.width, height: r.height)
+                            .offset(x: r.minX, y: r.minY)
+                    }
+                    // 3. Icônes et textes nets : normaux hors de la bulle, colorés dedans
                     picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
-                        .mask(alignment: .topLeading) { ThumbMask(thumbs: item.thumbs, inside: false, widen: widen).fill(style: FillStyle(eoFill: true)) }
+                        .mask(alignment: .topLeading) { ThumbMask(thumbs: item.thumbs, inside: false).fill(style: FillStyle(eoFill: true)) }
                     if let ac = accent {
                         picture(ac).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
-                            .mask(alignment: .topLeading) { ThumbMask(thumbs: item.thumbs, inside: true, widen: widen).fill() }
-                    }
-                    ForEach(item.thumbs.indices, id: \.self) { i in
-                        ThumbDrop(active: item.thumbs[i].hold)
-                            .frame(width: bubbleWidth(item.thumbs[i]), height: item.thumbs[i].rect.height)
-                            .offset(x: bubbleX(item.thumbs[i]), y: item.thumbs[i].rect.minY)
+                            .mask(alignment: .topLeading) { ThumbMask(thumbs: item.thumbs, inside: true).fill() }
                     }
                 }
             } else {
@@ -238,10 +244,15 @@ private struct GlassIcons: View, Equatable {
         .modifier(Placed(item: item, overflow: item.thumbs.isEmpty ? 40 : 200))
     }
 
-    private static let widenFactor: CGFloat = 1.6
-    private var widen: CGFloat { Self.widenFactor }
-    private func bubbleWidth(_ t: GlassItem.Thumb) -> CGFloat { t.rect.width * (t.hold ? widen : 1) }
-    private func bubbleX(_ t: GlassItem.Thumb) -> CGFloat { t.rect.minX - (bubbleWidth(t) - t.rect.width) / 2 }
+    /// Bulle touchée : grossit comme celle d'Apple, bien plus large et un peu plus haute, centrée
+    /// (même proportion dans les deux sens que la goutte d'iOS 26 : elle déborde de la pilule).
+    static let growW: CGFloat = 1.55
+    static let growH: CGFloat = 1.35
+    static func bubbleRect(_ t: GlassItem.Thumb) -> CGRect {
+        guard t.hold else { return t.rect }
+        let w = t.rect.width * growW, h = t.rect.height * growH
+        return CGRect(x: t.rect.midX - w / 2, y: t.rect.midY - h / 2, width: w, height: h)
+    }
 
     private func picture(_ im: PlatformImage) -> Image {
         #if os(iOS)
@@ -256,12 +267,10 @@ private struct GlassIcons: View, Equatable {
 private struct ThumbMask: Shape {
     let thumbs: [GlassItem.Thumb]
     let inside: Bool
-    let widen: CGFloat
     func path(in rect: CGRect) -> Path {
         var p = inside ? Path() : Path(rect.insetBy(dx: -300, dy: -300))
         for t in thumbs {
-            let w = t.rect.width * (t.hold ? widen : 1)
-            let r = CGRect(x: t.rect.minX - (w - t.rect.width) / 2, y: t.rect.minY, width: w, height: t.rect.height)
+            let r = GlassIcons.bubbleRect(t)
             p.addPath(Path(roundedRect: r, cornerRadius: r.height / 2, style: .continuous))
         }
         return p
