@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.37** (19 déc. 2026) — iPhone/iPad : pendant un glissement de côté dans l'accueil, la page ne défile plus vers le haut ou le bas (le sens est décidé au premier mouvement).
 - **1.36** (19 déc. 2026) — iPhone/iPad : ouvrir un document (ou un fichier de code) depuis l'accueil ne sort plus le clavier ; il apparaît quand on touche le texte.
 - **1.35** (19 déc. 2026) — La barre de sections en verre liquide (et les autres choix en verre) ne grossit plus quand on appuie : elle reste fixe, seule la bulle bouge.
 - **1.34** (19 déc. 2026) — IA de l'appareil : message clair quand l'appareil ne l'a pas (proposer un autre fournisseur dans les Réglages, sans basculer tout seul).

@@ -570,16 +570,20 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       const t = e.touches[0]; g = { x: t.clientX, y: t.clientY, done: false, axis: '' };
     }, { capture: true, passive: true });
     addEventListener('touchmove', e => {
-      if (!g || g.done || e.touches.length !== 1) return;
+      if (!g || e.touches.length !== 1) return;
+      if (g.done) { if (e.cancelable) e.preventDefault(); return; }
       const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
       // le sens du geste se décide une seule fois, aux 10 premiers points : vertical = défilement, jamais de changement de section
-      if (!g.axis) { if (Math.hypot(dx, dy) < 10) return; g.axis = Math.abs(dx) > Math.abs(dy) * 1.3 ? 'x' : 'y'; }
+      // Le sens se décide au tout premier mouvement (iOS choisit le défilement à ce moment-là) :
+      // de côté → la page ne défile pas du tout pendant le geste ; vers le haut/bas → défilement normal, jamais de changement de section.
+      if (!g.axis) { if (dx === 0 && dy === 0) return; g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; }
       if (g.axis !== 'x') { g = null; return; }
+      if (e.cancelable) e.preventDefault();
       if (Math.abs(dx) < 44) return;
       g.done = true; const j = curIdx() + (dx < 0 ? 1 : -1);
       if (j < 0 || j >= ORD.length) return;
       const b = tab(ORD[j]); if (b) b.click();
-    }, { capture: true, passive: true });
+    }, { capture: true, passive: false });
     addEventListener('touchend', () => { g = null; }, { capture: true, passive: true });
     addEventListener('touchcancel', () => { g = null; }, { capture: true, passive: true });
   }
