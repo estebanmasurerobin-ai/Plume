@@ -238,14 +238,14 @@ private struct GlassIcons: View, Equatable {
         .modifier(Placed(item: item, overflow: item.thumbs.isEmpty ? 40 : 200))
     }
 
-    /// Bulle touchée : même largeur, plus haute (elle dépasse de la pilule), comme la barre du bas
-    static let growW: CGFloat = 1.0
-    static let growH: CGFloat = 1.4
+    /// Bulle touchée : proportions de la goutte d'Apple (1,5× plus large, 1,6× plus haute), comme la barre du bas
+    static let growW: CGFloat = 1.5
+    static let growH: CGFloat = 1.6
     /// Zone nette au centre de la bulle touchée ; autour, le bord de verre déforme le contenu
     static func innerRect(_ t: GlassItem.Thumb) -> CGRect {
         let r = bubbleRect(t)
         guard t.hold else { return r }
-        let ex = min(12, r.width * 0.18), ey = min(8, r.height * 0.18)
+        let ex = min(16, r.width * 0.18), ey = min(11, r.height * 0.18)
         return r.insetBy(dx: ex, dy: ey)
     }
     static func bubbleRect(_ t: GlassItem.Thumb) -> CGRect {

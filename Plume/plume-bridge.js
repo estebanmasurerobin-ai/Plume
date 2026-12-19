@@ -473,6 +473,10 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         H.plumeGlassImg.postMessage({ id: idOf(e), v: s.v, png: url.slice(url.indexOf(',') + 1), png2: url2 ? url2.slice(url2.indexOf(',') + 1) : '' });
         if (!was) e.classList.add('ng-on');
         hideMarks(e, true);
+        s.hideAt = 0;
+        // couleurs encore en transition au premier dessin (ouverture de menu, changement de section) : on redessine
+        // une fois qu'elles sont arrivées
+        if (!s.settled) { s.settled = true; setTimeout(() => { dirty(e); kick(300); }, 450); }
         kick(300);
       } catch (err) {
         console.log('[G] ' + err); s.ok = false; release(e); s.dirty = false; s.bad = performance.now() + 3000;   // pas de boucle d'essais
@@ -530,7 +534,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           let hidden = 0;
           // bande collée en haut ou en bas (titre + recherche de la bibliothèque…) : la bulle qui passe dessous
           // garde son verre, coupé au bord de la bande (jamais remplacé par l'ancien fond plus sombre)
-          const band = h => { for (let a = h, i = 0; a && a !== document.body && i < 8; a = a.parentElement, i++) { const p = getComputedStyle(a).position; if (p === 'sticky' || p === 'fixed') return a; } return null; };
+          const band = h => { for (let a = h, i = 0; a && a !== document.body && i < 8; a = a.parentElement, i++) { const p = getComputedStyle(a).position; if (p === 'sticky' || p === 'fixed' || p === 'absolute') return a; } return null; };
           const L = Math.max(r.left, l), T = Math.max(r.top, t), W = Math.min(r.right, rr) - L, Hh = Math.min(r.bottom, bb) - T;
           for (const [fx, fy, wgt] of [[.5, .5, 2], [.2, .25, 1], [.8, .25, 1], [.2, .75, 1], [.8, .75, 1]]) {
             const hit = document.elementFromPoint(L + W * fx, T + Hh * fy);
@@ -558,6 +562,12 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         const lw = e.offsetWidth || r.width, lh = e.offsetHeight || r.height, sc = r.width / lw;
         if (Math.abs(lw - (s.lw || 0)) > .6 || Math.abs(lh - (s.lh || 0)) > .6) s.dirty = true;
         if (s.bad && performance.now() > s.bad) { s.bad = 0; s.dirty = true; }
+        // première apparition (menu qui s'ouvre…) : la page ne montre pas son ancien dessin gris en attendant
+        // l'image ; la bulle apparaît d'un coup, déjà finie. Filet : au bout de 0,8 s sans image, la page la redessine.
+        if (!s.ok && !s.bad) {
+          if (!e.classList.contains('ng-on')) { e.classList.add('ng-on'); hideMarks(e, true); s.hideAt = nowT; }
+          else if (s.hideAt && nowT - s.hideAt > 800) { release(e); s.bad = nowT + 3000; s.hideAt = 0; }
+        }
         if (s.dirty && !s.busy && !s.bad) {
           if (nowT - (s.at || -1e9) > 150 || nowT < pressUntil) { s.at = nowT; paint(e, s, r.width, r.height); } else kick(160);
         }
@@ -613,6 +623,10 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const kick = ms => { until = Math.max(until, performance.now() + ms); if (!raf) raf = requestAnimationFrame(frame); };
     const dirtyFrom = n => { const b = bubbleOf(n); if (b) dirty(b); };
     const markAll = () => { tintC = null; for (const e of live) dirty(e); };
+    // couleur de section / thème qui change en fondu : on redessine encore à la fin du fondu (sinon la couleur de
+    // l'onglet précédent reste dans l'image)
+    let settleT = 0;
+    const settleAll = () => { clearTimeout(settleT); settleT = setTimeout(() => { markAll(); kick(400); settleT = setTimeout(() => { markAll(); kick(400); }, 500); }, 450); };
     const start = () => {
       new MutationObserver(recs => {
         for (const m of recs) {
@@ -629,12 +643,12 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           bump();
           const bb = bubbleOf(m.target);
           if (bb) dirty(bb);
-          else if (m.type === 'attributes') { for (const e of live) if (m.target.contains(e)) dirty(e); }   // ancêtre (thème, section…)
+          else if (m.type === 'attributes') { let any = false; for (const e of live) if (m.target.contains(e)) { dirty(e); any = true; } if (any) settleAll(); }   // ancêtre (thème, section…)
         }
         kick(700);
       }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true,
         attributeFilter: ['class', 'style', 'hidden', 'open', 'aria-checked', 'aria-pressed', 'aria-selected', 'disabled', 'src', 'value'] });
-      new MutationObserver(() => { bump(); markAll(); kick(700); }).observe(document.documentElement, { attributes: true });
+      new MutationObserver(() => { bump(); markAll(); kick(700); settleAll(); }).observe(document.documentElement, { attributes: true });
       // pendant un défilement, le verre suit dans le même instant (pas une image plus tard) : collé aux boutons
       addEventListener('scroll', ev => { const b = bubbleOf(ev.target); if (b && ev.target !== document) dirty(b); kick(250); postNow(); }, { capture: true, passive: true });
       addEventListener('resize', () => { bump(); markAll(); kick(500); });

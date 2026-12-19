@@ -16,12 +16,13 @@ struct SectionBar: View {
     private static let kinds = ["pdf", "docs", "code", "carnets"]
     private static let labels = ["PDF", "Documents", "Code", "Carnets"]
     private static let spring = Animation.spring(response: 0.42, dampingFraction: 0.78)
-    /// Bulle touchée ou glissée : même largeur, plus haute (elle dépasse de la pilule en haut et en bas).
-    static let growW: CGFloat = 1.0
-    static let growH: CGFloat = 1.4
+    /// Bulle touchée ou glissée : proportions de la goutte d'Apple (iOS 26) : 1,5× plus large, 1,6× plus haute,
+    /// centrée, elle dépasse nettement de la pilule en haut et en bas, sans être étirée.
+    static let growW: CGFloat = 1.5
+    static let growH: CGFloat = 1.6
     /// Bord de la goutte qui déforme ce qu'il y a dessous (le centre reste net, en couleur)
-    static let edgeX: CGFloat = 12
-    static let edgeY: CGFloat = 8
+    static let edgeX: CGFloat = 16
+    static let edgeY: CGFloat = 11
 
     var body: some View {
         GeometryReader { geo in
