@@ -395,28 +395,35 @@ final class PlumeMacWebView: WKWebView {
     // Bibliothèque ouverte, et sections voisines disponibles (envoyé par la page, message plumeLib)
     var libOpen = false, canPrev = false, canNext = false
 
-    /// Glisser à deux doigts vers le côté dans la bibliothèque = section voisine, avec le suivi natif du Mac
-    /// (le même que « Précédent » dans Safari) : la page suit les doigts, l'élan et l'animation sont ceux d'AppKit.
+    /// Glisser à deux doigts vers le côté dans la bibliothèque = section voisine, IMMÉDIATEMENT
+    /// (même animation que le clic sur l'onglet). Un geste = une section ; l'élan qui suit est ignoré.
+    private var swipeSum: CGFloat = 0, swipeSumY: CGFloat = 0, swipeFired = false, swipeTaken = false
+
     override func scrollWheel(with event: NSEvent) {
-        guard libOpen, event.phase == .began, NSEvent.isSwipeTrackingFromScrollEventsEnabled,
-              abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY), canPrev || canNext else {
+        // Élan après le geste : avalé si le geste a servi à changer de section
+        if event.momentumPhase != [] {
+            if swipeTaken { return }
             super.scrollWheel(with: event); return
         }
-        // gestureAmount > 0 : vers la section précédente ; < 0 : vers la suivante
-        event.trackSwipeEvent(options: [.lockDirection, .clampGestureAmount],
-                              dampenAmountThresholdMin: canNext ? -1 : 0,
-                              max: canPrev ? 1 : 0) { [weak self] amount, phase, complete, _ in
-            let ph: String
-            switch phase {
-            case .began: ph = "began"
-            case .ended: ph = "ended"
-            case .cancelled: ph = "cancelled"
-            default: ph = "changed"
+        if event.phase == .began { swipeSum = 0; swipeSumY = 0; swipeFired = false; swipeTaken = false }
+        guard libOpen, event.hasPreciseScrollingDeltas else { super.scrollWheel(with: event); return }
+        if event.phase == .began || event.phase == .changed {
+            if swipeFired { return }
+            swipeSum += event.scrollingDeltaX; swipeSumY += event.scrollingDeltaY
+            if abs(swipeSum) > 12 && abs(swipeSum) > abs(swipeSumY) * 1.2 {
+                // Contenu vers la gauche (doigts vers la gauche en défilement naturel) → section suivante
+                // scrollingDeltaX suit déjà le sens choisi dans Réglages Système (défilement naturel ou non)
+                let dir = swipeSum < 0 ? 1 : -1
+                if (dir > 0 && canNext) || (dir < 0 && canPrev) {
+                    swipeFired = true; swipeTaken = true
+                    evaluateJavaScript("window.__plumeSwipeNow && window.__plumeSwipeNow(\(dir))", completionHandler: nil)
+                    return
+                }
             }
-            MainActor.assumeIsolated {
-                self?.evaluateJavaScript("window.__plumeSwipe && window.__plumeSwipe(\(Double(amount)), '\(ph)', \(complete))", completionHandler: nil)
-            }
+            if abs(swipeSum) > abs(swipeSumY) && abs(swipeSum) > 2 { return } // geste de côté : ne fait pas défiler la page
         }
+        if event.phase == .ended || event.phase == .cancelled { if swipeTaken { return } }
+        super.scrollWheel(with: event)
     }
 }
 #endif

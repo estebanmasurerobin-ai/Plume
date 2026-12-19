@@ -58,63 +58,31 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     }
   };
   mark();
-  /* ---------- Mac : glisser à deux doigts vers le côté (trackpad) dans la bibliothèque change de section.
-     La liste suit les doigts ; relâchée après un quart de largeur (ou d'un coup sec) elle passe à la section voisine,
-     sinon elle revient en place. Un geste = une section au plus. ---------- */
+  /* ---------- Mac : glisser à deux doigts vers le côté (trackpad) dans la bibliothèque = section voisine, tout de suite,
+     avec la même animation que le clic sur l'onglet. Le Mac détecte le geste (PlumeMacWebView.scrollWheel) ;
+     ici : ce qu'il faut faire, plus une solution de secours si le Mac ne l'a pas pris. ---------- */
   if (isMac) {
     const ORD = ['pdf', 'docs', 'code', 'carnets'];
-    let axis = null, x = 0, idle = 0, done = false, last = 0, v = 0, native = 0;
-    const body = () => document.getElementById('lib-body');
     const secIdx = () => { const s = document.documentElement.dataset.section; return ORD.indexOf(s === 'documents' ? 'docs' : s); };
-    const scrollsX = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { if (e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true; } return false; };
-    const put = (tx, anim) => { const b = body(); if (!b) return; b.style.transition = anim ? 'transform .32s cubic-bezier(.2,.8,.2,1), opacity .32s' : 'none'; b.style.transform = tx ? `translateX(${tx}px)` : ''; b.style.opacity = tx ? String(Math.max(.35, 1 - Math.abs(tx) / (innerWidth * .9))) : ''; };
-    const go = dir => {
-      const i = secIdx(), j = i + dir; done = true;
+    let native = 0;
+    const goTo = dir => {
+      const j = secIdx() + dir;
       const btn = j >= 0 && j < ORD.length && [...document.querySelectorAll(`.library [data-kind="${ORD[j]}"]`)].find(e => !e.closest('.lgr') && e.offsetWidth > 0);
-      if (!btn) { put(0, true); return; }
-      const w = innerWidth;
-      put(-dir * w * .35, true);
-      setTimeout(() => { btn.click(); put(dir * w * .35, false); requestAnimationFrame(() => requestAnimationFrame(() => put(0, true))); }, 170);
+      if (btn) btn.click();
     };
-    const end = () => {
-      if (axis === 'x' && !done) {
-        const w = innerWidth;
-        if (Math.abs(x) > w * .22 || (Math.abs(v) > 1.2 && Math.abs(x) > 40)) go(x < 0 ? 1 : -1); else put(0, true);
-      }
-      axis = null; x = 0; v = 0; last = 0; done = false;
-    };
+    window.__plumeSwipeNow = dir => { native = performance.now(); goTo(dir); };
+    // Secours (le Mac n'a pas pris le geste) : même logique, depuis les événements de la page
+    let acc = 0, accY = 0, fired = false, idle = 0;
+    const scrollsX = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { if (e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true; } return false; };
     addEventListener('wheel', e => {
-      const lib = document.getElementById('library') || document.querySelector('.library');
+      const lib = document.querySelector('.library');
       if (!lib || lib.hidden || !document.body.classList.contains('lib-open') || lib.classList.contains('lib-selecting') || e.ctrlKey) return;
-      if (performance.now() - native < 1500) return; // geste déjà suivi par le Mac
-      clearTimeout(idle); idle = setTimeout(end, 140);
-      if (axis === null) {
-        if (Math.abs(e.deltaX) < 1 && Math.abs(e.deltaY) < 1) return;
-        axis = Math.abs(e.deltaX) > Math.abs(e.deltaY) && !(e.target.closest && (e.target.closest('input,textarea,.pop') || scrollsX(e.target))) ? 'x' : 'y';
-      }
-      if (axis !== 'x' || done) return;
-      const now = performance.now(), i = secIdx();
-      x -= e.deltaX;
-      const edge = (x > 0 && i <= 0) || (x < 0 && i >= ORD.length - 1);
-      const shown = edge ? Math.sign(x) * 60 * (1 - Math.exp(-Math.abs(x) / 120)) : x; // bord : élastique
-      if (last) v = v * .6 + (-e.deltaX / Math.max(8, now - last)) * .4;
-      last = now;
-      put(shown, false);
-      if (!edge && Math.abs(x) > innerWidth * .4) go(x < 0 ? 1 : -1);
+      if (performance.now() - native < 800) return;
+      clearTimeout(idle); idle = setTimeout(() => { acc = 0; accY = 0; fired = false; }, 180);
+      if (fired || (e.target.closest && (e.target.closest('input,textarea,.pop') || scrollsX(e.target)))) return;
+      acc += e.deltaX; accY += e.deltaY;
+      if (Math.abs(acc) > 12 && Math.abs(acc) > Math.abs(accY) * 1.2) { fired = true; goTo(acc > 0 ? 1 : -1); }
     }, { passive: true });
-    // Suivi natif du Mac (PlumeMacWebView.trackSwipeEvent) : AppKit donne la position du geste de -1 à 1,
-    // avec l'élan et l'animation du système. La page ne fait que suivre.
-    window.__plumeSwipe = (a, ph, complete) => {
-      native = performance.now();
-      const w = innerWidth;
-      if (!complete) { put(a * w * .5, false); return; }
-      if (Math.abs(a) > .5) {
-        const dir = a > 0 ? -1 : 1, j = secIdx() + dir;
-        const btn = j >= 0 && j < ORD.length && [...document.querySelectorAll(`.library [data-kind="${ORD[j]}"]`)].find(e => !e.closest('.lgr') && e.offsetWidth > 0);
-        if (btn) { btn.click(); put(dir * w * .5, false); requestAnimationFrame(() => requestAnimationFrame(() => put(0, true))); return; }
-      }
-      put(0, true);
-    };
     // Dire au Mac quand la bibliothèque est ouverte et quelles sections voisines existent
     let sent = '';
     const tell = () => {
