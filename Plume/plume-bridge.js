@@ -600,5 +600,18 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     addEventListener('click', e => { const b = e.target.closest && e.target.closest('.library .lib-kinds [data-kind]'); if (!b) { from = null; return; } const lb = body(); from = cur(); if (lb && from) pos[from] = lb.scrollTop; }, true);
     addEventListener('click', e => { const b = e.target.closest && e.target.closest('.library .lib-kinds [data-kind]'); if (!b || !from) return; const k = cur(), lb = body(); if (!lb || !k || k === from) return; const y = pos[k] || 0; if (lb.scrollTop !== y) lb.scrollTop = y; from = null; });
   }
+
+  /* ---------- iPhone / iPad : ouvrir un fichier depuis l'accueil ne sort jamais le clavier tout seul ---------- */
+  if (!isMac) {
+    let libTap = 0;
+    const mark = e => { const t = e.target; if (t && t.closest && t.closest('#library')) libTap = performance.now(); };
+    addEventListener('pointerdown', mark, true); addEventListener('click', mark, true);
+    const typing = el => el && (el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|)$/.test(el.type || '')));
+    const of = HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus = function () {
+      if (typing(this) && !this.closest('#library') && performance.now() - libTap < 1500) return; // le clavier attendra que tu touches le texte
+      return of.apply(this, arguments);
+    };
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
