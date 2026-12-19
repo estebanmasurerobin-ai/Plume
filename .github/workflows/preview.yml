@@ -37,6 +37,9 @@ jobs:
           OPEN='const c=document.querySelector(".library .lib-card");if(c){for(const t of ["pointerdown","mousedown","pointerup","mouseup","click"])c.dispatchEvent(new (t.startsWith("pointer")?PointerEvent:MouseEvent)(t,{bubbles:true,cancelable:true,isPrimary:true}))}'
           for mode in light dark; do
             xcrun simctl ui "$UDID" appearance $mode
+            xcrun simctl launch --terminate-running-process "$UDID" "$BID" -plumeGlassPreview YES
+            sleep 8; xcrun simctl io "$UDID" screenshot "shots/verre-$mode.png"
+            xcrun simctl launch --terminate-running-process "$UDID" "$BID" -plumeGlassPreview NO
             xcrun simctl launch --terminate-running-process "$UDID" "$BID" -plumePreviewJS ""
             sleep 14; xcrun simctl io "$UDID" screenshot "shots/accueil-$mode.png"
             xcrun simctl launch --terminate-running-process "$UDID" "$BID" -plumePreviewJS "$OPEN"

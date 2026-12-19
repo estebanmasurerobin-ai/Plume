@@ -11,7 +11,7 @@ struct PlumeApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            if UserDefaults.standard.bool(forKey: "plumeGlassPreview") { GlassPreview() } else { ContentView() }
         }
         #if os(macOS)
         .windowStyle(.hiddenTitleBar)
