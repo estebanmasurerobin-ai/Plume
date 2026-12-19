@@ -26,6 +26,7 @@ struct GlassPreview: View {
         .onAppear {
             model.libOpen = true
             model.libKind = "docs"
+            model.isDark = scheme == .dark
             model.tabColors = [Color(red: 1, green: 0.23, blue: 0.19), Color(red: 1, green: 0.58, blue: 0),
                                Color(red: 0.16, green: 0.69, blue: 0.3), Color(red: 0.1, green: 0.63, blue: 0.88)]
         }
