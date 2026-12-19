@@ -157,17 +157,9 @@ private struct GlassPiece: View, Equatable {
 
     static func == (a: GlassPiece, b: GlassPiece) -> Bool { a.item.sameGlass(b.item) && a.tint == b.tint }
 
-    private var glass: Glass {
-        // grands menus et fenêtres : un peu plus mats pour lire sans effort
-        // Réglage « Transparence de la barre et des menus » : Transparente = verre clair, Intermédiaire = verre
-        // normal, Opaque = verre teinté. Les grands menus restent lisibles (jamais verre clair, un peu teintés).
-        let big = min(item.rect.width, item.rect.height) > 120
-        let level = tint[3]
-        if level < 0 && !big { return .clear }
-        let a = big ? max(level, 0.45) : level
-        if a <= 0.01 { return .regular }
-        return .regular.tint(Color(.sRGB, red: tint[0], green: tint[1], blue: tint[2], opacity: a))
-    }
+    /// Le Liquid Glass est une texture, pas une couleur : partout le même verre d'Apple, sans aucune teinte
+    /// (barres, boutons, menus, comme la barre du bas).
+    private var glass: Glass { .regular }
 
     var body: some View {
         let it = item
