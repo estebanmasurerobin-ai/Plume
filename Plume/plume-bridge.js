@@ -11,6 +11,12 @@
   // La page peut ne pas encore avoir de <html> au tout début : on (re)marque à DOMContentLoaded.
   const APP_CSS = `html.plume-mac{--app-sat:20px}
 html.plume-mac.plume-fs{--app-sat:0px}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)){background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#carnet,#studio) .tb[data-pdiv]{position:relative}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#carnet,#studio) .tb[data-pdiv]::after{content:""!important;display:block!important;position:absolute!important;left:calc(-.5px - var(--pdg,0px))!important;top:30%!important;bottom:30%!important;width:1px!important;border-radius:1px!important;background:rgba(60,60,67,.2)!important;pointer-events:none!important;opacity:1!important}
+@media (prefers-color-scheme: dark){html.plume-app:not([data-theme="light"]):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#carnet,#studio) .tb[data-pdiv]::after{background:rgba(235,235,245,.2)!important}}
+html.plume-app[data-theme="dark"]:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#carnet,#studio) .tb[data-pdiv]::after{background:rgba(235,235,245,.2)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#carnet,#studio) .tb[data-div]::before{display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .tb.swatched{padding-bottom:6px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .tb.swatched > .bar-sw{position:absolute!important;left:50%!important;top:calc(50% + 8.5px)!important;width:20px!important;height:4px!important;margin:0 0 0 -10px!important;border-radius:2px!important;transform:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet :is(.cn-q.cn-qph,.cn-quick.cn-qoff,.cn-stg.cn-off,.cn-row2 > [style*="visibility: hidden"],.cn-row2 [style*="visibility: hidden"]){display:none!important}
@@ -52,6 +58,30 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     }
   };
   mark();
+  /* ---------- Carnets, PDF et Code : petits traits verticaux entre les boutons d'une même bulle, comme dans Documents ---------- */
+  (() => {
+    let raf = 0;
+    const vis = b => !b.hidden && b.offsetWidth > 0 && getComputedStyle(b).visibility !== 'hidden';
+    const paint = () => {
+      raf = 0;
+      document.querySelectorAll('#carnet .cn-bar, #studio .st-bar').forEach(bar => {
+        bar.querySelectorAll('.tb').forEach(b => {
+          let p = b.previousElementSibling, prev = null;
+          while (p) { if (p.matches('.tb') && vis(p)) { prev = p; break; } p = p.previousElementSibling; }
+          const want = !!prev && vis(b);
+          if (want !== b.hasAttribute('data-pdiv')) want ? b.setAttribute('data-pdiv', '') : b.removeAttribute('data-pdiv');
+          if (want) { const g = (parseFloat(getComputedStyle(b.parentElement).columnGap) || 0) / 2 + 'px'; if (b.style.getPropertyValue('--pdg') !== g) b.style.setProperty('--pdg', g); }
+        });
+      });
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    const start = () => {
+      const mo = new MutationObserver(ms => { if (ms.some(m => !(m.type === 'attributes' && (m.attributeName === 'data-pdiv' || (m.attributeName === 'style' && m.target.hasAttribute('data-pdiv')))))) kick(); });
+      mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+      addEventListener('resize', kick); kick();
+    };
+    document.body ? start() : document.addEventListener('DOMContentLoaded', start);
+  })();
   document.addEventListener('DOMContentLoaded', mark);
   /* ---------- Mac plein écran : pas de boutons de fenêtre, donc pas de marge en haut ---------- */
   if (isMac) {
