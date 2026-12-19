@@ -50,8 +50,6 @@ struct ContentView: View {
             // avec env(safe-area-inset-*) (encoche, Dynamic Island, coins arrondis, barre d'accueil).
             PlumeWebView(model: model)
                 .ignoresSafeArea()
-                // iPad : pas de barre d'heure/batterie au-dessus de Plume, la page monte tout en haut (pas de bande)
-                .statusBarHidden(UIDevice.current.userInterfaceIdiom == .pad)
             #endif
         }
         #if os(macOS)

@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.10** (19 déc. 2026) — iPhone/iPad : l'heure reste visible, plus de bande grise en haut des documents (fond qui se fond dans la page).
 - **1.9** (19 déc. 2026) — iPad : barre heure/batterie masquée, plus de bande en haut.
 - **1.8** (19 déc. 2026) — Mac en plein écran : plus de bande vide au-dessus de la barre d'outils.
 - **1.7** (19 déc. 2026) — Synchro iCloud Drive plus fiable sur iPhone/iPad : lecture coordonnée du dossier et téléchargement forcé des versions modifiées sur un autre appareil.
