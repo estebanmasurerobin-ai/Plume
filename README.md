@@ -46,6 +46,9 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.2** (19 déc. 2026) — iPhone, iPad et Mac : la page va d'un bord à l'autre (plus de bande blanche
+  sous l'heure), barre des sections plus basse, numéro de page du carnet en bas, bouton ✦ de l'IA
+  toujours dans la barre de l'iPhone (quelle que soit l'IA choisie), « Demander à l'IA » partout.
 - **1.1** (18 déc. 2026, 22h35) — Mac : plus de bande noire en haut, la page monte sous les boutons
   de la fenêtre ; halo de la bibliothèque jusqu'en haut ; icône bleue clair/sombre avec texture.
 - **1.0** (18 déc. 2026) — première version : Plume embarqué (Python, pdf.js), enregistrement dans Fichiers,

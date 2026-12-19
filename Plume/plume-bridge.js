@@ -8,16 +8,71 @@
 
   const isMac = /Macintosh/.test(navigator.userAgent) && !('ontouchend' in document);
   window.plumeApp = { native: true, platform: isMac ? 'mac' : 'ios' };
-  document.documentElement.classList.add('plume-app');
-  if (isMac) document.documentElement.classList.add('plume-mac');
-
-  /* Styles propres à l'app :
-     - Mac : la fenêtre n'a plus de barre de titre opaque, la page descend ses barres sous les boutons de la fenêtre.
-     - Bibliothèque : le halo de couleur monte jusqu'en haut de l'écran (pas de bande unie sous l'heure). */
-  const css = document.createElement('style');
-  css.textContent = `html.plume-mac{--app-sat:20px}
-html.plume-app body.lib-open #status-band{display:none!important}`;
-  document.documentElement.appendChild(css);
+  // La page peut ne pas encore avoir de <html> au tout début : on (re)marque à DOMContentLoaded.
+  const APP_CSS = `html.plume-mac{--app-sat:20px}
+html.plume-app #status-band{background:linear-gradient(var(--barc,transparent),var(--barc,transparent)),var(--bg)!important;box-shadow:none!important}
+html.plume-app body.lib-open #status-band,html.plume-app body:has(#carnet:not([hidden])) #status-band,html.plume-app body:has(#studio:not([hidden])) #status-band{display:none!important}
+html.plume-app:not(.plume-mac):not(#z) .library .lib-kinds.tabbar-ios,
+html.plume-app:not(.plume-mac):not(#z) .library .lib-selbar{bottom:max(22px,calc(env(safe-area-inset-bottom,0px) - 10px))!important}
+/* Carnets, PDF et Code : le fond de la section va jusqu'aux bords de l'écran (sous l'heure et la barre d'accueil).
+   La barre du haut descend sous l'heure par une bordure transparente (sa teinte la remplit), donc sa hauteur
+   mesurée (--sbar-h) compte déjà l'encoche et le contenu se place dessous tout seul. */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) :is(#carnet,#studio){padding-top:0!important;padding-bottom:0!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) :is(#carnet > .cn-bar){border-top:var(--app-sat,env(safe-area-inset-top,0px)) solid transparent!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #carnet.sec-barless .cn-pages{padding-top:calc(28px + var(--app-sat,env(safe-area-inset-top,0px)))!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #studio > .st-main{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))!important}
+@media (min-width:601px){
+  html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #studio > .st-bar{border-top:var(--app-sat,env(safe-area-inset-top,0px)) solid transparent!important}
+}
+@media (max-width:600px){
+  html.plume-app .meta #ai-btn{display:inline-flex!important}
+  html.plume-app:not(#z):not(#y):not(#x) #carnet .cn-pnum{bottom:calc(18px + env(safe-area-inset-bottom,0px))!important}
+}`;
+  const mark = () => {
+    const root = document.documentElement; if (!root) return;
+    // no-ai : le menu ⋯ de l'iPhone ne répète pas l'IA, puisque son bouton ✦ est dans la barre.
+    root.classList.add('plume-app', 'no-ai'); if (isMac) root.classList.add('plume-mac');
+    if (!document.getElementById('plume-app-css')) {
+      const css = document.createElement('style'); css.id = 'plume-app-css'; css.textContent = APP_CSS;
+      (document.head || root).appendChild(css);
+    }
+  };
+  mark();
+  document.addEventListener('DOMContentLoaded', mark);
+  /* ---------- « l'IA », jamais « Claude », dans l'interface ----------
+     L'IA choisie (Claude, ChatGPT ou Apple Intelligence) se règle dans Réglages ; partout ailleurs
+     les boutons et messages disent « l'IA » : « Demander à l'IA », « L'IA relit ton texte… ».
+     Le texte écrit par l'utilisateur (document, code, carnet, champs) n'est jamais touché. */
+  const SKIP = '#editor,#lib-body,.CodeMirror,[contenteditable],[data-ainame],textarea,input,.cn-scroll,#cp-ans,script,style';
+  const NAMES = /\b(?:Claude|ChatGPT|Apple Intelligence)\b/;
+  const iaText = t => {
+    if (!NAMES.test(t)) return t;
+    const r = t.replace(/\b(Claude|ChatGPT|Apple Intelligence)\b/g, '\u0000')
+      .replace(/\bà \u0000/g, "à l'IA").replace(/\bde \u0000/g, "de l'IA").replace(/\bpar \u0000/g, "par l'IA")
+      .replace(/^(\s*[✦]?\s*)\u0000(?=\s*(?::|$|…|\.|,))/g, '$1IA')    // libellé seul : « IA », « IA : relire… »
+      .replace(/(^|[.!?…»]\s+|^\s*[✦]?\s*)\u0000/g, "$1L'IA")         // début de phrase
+      .replace(/\u0000/g, "l'IA");
+    return r;
+  };
+  const fixNode = n => {
+    if (n.nodeType === 3) { const p = n.parentElement; if (p && !p.closest(SKIP) && NAMES.test(n.data)) { const v = iaText(n.data); if (v !== n.data) n.data = v; } return; }
+    if (n.nodeType !== 1 || n.closest(SKIP)) return;
+    for (const el of [n, ...n.querySelectorAll('[title],[aria-label],[placeholder]')]) {
+      if (el !== n && el.closest(SKIP)) continue;
+      for (const at of ['title', 'aria-label', 'placeholder']) { const v = el.getAttribute(at); if (v && NAMES.test(v)) { const w = iaText(v); if (w !== v) el.setAttribute(at, w); } }
+    }
+    if (!NAMES.test(n.textContent)) return;
+    const tw = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t; while ((t = tw.nextNode())) fixNode(t);
+  };
+  // L'observateur de la page remplace « Claude » par le nom de l'IA choisie : on le neutralise (il garde « Claude »),
+  // et c'est la règle ci-dessus qui écrit « l'IA » avec la bonne grammaire.
+  try { Object.defineProperty(window, 'plumeAIName', { configurable: true, get: () => () => 'Claude', set() {} }); } catch (e) {}
+  const watchIA = () => {
+    fixNode(document.body);
+    new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') fixNode(m.target); else if (m.type === 'attributes') fixNode(m.target); else m.addedNodes.forEach(fixNode); } })
+      .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'aria-label', 'placeholder'] });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchIA); else watchIA();
 
   /* ---------- Réponses de l'app ---------- */
   let n = 0;
