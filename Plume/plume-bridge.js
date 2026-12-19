@@ -652,5 +652,28 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       } catch (e) {} });
     });
   }
+
+  /* ---------- Changement de section : le reflet de la barre glisse AVEC le contenu (au lieu d'afficher tout de suite l'arrivée) ---------- */
+  {
+    let token = 0;
+    const mirror = () => {
+      const lb = document.querySelector('#library #lib-body'); if (!lb) return false;
+      const kids = [...lb.children], srcAn = kids.map(k => k.getAnimations().filter(a => a.playState === 'running' || a.playState === 'pending'));
+      if (!srcAn.some(l => l.length)) return false;
+      const layers = [...document.querySelectorAll('#library .lgr > .lgr-in')]; const inner = layers[layers.length - 1]; if (!inner) return false;
+      let done = false;
+      inner.querySelectorAll(':scope > .lgr-p > .lgr-c').forEach(c => {
+        if (c._mirrored === token) return; c._mirrored = token;
+        [...c.children].forEach((ch, i) => (srcAn[i] || []).forEach(a => {
+          try { const t = a.effect.getTiming(), b = ch.animate(a.effect.getKeyframes().map(k => { const o = { ...k }; delete o.computedOffset; return o; }), { duration: t.duration, delay: t.delay, easing: t.easing, fill: t.fill }); b.currentTime = a.currentTime; done = true; } catch (e) {}
+        }));
+      });
+      return done;
+    };
+    addEventListener('click', e => {
+      if (!(e.target.closest && e.target.closest('.library .lib-kinds [data-kind]'))) return;
+      token++; let n = 0; const tick = () => { mirror(); if (++n < 20) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

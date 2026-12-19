@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.40** (19 déc. 2026) — Changement de section : le reflet dans la barre en verre glisse et apparaît en même temps que le contenu (il ne montre plus l'arrivée en avance).
 - **1.39** (19 déc. 2026) — Reflet de la barre réaligné aussi dans PDF, Code, Carnets (vérifié dans WebKit) ; plus de curseur ni de clavier automatique à l'ouverture ; éditeur de code sans rebond qui vibre ; capsule de la roue redessinée dès la fermeture du menu ; iPhone/iPad : la page rétrécit au-dessus du clavier, la barre ne saute plus.
 - **1.38** (19 déc. 2026) — Verre liquide de la barre des sections : le reflet du contenu derrière est de nouveau exactement aligné (décalé de 16 points depuis la 1.28).
 - **1.37** (19 déc. 2026) — iPhone/iPad : pendant un glissement de côté dans l'accueil, la page ne défile plus vers le haut ou le bas (le sens est décidé au premier mouvement).
