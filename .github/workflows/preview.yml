@@ -4,6 +4,9 @@ name: Aperçu
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   preview:
     runs-on: macos-26
@@ -44,3 +47,9 @@ jobs:
         with:
           name: apercu
           path: shots
+      - name: Publier les captures (branche apercu)
+        run: |
+          cd shots
+          git init -q -b apercu && git add . 
+          git -c user.name=apercu -c user.email=apercu@users.noreply.github.com commit -qm "Aperçu ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apercu
