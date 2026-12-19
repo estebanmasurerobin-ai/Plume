@@ -212,16 +212,17 @@ private struct GlassIcons: View, Equatable {
                             .frame(width: r.width, height: r.height)
                             .offset(x: r.minX, y: r.minY)
                     }
-                    // 2. Goutte de verre d'Apple, SOUS les icônes (comme chez Apple : le contenu reste net par-dessus)
+                    // 2. Icônes et textes normaux, sauf au centre de la bulle
+                    picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
+                        .mask(alignment: .topLeading) { ThumbMask(thumbs: item.thumbs, inside: false).fill(style: FillStyle(eoFill: true)) }
+                    // 3. Goutte de verre d'Apple posée dessus : son bord déforme ce qui passe dessous
                     ForEach(item.thumbs.indices, id: \.self) { i in
                         let r = Self.bubbleRect(item.thumbs[i])
                         ThumbDrop(active: item.thumbs[i].hold)
                             .frame(width: r.width, height: r.height)
                             .offset(x: r.minX, y: r.minY)
                     }
-                    // 3. Icônes et textes nets : normaux hors de la bulle, colorés dedans
-                    picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
-                        .mask(alignment: .topLeading) { ThumbMask(thumbs: item.thumbs, inside: false).fill(style: FillStyle(eoFill: true)) }
+                    // 4. Centre de la bulle : net, en couleur
                     if let ac = accent {
                         picture(ac).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
                             .mask(alignment: .topLeading) { ThumbMask(thumbs: item.thumbs, inside: true).fill() }
@@ -236,10 +237,16 @@ private struct GlassIcons: View, Equatable {
         .modifier(Placed(item: item, overflow: item.thumbs.isEmpty ? 40 : 200))
     }
 
-    /// Bulle touchée : grossit comme celle d'Apple, bien plus large et un peu plus haute, centrée
-    /// (même proportion dans les deux sens que la goutte d'iOS 26 : elle déborde de la pilule).
-    static let growW: CGFloat = 1.55
-    static let growH: CGFloat = 1.35
+    /// Bulle touchée : même largeur, plus haute (elle dépasse de la pilule), comme la barre du bas
+    static let growW: CGFloat = 1.0
+    static let growH: CGFloat = 1.4
+    /// Zone nette au centre de la bulle touchée ; autour, le bord de verre déforme le contenu
+    static func innerRect(_ t: GlassItem.Thumb) -> CGRect {
+        let r = bubbleRect(t)
+        guard t.hold else { return r }
+        let ex = min(12, r.width * 0.18), ey = min(8, r.height * 0.18)
+        return r.insetBy(dx: ex, dy: ey)
+    }
     static func bubbleRect(_ t: GlassItem.Thumb) -> CGRect {
         guard t.hold else { return t.rect }
         let w = t.rect.width * growW, h = t.rect.height * growH
@@ -262,7 +269,7 @@ private struct ThumbMask: Shape {
     func path(in rect: CGRect) -> Path {
         var p = inside ? Path() : Path(rect.insetBy(dx: -300, dy: -300))
         for t in thumbs {
-            let r = GlassIcons.bubbleRect(t)
+            let r = GlassIcons.innerRect(t)
             p.addPath(Path(roundedRect: r, cornerRadius: r.height / 2, style: .continuous))
         }
         return p

@@ -555,8 +555,11 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           if (!t.isConnected || +t.style.opacity === 0) continue;
           const q = t.getBoundingClientRect(), tw = t.offsetWidth, tH = t.offsetHeight;
           if (tw < 2 || q.width < 1) continue;
-          const ch = t.parentElement, hold = t.classList.contains('lg-hold') || ch.classList.contains('lg-drag');
           const cx = q.left + q.width / 2, cy = q.top + q.height / 2, k = r.width / lw;
+          // la goutte reste levée pendant qu'elle glisse vers le choix touché (comme la barre du bas)
+          if (t.__ngX != null && Math.abs(cx - r.left - t.__ngX) > .5) { t.__ngMv = nowT; kick(160); }
+          t.__ngX = cx - r.left;
+          const ch = t.parentElement, hold = t.classList.contains('lg-hold') || ch.classList.contains('lg-drag') || nowT - (t.__ngMv || -1e9) < 120;
           th.push([R(cx - tw * k / 2 - r.left), R(cy - tH * k / 2 - r.top), R(tw * k), R(tH * k), hold ? 1 : 0]);
         }
         const cut = l > r.left + .5 || t > r.top + .5 || rr < r.right - .5 || bb < r.bottom - .5;

@@ -10,14 +10,18 @@ struct SectionBar: View {
     @State private var drag: CGFloat?        // position de la bulle pendant un glissé (nil = au repos)
     @GestureState private var pressing = false   // revient tout seul à false si le geste est annulé
     @State private var startKind: String?
+    @State private var moving = false             // la goutte reste levée pendant qu'elle glisse vers la section choisie
+    @State private var moveTok = 0
 
     private static let kinds = ["pdf", "docs", "code", "carnets"]
     private static let labels = ["PDF", "Documents", "Code", "Carnets"]
     private static let spring = Animation.spring(response: 0.42, dampingFraction: 0.78)
-    /// Bulle touchée ou glissée : grossit comme celle d'Apple (iOS 26), bien plus large et plus haute,
-    /// centrée, sans être étirée : elle déborde de la pilule de tous les côtés.
-    static let growW: CGFloat = 1.55
-    static let growH: CGFloat = 1.35
+    /// Bulle touchée ou glissée : même largeur, plus haute (elle dépasse de la pilule en haut et en bas).
+    static let growW: CGFloat = 1.0
+    static let growH: CGFloat = 1.4
+    /// Bord de la goutte qui déforme ce qu'il y a dessous (le centre reste net, en couleur)
+    static let edgeX: CGFloat = 12
+    static let edgeY: CGFloat = 8
 
     var body: some View {
         GeometryReader { geo in
@@ -51,10 +55,13 @@ struct SectionBar: View {
         let maxX = iw * 3
         let raw = drag ?? CGFloat(selIdx) * iw
         let x = raw < 0 ? -rubber(-raw) : (raw > maxX ? maxX + rubber(raw - maxX) : raw)
-        let active = pressing || drag != nil
+        let active = pressing || drag != nil || moving
 
         let bw = iw * (active ? Self.growW : 1), bh = 56 * (active ? Self.growH : 1)
         let bx = x - (bw - iw) / 2
+        // zone nette au centre de la bulle ; autour, le bord de verre déforme les icônes qui passent dessous
+        let ex = active ? Self.edgeX : 0, ey = active ? Self.edgeY : 0
+        let inner = CGRect(x: bx + ex, y: (56 - bh) / 2 + ey, width: max(0, bw - 2 * ex), height: max(0, bh - 2 * ey))
 
         return GlassGroup {
             ZStack(alignment: .leading) {
@@ -63,19 +70,18 @@ struct SectionBar: View {
                     .frame(width: iw, height: 56)
                     .offset(x: x)
                     .opacity(active ? 0 : 1)
-                // Icônes normales partout SAUF dans la bulle (pas de double sous la goutte)
+                // Icônes normales partout SAUF au centre de la bulle (le bord de la goutte les déforme)
                 row(iw: iw, colored: false)
                     .mask(alignment: .leading) {
-                        OutsideBubble(rect: CGRect(x: bx, y: (56 - bh) / 2, width: bw, height: bh))
-                            .fill(style: FillStyle(eoFill: true))
+                        OutsideBubble(rect: inner).fill(style: FillStyle(eoFill: true))
                     }
             }
             .padding(5)
             .frame(width: w, height: 66)
             .modifier(GlassCapsule())
         }
-        // Bulle touchée : vraie goutte de verre clair d'Apple, plus grosse que la pilule, posée SOUS les icônes
-        // (comme chez Apple : le contenu reste net et coloré par-dessus, seul le fond est réfracté).
+        // Bulle touchée : vraie goutte de verre clair d'Apple, plus haute que la pilule, posée sur les icônes :
+        // son bord réfracte ce qui passe dessous, son centre montre la section nette et en couleur.
         .overlay(alignment: .leading) {
             ZStack(alignment: .leading) {
                 Drop(active: active)
@@ -85,7 +91,7 @@ struct SectionBar: View {
                 row(iw: iw, colored: true)
                     .padding(.horizontal, 5)
                     .mask(alignment: .leading) {
-                        Capsule().frame(width: bw, height: bh).offset(x: 5 + bx)
+                        Capsule().frame(width: inner.width, height: inner.height).offset(x: 5 + inner.minX)
                     }
             }
             .frame(width: w, height: 66, alignment: .leading)
@@ -115,9 +121,16 @@ struct SectionBar: View {
                     }
                     let k = Self.kinds[target]
                     let changed = k != model.libKind
+                    moving = true
                     withAnimation(Self.spring) {
                         drag = nil
                         model.libKind = k
+                    }
+                    // comme chez Apple : la goutte traverse les sections (son bord les déforme), puis se pose
+                    moveTok += 1
+                    let tok = moveTok
+                    DispatchQueue.main.asyncAfter(deadline: .now() + (changed ? 0.45 : 0.12)) {
+                        if tok == moveTok { withAnimation(.spring(response: 0.32, dampingFraction: 0.68)) { moving = false } }
                     }
                     startKind = nil
                     if changed { model.runJS?("window.__plumeSection && window.__plumeSection('\(k)')") }
