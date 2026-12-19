@@ -213,8 +213,14 @@ final class SyncFolder: NSObject {
             defer { self.scanning = false }
             let fm = FileManager.default
             try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
-            let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey]
-            let items = (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: keys, options: [])) ?? []
+            let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey, .ubiquitousItemDownloadingStatusKey]
+            // Lecture coordonnée du dossier : sur iPhone/iPad, iCloud met alors la liste à jour (nouveaux fichiers d'un autre appareil)
+            var items: [URL] = []
+            var derr: NSError?
+            NSFileCoordinator().coordinate(readingItemAt: dir, options: [.resolvesSymbolicLink], error: &derr) { u in
+                items = (try? fm.contentsOfDirectory(at: u, includingPropertiesForKeys: keys, options: [])) ?? []
+            }
+            if items.isEmpty { items = (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: keys, options: [])) ?? [] }
             var present = Set<String>()
             var changes: [[String: Any]] = []
             for url in items {
@@ -229,6 +235,11 @@ final class SyncFolder: NSObject {
                 guard let id = Self.docId(file) else { continue }
                 present.insert(file)
                 let a = try? url.resourceValues(forKeys: Set(keys))
+                // Version plus récente sur iCloud (modifiée sur un autre appareil) : on la fait descendre, on la lira au prochain tour
+                if let st = a?.ubiquitousItemDownloadingStatus, st != .current {
+                    try? fm.startDownloadingUbiquitousItem(at: url)
+                    if self.seen[file] != nil { continue }
+                }
                 let stamp = (a?.contentModificationDate ?? .distantPast, a?.fileSize ?? -1)
                 if let old = self.seen[file], old.0 == stamp.0, old.1 == stamp.1 { continue }
                 var data: Data?
