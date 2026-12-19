@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.30** (19 déc. 2026) — Bibliothèque identique dans les 4 sections : vignettes de même taille, ⋯ à côté du nom (grille) ou à droite (liste), nom puis date et détails dessous, mêmes messages « vide », menu ⋯ sans titre, plus de « · · » ni de « PDF » répété.
 - **1.29** (19 déc. 2026) — Bibliothèque : sous chaque fichier, toujours la date d'abord, puis les détails (Documents, PDF, Code, Carnets).
 - **1.28** (19 déc. 2026) — Bibliothèque : plus d'espace entre la ligne « Récents » et les vignettes, le même dans les 4 sections.
 - **1.27** (19 déc. 2026) — Bibliothèque : plus de second titre « Carnets » / « PDF » / « Fichiers de code » sous « Récents », comme dans Documents.

@@ -77,8 +77,14 @@ final class PlumeSchemeHandler: NSObject, WKURLSchemeHandler {
             if let r = html.range(of: old) { html.replaceSubrange(r, with: new) }
         }
         // Bibliothèque : partout la date d'abord, puis les détails (comme Documents)
-        for (old, new) in [("<span>${esc(studio.LANGS[f.lang]?.name || '')} · ${prefs.libSort === 'size' ? fmtSize(new Blob([t]).size) : `${n} ligne${n > 1 ? 's' : ''}`} · ${esc(libDate(f.updated))}</span>", "<span>${esc(libDate(f.updated))} · ${esc(studio.LANGS[f.lang]?.name || '')} · ${prefs.libSort === 'size' ? fmtSize(new Blob([t]).size) : `${n} ligne${n > 1 ? 's' : ''}`}</span>"),
-                           ("<span>${c.pages || 1} page${(c.pages || 1) > 1 ? 's' : ''} · ${prefs.libSort === 'size' ? fmtSize(sz(c)) : isPdf ? 'PDF' : c.mode === 'board' ? 'tableau blanc' : c.mode === 'infini' ? 'page infinie' : c.mode === 'long' ? 'page longue' : esc(pname(c.paper))} · ${esc(libDate(c.updated))}</span>", "<span>${esc(libDate(c.updated))} · ${c.pages || 1} page${(c.pages || 1) > 1 ? 's' : ''} · ${prefs.libSort === 'size' ? fmtSize(sz(c)) : isPdf ? 'PDF' : c.mode === 'board' ? 'tableau blanc' : c.mode === 'infini' ? 'page infinie' : c.mode === 'long' ? 'page longue' : esc(pname(c.paper))}</span>")] {
+        for (old, new) in [("<span>${esc(studio.LANGS[f.lang]?.name || '')} · ${prefs.libSort === 'size' ? fmtSize(new Blob([t]).size) : `${n} ligne${n > 1 ? 's' : ''}`} · ${esc(libDate(f.updated))}</span>", "<span>${esc(libDate(f.updated))} · ${studio.LANGS[f.lang]?.name ? esc(studio.LANGS[f.lang].name) + ' · ' : ''}${prefs.libSort === 'size' ? fmtSize(new Blob([t]).size) : `${n} ligne${n > 1 ? 's' : ''}`}</span>"),
+                           ("<span>${c.pages || 1} page${(c.pages || 1) > 1 ? 's' : ''} · ${prefs.libSort === 'size' ? fmtSize(sz(c)) : isPdf ? 'PDF' : c.mode === 'board' ? 'tableau blanc' : c.mode === 'infini' ? 'page infinie' : c.mode === 'long' ? 'page longue' : esc(pname(c.paper))} · ${esc(libDate(c.updated))}</span>", "<span>${esc(libDate(c.updated))} · ${c.pages || 1} page${(c.pages || 1) > 1 ? 's' : ''}${prefs.libSort === 'size' ? ' · ' + fmtSize(sz(c)) : isPdf ? '' : ' · ' + (c.mode === 'board' ? 'tableau blanc' : c.mode === 'infini' ? 'page infinie' : c.mode === 'long' ? 'page longue' : esc(pname(c.paper)))}</span>")] {
+            if let r = html.range(of: old) { html.replaceSubrange(r, with: new) }
+        }
+        // Bibliothèque : mêmes titres et mêmes messages « vide » dans les 4 sections
+        for (old, new) in [("`<h3>${libFolder ? 'Documents de ce dossier' : 'Documents'}</h3>` : ''}", "'' : ''}"),
+                           ("${q ? 'Aucun document ne correspond.' : libFolder ? 'Ce dossier est vide. Crée un document ici, ou déplace-en un depuis son menu ⋯.' : 'Aucun document.'}", "${q ? 'Aucun document trouvé.' : libFolder ? 'Aucun document dans ce dossier.' : 'Aucun document pour l\\'instant.'}"),
+                           ("isPdf ? 'Aucun PDF pour l\\'instant. Ouvre un PDF pour le lire et l\\'annoter au stylet.' : 'Aucun carnet pour l\\'instant. Crée-en un pour écrire au Pencil.'}", "isPdf ? 'Aucun PDF pour l\\'instant.' : 'Aucun carnet pour l\\'instant.'}")] {
             if let r = html.range(of: old) { html.replaceSubrange(r, with: new) }
         }
         let cnHook = "  async function printCarnet(){"
