@@ -10,14 +10,14 @@ struct SectionBar: View {
     @State private var drag: CGFloat?        // position de la bulle pendant un glissé (nil = au repos)
     @GestureState private var pressing = false   // revient tout seul à false si le geste est annulé
     @State private var startKind: String?
-    @State private var stretch: CGFloat = 0        // étirement de la bulle selon sa vitesse (goutte d'eau)
-    @State private var lastDrag: (x: CGFloat, t: TimeInterval)?
 
     private static let kinds = ["pdf", "docs", "code", "carnets"]
     private static let labels = ["PDF", "Documents", "Code", "Carnets"]
     private static let spring = Animation.spring(response: 0.42, dampingFraction: 0.78)
-    /// Bulle touchée ou glissée : bien plus large (elle déborde de la pilule), jamais plus haute
-    static let widen: CGFloat = 1.6
+    /// Bulle touchée ou glissée : grossit comme celle d'Apple (iOS 26), bien plus large et plus haute,
+    /// centrée, sans être étirée : elle déborde de la pilule de tous les côtés.
+    static let growW: CGFloat = 1.55
+    static let growH: CGFloat = 1.35
 
     var body: some View {
         GeometryReader { geo in
@@ -53,41 +53,46 @@ struct SectionBar: View {
         let x = raw < 0 ? -rubber(-raw) : (raw > maxX ? maxX + rubber(raw - maxX) : raw)
         let active = pressing || drag != nil
 
+        let bw = iw * (active ? Self.growW : 1), bh = 56 * (active ? Self.growH : 1)
+        let bx = x - (bw - iw) / 2
+
         return GlassGroup {
             ZStack(alignment: .leading) {
-                bubble(active: active)
-                    .frame(width: iw * (active ? Self.widen : 1), height: 56)
-                    .offset(x: x - (active ? iw * (Self.widen - 1) / 2 : 0))
-                    .animation(drag == nil ? Self.spring : nil, value: model.libKind)
-                // Icônes et noms normaux…
+                // Au repos : fond gris discret sous la section choisie (remplacé par la goutte quand on touche)
+                bubble()
+                    .frame(width: iw, height: 56)
+                    .offset(x: x)
+                    .opacity(active ? 0 : 1)
+                // Icônes normales partout SAUF dans la bulle (pas de double sous la goutte)
                 row(iw: iw, colored: false)
-                // …et leur version colorée (chaque section dans sa couleur), visible SEULEMENT dans la bulle :
-                // si la bulle est à cheval sur deux sections, chaque moitié prend la couleur de ce qui est dessous.
-                row(iw: iw, colored: true)
                     .mask(alignment: .leading) {
-                        Capsule()
-                            .frame(width: iw * (active ? Self.widen : 1), height: 56)
-                            .offset(x: x - (active ? iw * (Self.widen - 1) / 2 : 0))
-                            .animation(drag == nil ? Self.spring : nil, value: model.libKind)
+                        OutsideBubble(rect: CGRect(x: bx, y: (56 - bh) / 2, width: bw, height: bh))
+                            .fill(style: FillStyle(eoFill: true))
                     }
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
             }
             .padding(5)
             .frame(width: w, height: 66)
             .modifier(GlassCapsule())
         }
-        // Effet Liquid Glass de la bulle : tant qu'on la touche ou la fait glisser, elle devient une vraie
-        // goutte de verre d'Apple, soulevée au-dessus des icônes, qui s'étire avec la vitesse puis se pose.
+        // Bulle touchée : vraie goutte de verre clair d'Apple, plus grosse que la pilule, posée SOUS les icônes
+        // (comme chez Apple : le contenu reste net et coloré par-dessus, seul le fond est réfracté).
         .overlay(alignment: .leading) {
-            Drop(active: active)
-                .frame(width: iw * (active ? Self.widen : 1) * (1 + stretch), height: 56)
-                .offset(x: 5 + x - (active ? iw * (Self.widen * (1 + stretch) - 1) / 2 : 0))
-                .animation(drag == nil ? Self.spring : .interactiveSpring(response: 0.18, dampingFraction: 0.7), value: stretch)
-                .animation(drag == nil ? Self.spring : nil, value: model.libKind)
-                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: active)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
+            ZStack(alignment: .leading) {
+                Drop(active: active)
+                    .frame(width: bw, height: bh)
+                    .offset(x: 5 + bx)
+                // Icônes et noms en couleur, seulement dans la bulle (à cheval = chaque moitié dans sa couleur)
+                row(iw: iw, colored: true)
+                    .padding(.horizontal, 5)
+                    .mask(alignment: .leading) {
+                        Capsule().frame(width: bw, height: bh).offset(x: 5 + bx)
+                    }
+            }
+            .frame(width: w, height: 66, alignment: .leading)
+            .animation(drag == nil ? Self.spring : nil, value: model.libKind)
+            .animation(.spring(response: 0.32, dampingFraction: 0.68), value: active)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
         .contentShape(Capsule())
         .gesture(
@@ -99,13 +104,6 @@ struct SectionBar: View {
                     if startKind == nil { startKind = model.libKind }
                     if drag != nil || abs(g.translation.width) > 6 {
                         drag = g.location.x - 5 - iw / 2
-                        // vitesse → étirement (comme une goutte qu'on tire), puis retour à la forme ronde
-                        let now = Date().timeIntervalSinceReferenceDate
-                        if let l = lastDrag, now - l.t > 0.001 {
-                            let v = abs(g.location.x - l.x) / CGFloat(now - l.t)
-                            stretch = min(0.22, v / 4000)
-                        }
-                        lastDrag = (g.location.x, now)
                     }
                 }
                 .onEnded { g in
@@ -119,10 +117,8 @@ struct SectionBar: View {
                     let changed = k != model.libKind
                     withAnimation(Self.spring) {
                         drag = nil
-                        stretch = 0
                         model.libKind = k
                     }
-                    lastDrag = nil
                     startKind = nil
                     if changed { model.runJS?("window.__plumeSection && window.__plumeSection('\(k)')") }
                 }
@@ -131,8 +127,8 @@ struct SectionBar: View {
         .accessibilityLabel("Sections")
     }
 
-    private func bubble(active: Bool) -> some View {
-        Capsule().fill(Color.primary.opacity(active ? 0.14 : 0.10))
+    private func bubble() -> some View {
+        Capsule().fill(Color.primary.opacity(0.10))
     }
 
     private func row(iw: CGFloat, colored: Bool) -> some View {
@@ -170,6 +166,20 @@ struct SectionBar: View {
         default:
             Image(systemName: "book.closed.fill").font(.system(size: 21))
         }
+    }
+}
+
+/// Tout sauf la bulle (pour cacher les icônes normales sous la goutte)
+private struct OutsideBubble: Shape {
+    var rect: CGRect
+    var animatableData: AnimatablePair<AnimatablePair<CGFloat, CGFloat>, AnimatablePair<CGFloat, CGFloat>> {
+        get { .init(.init(rect.minX, rect.minY), .init(rect.width, rect.height)) }
+        set { rect = CGRect(x: newValue.first.first, y: newValue.first.second, width: newValue.second.first, height: newValue.second.second) }
+    }
+    func path(in r: CGRect) -> Path {
+        var p = Path(r.insetBy(dx: -300, dy: -300))
+        p.addPath(Path(roundedRect: rect, cornerRadius: rect.height / 2, style: .continuous))
+        return p
     }
 }
 

@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.56** (19 déc. 2026) — Verre sans aucune teinte : partout le même Liquid Glass d'Apple (une texture, pas une couleur). Bulle touchée comme celle d'Apple : bien plus grosse (plus large et plus haute, sans être étirée), débordant de la pilule, en verre clair posé sous les icônes qui restent nettes. Même bulle sur tous les choix glissants. Réglages : la bulle n'est plus un aplat vert qui cache le texte. Le verre reste sur les boutons à moitié cachés quand on fait défiler.
 - **1.55** (19 déc. 2026) — Fluidité : le verre n'est plus redessiné en boucle (défilement et barres à 120 images/s). Les boutons gardent leur largeur d'avant : deux capsules voisines ne fusionnent plus (le bouton ✦ ⋯ n'est plus élargi pour rien).
 - **1.54** (19 déc. 2026) — Bulle touchée bien plus large (elle déborde de la pilule), jamais plus haute ni étirée en hauteur. Tous les choix glissants (Réglages, menus, carnet…) ont la même bulle que la barre du bas, dessinée par l'app : fond gris, couleur seulement dans la bulle, goutte de verre quand on la touche. Le réglage « Transparence de la barre et des menus » change le verre : Transparente = verre clair, Intermédiaire = verre normal, Opaque = verre teinté.
 - **1.53** (19 déc. 2026) — Icônes et textes des bulles de nouveau noirs et nets : ils sont posés au-dessus du verre (la 1.52 les mettait dessous, d'où le gris). Plus de déformation verticale de la bulle de la barre du bas.
