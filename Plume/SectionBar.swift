@@ -37,10 +37,6 @@ struct SectionBar: View {
         let maxX = iw * 3
         let raw = drag ?? CGFloat(selIdx) * iw
         let x = raw < 0 ? -rubber(-raw) : (raw > maxX ? maxX + rubber(raw - maxX) : raw)
-        let hi = min(3, max(0, Int(((x + iw / 2) / iw).rounded(.down))))
-        // Pendant un glissé, la bulle garde la couleur de la section de départ ; elle prend la nouvelle au lâcher
-        let colIdx = drag != nil ? (Self.kinds.firstIndex(of: startKind ?? model.libKind) ?? hi) : hi
-        let col = model.tabColors.indices.contains(colIdx) ? model.tabColors[colIdx] : Color.accentColor
         let active = pressing || drag != nil
 
         return GlassGroup {
@@ -50,12 +46,20 @@ struct SectionBar: View {
                     .scaleEffect(x: active ? 1.12 : 1, y: active ? 1.3 : 1)
                     .offset(x: x)
                     .animation(drag == nil ? Self.spring : nil, value: model.libKind)
-                HStack(spacing: 0) {
-                    ForEach(0..<4, id: \.self) { i in
-                        item(i, on: i == hi, color: col)
+                // Icônes et noms normaux…
+                row(iw: iw, colored: false)
+                // …et leur version colorée (chaque section dans sa couleur), visible SEULEMENT dans la bulle :
+                // si la bulle est à cheval sur deux sections, chaque moitié prend la couleur de ce qui est dessous.
+                row(iw: iw, colored: true)
+                    .mask(alignment: .leading) {
+                        Capsule()
                             .frame(width: iw, height: 56)
+                            .scaleEffect(x: active ? 1.12 : 1, y: active ? 1.3 : 1)
+                            .offset(x: x)
+                            .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                     }
-                }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
             .padding(5)
             .frame(width: w, height: 66)
@@ -109,6 +113,16 @@ struct SectionBar: View {
         }
     }
 
+    private func row(iw: CGFloat, colored: Bool) -> some View {
+        HStack(spacing: 0) {
+            ForEach(0..<4, id: \.self) { i in
+                item(i, on: Self.kinds[i] == model.libKind,
+                     color: colored ? (model.tabColors.indices.contains(i) ? model.tabColors[i] : Color.accentColor) : Color.primary)
+                    .frame(width: iw, height: 56)
+            }
+        }
+    }
+
     private func item(_ i: Int, on: Bool, color: Color) -> some View {
         VStack(spacing: 3) {
             icon(i).frame(height: 26)
@@ -117,7 +131,7 @@ struct SectionBar: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
-        .foregroundStyle(on ? color : Color.primary)
+        .foregroundStyle(color)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Self.labels[i])
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
