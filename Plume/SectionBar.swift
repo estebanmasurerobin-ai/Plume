@@ -1,0 +1,170 @@
+import SwiftUI
+
+/// Barre des sections (PDF, Documents, Code, Carnets) de la bibliothèque, dessinée par l'app
+/// avec le vrai Liquid Glass d'Apple (iOS 26 / macOS 26) : le verre déforme vraiment ce qui est dessous,
+/// en direct, sans copie de la page. Sur un système plus ancien : matériau translucide.
+/// La page dit quand la montrer et quelle section est choisie (message plumeLib) ;
+/// un appui ou un glissé touche le vrai onglet de la page (window.__plumeSection).
+struct SectionBar: View {
+    @ObservedObject var model: PlumeModel
+    @State private var drag: CGFloat?        // position de la bulle pendant un glissé (nil = au repos)
+    @State private var pressing = false
+    @State private var startKind: String?
+
+    private static let kinds = ["pdf", "docs", "code", "carnets"]
+    private static let labels = ["PDF", "Documents", "Code", "Carnets"]
+    private static let spring = Animation.spring(response: 0.42, dampingFraction: 0.78)
+
+    var body: some View {
+        GeometryReader { geo in
+            bar(width: min(440, geo.size.width - 28))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .padding(.bottom, max(26 - geo.safeAreaInsets.bottom, 4))
+        }
+        .ignoresSafeArea(.keyboard)
+        .opacity(model.libOpen ? 1 : 0)
+        .offset(y: model.libOpen ? 0 : 14)
+        .allowsHitTesting(model.libOpen)
+        .animation(.easeOut(duration: 0.22), value: model.libOpen)
+        .environment(\.colorScheme, model.isDark ? .dark : .light)
+    }
+
+    private func rubber(_ d: CGFloat) -> CGFloat { 28 * (1 - exp(-d / 45)) }
+
+    private func bar(width w: CGFloat) -> some View {
+        let iw = (w - 10) / 4
+        let selIdx = Self.kinds.firstIndex(of: model.libKind) ?? 1
+        let maxX = iw * 3
+        let raw = drag ?? CGFloat(selIdx) * iw
+        let x = raw < 0 ? -rubber(-raw) : (raw > maxX ? maxX + rubber(raw - maxX) : raw)
+        let hi = min(3, max(0, Int(((x + iw / 2) / iw).rounded(.down))))
+        // Pendant un glissé, la bulle garde la couleur de la section de départ ; elle prend la nouvelle au lâcher
+        let colIdx = drag != nil ? (Self.kinds.firstIndex(of: startKind ?? model.libKind) ?? hi) : hi
+        let col = model.tabColors.indices.contains(colIdx) ? model.tabColors[colIdx] : Color.accentColor
+        let active = pressing || drag != nil
+
+        return GlassGroup {
+            ZStack(alignment: .leading) {
+                bubble(active: active)
+                    .frame(width: iw, height: 56)
+                    .scaleEffect(x: active ? 1.12 : 1, y: active ? 1.3 : 1)
+                    .offset(x: x)
+                    .animation(drag == nil ? Self.spring : nil, value: model.libKind)
+                HStack(spacing: 0) {
+                    ForEach(0..<4, id: \.self) { i in
+                        item(i, on: i == hi, color: col)
+                            .frame(width: iw, height: 56)
+                    }
+                }
+            }
+            .padding(5)
+            .frame(width: w, height: 66)
+            .modifier(GlassCapsule())
+        }
+        .contentShape(Capsule())
+        .gesture(
+            DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                .onChanged { g in
+                    if !pressing {
+                        startKind = model.libKind
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { pressing = true }
+                    }
+                    if drag != nil || abs(g.translation.width) > 6 {
+                        drag = g.location.x - 5 - iw / 2
+                    }
+                }
+                .onEnded { g in
+                    let target: Int
+                    if let d = drag {
+                        target = min(3, max(0, Int(((d + iw / 2) / iw).rounded(.down))))
+                    } else {
+                        target = min(3, max(0, Int(((g.location.x - 5) / iw).rounded(.down))))
+                    }
+                    let k = Self.kinds[target]
+                    let changed = k != model.libKind
+                    withAnimation(Self.spring) {
+                        drag = nil
+                        pressing = false
+                        model.libKind = k
+                    }
+                    startKind = nil
+                    if changed { model.runJS?("window.__plumeSection && window.__plumeSection('\(k)')") }
+                }
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Sections")
+    }
+
+    @ViewBuilder private func bubble(active: Bool) -> some View {
+        if active {
+            if #available(iOS 26.0, macOS 26.0, *) {
+                Capsule()
+                    .fill(Color.primary.opacity(0.06))
+                    .glassEffect(.clear.interactive(), in: Capsule())
+            } else {
+                Capsule().fill(Color.primary.opacity(0.14))
+            }
+        } else {
+            Capsule().fill(Color.primary.opacity(0.10))
+        }
+    }
+
+    private func item(_ i: Int, on: Bool, color: Color) -> some View {
+        VStack(spacing: 3) {
+            icon(i).frame(height: 26)
+            Text(Self.labels[i])
+                .font(.system(size: 11, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .foregroundStyle(on ? color : Color.primary)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Self.labels[i])
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+    }
+
+    @ViewBuilder private func icon(_ i: Int) -> some View {
+        switch i {
+        case 0:
+            ZStack {
+                Image(systemName: "doc.fill").font(.system(size: 22))
+                Text("PDF")
+                    .font(.system(size: 6.5, weight: .heavy))
+                    .offset(y: 3.5)
+                    .blendMode(.destinationOut)
+            }
+            .compositingGroup()
+        case 1:
+            Image(systemName: "doc.text.fill").font(.system(size: 22))
+        case 2:
+            Image(systemName: "chevron.left.forwardslash.chevron.right").font(.system(size: 18, weight: .semibold))
+        default:
+            Image(systemName: "book.closed.fill").font(.system(size: 21))
+        }
+    }
+}
+
+/// Verre Liquid Glass d'Apple en forme de pilule (matériau translucide avant iOS 26 / macOS 26).
+private struct GlassCapsule: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            content.glassEffect(.regular, in: Capsule())
+        } else {
+            content
+                .background(.ultraThinMaterial, in: Capsule())
+                .shadow(color: .black.opacity(0.18), radius: 14, y: 8)
+        }
+    }
+}
+
+/// Regroupe les verres pour qu'ils se fondent entre eux comme chez Apple.
+private struct GlassGroup<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            GlassEffectContainer(spacing: 0) { content }
+        } else {
+            content
+        }
+    }
+}

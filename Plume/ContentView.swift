@@ -5,6 +5,14 @@ import SwiftUI
 @MainActor
 final class PlumeModel: ObservableObject {
     @Published var pageColor: Color = PlumeModel.defaultColor
+    /// Page sombre ? (la barre native prend alors l'aspect sombre)
+    @Published var isDark = false
+    /// Barre des sections native : visible, section choisie, couleurs (PDF, Documents, Code, Carnets)
+    @Published var libOpen = false
+    @Published var libKind = "docs"
+    @Published var tabColors: [Color] = [.red, .orange, .green, .cyan]
+    /// Exécute du JavaScript dans la page (branché par PlumeBridge)
+    var runJS: ((String) -> Void)?
 
     static var defaultColor: Color {
         #if os(iOS)
@@ -22,14 +30,25 @@ final class PlumeModel: ObservableObject {
 
     /// Lit « rgb(28, 28, 30) » ou « rgba(…) ».
     func setColor(css: String) {
+        guard let c = PlumeModel.rgb(css) else { return }
+        pageColor = Color(.sRGB, red: c.r, green: c.g, blue: c.b, opacity: 1)
+        isDark = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b < 0.5
+    }
+
+    static func color(css: String) -> Color? {
+        guard let c = rgb(css) else { return nil }
+        return Color(.sRGB, red: c.r, green: c.g, blue: c.b, opacity: 1)
+    }
+
+    static func rgb(_ css: String) -> (r: Double, g: Double, b: Double)? {
         let nums = css
             .replacingOccurrences(of: "rgba(", with: "")
             .replacingOccurrences(of: "rgb(", with: "")
             .replacingOccurrences(of: ")", with: "")
             .split(whereSeparator: { $0 == "," || $0 == " " || $0 == "/" })
             .compactMap { Double($0) }
-        guard nums.count >= 3 else { return }
-        pageColor = Color(.sRGB, red: nums[0] / 255, green: nums[1] / 255, blue: nums[2] / 255, opacity: 1)
+        guard nums.count >= 3 else { return nil }
+        return (nums[0] / 255, nums[1] / 255, nums[2] / 255)
     }
 }
 
@@ -51,6 +70,8 @@ struct ContentView: View {
             PlumeWebView(model: model)
                 .ignoresSafeArea()
             #endif
+            // Barre des sections : vrai Liquid Glass d'Apple, par-dessus la page
+            SectionBar(model: model)
         }
         #if os(macOS)
         .frame(minWidth: 520, minHeight: 420)

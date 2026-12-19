@@ -11,6 +11,8 @@
   // La page peut ne pas encore avoir de <html> au tout début : on (re)marque à DOMContentLoaded.
   const APP_CSS = `html.plume-mac{--app-sat:20px}
 html.plume-mac.plume-fs{--app-sat:0px}
+/* barre des sections : dessinée par l'app (vrai Liquid Glass), celle de la page est masquée */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library .lib-kinds.tabbar-ios{display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lib-caps,.tb-group):active{transform:none!important;scale:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.CodeMirror-scroll,.CodeMirror-vscrollbar,.CodeMirror-hscrollbar,#studio .st-scroll){overscroll-behavior:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] :is(.cn-card,.lib-row[data-code]){align-self:start!important;align-content:start!important;container-type:inline-size!important}
@@ -111,7 +113,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     let native = 0;
     const goTo = dir => {
       const j = secIdx() + dir;
-      const btn = j >= 0 && j < ORD.length && [...document.querySelectorAll(`.library [data-kind="${ORD[j]}"]`)].find(e => !e.closest('.lgr') && e.offsetWidth > 0);
+      const btn = j >= 0 && j < ORD.length && [...document.querySelectorAll(`.library [data-kind="${ORD[j]}"]`)].find(e => !e.closest('.lgr') && !e.closest('.lg-tint-in'));
       if (btn) btn.click();
     };
     window.__plumeSwipeNow = dir => { native = performance.now(); goTo(dir); };
@@ -127,14 +129,47 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       acc += e.deltaX; accY += e.deltaY;
       if (Math.abs(acc) > 12 && Math.abs(acc) > Math.abs(accY) * 1.2) { fired = true; goTo(acc > 0 ? 1 : -1); }
     }, { passive: true });
-    // Dire au Mac quand la bibliothèque est ouverte et quelles sections voisines existent
-    let sent = '';
-    const tell = () => {
-      const open = document.body && document.body.classList.contains('lib-open') && !document.querySelector('.library.lib-selecting'), i = secIdx();
-      const st = JSON.stringify({ open: !!open, prev: i > 0, next: i >= 0 && i < ORD.length - 1 });
-      if (st !== sent && H.plumeLib) { sent = st; H.plumeLib.postMessage(JSON.parse(st)); }
+  }
+  /* ---------- Barre des sections NATIVE (vrai Liquid Glass d'Apple, dessinée par l'app, voir SectionBar.swift).
+     La barre de la page est masquée ; la page dit à l'app quand montrer la barre, quelle section est choisie,
+     et ses couleurs. L'app touche les vrais onglets (cachés) pour changer de section. ---------- */
+  {
+    const ORD = ['pdf', 'docs', 'code', 'carnets'];
+    let sent = '', raf = 0, probe = null;
+    const cur = () => { const on = [...document.querySelectorAll('.library .lib-kinds [data-kind][aria-checked="true"]')].find(e => !e.closest('.lgr') && !e.closest('.lg-tint-in')); return on ? on.dataset.kind : ''; };
+    const rgb = v => { if (!probe) { probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe); } probe.style.color = ''; probe.style.color = v.trim(); return getComputedStyle(probe).color; };
+    const typing = () => { const a = document.activeElement; return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+    // Un menu ou une feuille recouvre l'endroit de la barre ? Alors l'app la cache (sinon elle passerait par-dessus).
+    const covered = lib => {
+      const pop = document.getElementById('pop');
+      if (pop && !pop.hidden && pop.offsetWidth) { const r = pop.getBoundingClientRect(); if (r.bottom > innerHeight - 110) return true; }
+      const el = document.elementFromPoint(innerWidth / 2, innerHeight - 60);
+      return !!el && !lib.contains(el) && !el.classList.contains('pop-scrim');
     };
-    const watch = () => { const mo = new MutationObserver(tell); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-section'] }); mo.observe(document.body, { attributes: true, attributeFilter: ['class'] }); const l = document.querySelector('.library'); if (l) mo.observe(l, { attributes: true, attributeFilter: ['class', 'hidden'] }); tell(); };
+    const tell = () => {
+      raf = 0;
+      const lib = document.querySelector('.library'), b = document.body;
+      if (!b || !H || !H.plumeLib) return;
+      const k = cur(), i = ORD.indexOf(k);
+      const open = !!lib && !lib.hidden && b.classList.contains('lib-open') && !lib.classList.contains('lib-selecting') && !typing() && !covered(lib);
+      const cs = getComputedStyle(document.documentElement);
+      const one = document.documentElement.dataset.uicol === 'one';
+      const cols = ORD.map(x => rgb(one ? cs.getPropertyValue('--accent') || '#007aff' : cs.getPropertyValue('--c-' + x) || '#007aff'));
+      const st = JSON.stringify({ open, kind: k || 'docs', prev: i > 0, next: i >= 0 && i < ORD.length - 1, cols });
+      if (st !== sent) { sent = st; H.plumeLib.postMessage(JSON.parse(st)); }
+    };
+    const soon = () => { if (!raf) raf = requestAnimationFrame(tell); };
+    window.__plumeSection = k => {
+      const t = [...document.querySelectorAll(`.library .lib-kinds [data-kind="${k}"]`)].find(e => !e.closest('.lgr') && !e.closest('.lg-tint-in'));
+      if (t && t.getAttribute('aria-checked') !== 'true') t.click();
+      soon();
+    };
+    const watch = () => {
+      new MutationObserver(soon).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'aria-checked', 'data-theme', 'data-uicol', 'data-section'] });
+      new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-uicol', 'data-section', 'style'] });
+      addEventListener('focusin', soon); addEventListener('focusout', () => setTimeout(soon, 50)); addEventListener('resize', soon);
+      soon();
+    };
     document.body ? watch() : document.addEventListener('DOMContentLoaded', watch);
   }
   /* ---------- Carnets, PDF et Code : petits traits verticaux entre les boutons d'une même bulle, comme dans Documents ---------- */

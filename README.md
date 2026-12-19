@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.42** (19 déc. 2026) — Barre des sections (PDF, Documents, Code, Carnets) native : vrai Liquid Glass d'Apple (iOS 26 / macOS 26), qui déforme en direct ce qui passe dessous. Plus de copie de la page.
 - **1.41** (19 déc. 2026) — Retour en arrière sur la 1.40 (le reflet animé vibrait).
 - **1.40** (19 déc. 2026) — Changement de section : le reflet dans la barre en verre glisse et apparaît en même temps que le contenu (il ne montre plus l'arrivée en avance).
 - **1.39** (19 déc. 2026) — Reflet de la barre réaligné aussi dans PDF, Code, Carnets (vérifié dans WebKit) ; plus de curseur ni de clavier automatique à l'ouverture ; éditeur de code sans rebond qui vibre ; capsule de la roue redessinée dès la fermeture du menu ; iPhone/iPad : la page rétrécit au-dessus du clavier, la barre ne saute plus.

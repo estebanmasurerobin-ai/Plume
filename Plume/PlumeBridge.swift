@@ -49,6 +49,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         #endif
         super.init()
         sync = SyncFolder(webView: webView)
+        model.runJS = { [weak self] src in self?.js(src) }
         #if os(macOS)
         // Plein écran : plus de boutons de fenêtre, la page monte tout en haut (pas de bande vide)
         for (name, on) in [(NSWindow.didEnterFullScreenNotification, true), (NSWindow.didExitFullScreenNotification, false)] {
@@ -106,6 +107,16 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         case "plumeFS":
             sync.handle(body)
         case "plumeLib":
+            if let m = model {
+                let open = body["open"] as? Bool ?? false
+                let kind = body["kind"] as? String ?? m.libKind
+                if m.libOpen != open { m.libOpen = open }
+                if m.libKind != kind { m.libKind = kind }
+                if let cols = body["cols"] as? [String] {
+                    let cs = cols.compactMap { PlumeModel.color(css: $0) }
+                    if cs.count == 4 && cs != m.tabColors { m.tabColors = cs }
+                }
+            }
             #if os(macOS)
             if let w = webView as? PlumeMacWebView {
                 w.libOpen = body["open"] as? Bool ?? false
