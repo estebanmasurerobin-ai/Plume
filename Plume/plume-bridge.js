@@ -448,12 +448,18 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         e.classList.add('ng-paint');
         const r = e.getBoundingClientRect(), holes = [], ops = [];
         try { readEl(ops, e, 1, holes, true, r.left, r.top); } finally { e.classList.remove('ng-paint'); }
+        // rien n'a changé dans ce qui se voit (même textes, couleurs, places) : on garde l'image, aucun travail
+        const sig = w.toFixed(1) + 'x' + h.toFixed(1) + JSON.stringify(ops.map(o => o.x == null ? o : { ...o, x: Math.round((o.x - r.left) * 4), y: Math.round((o.y - r.top) * 4) }), (key, v) => v instanceof Element ? (v.currentSrc || v.tagName) : v) + JSON.stringify(holes);
+        if (s.ok && sig === s.sig) { s.holes = holes; return; }
         const k = w * h > 30000 ? Math.min(2, DPR()) : DPR(), cv = document.createElement('canvas');   // grands menus : image plus légère
         cv.width = Math.max(1, Math.ceil(w * k)); cv.height = Math.max(1, Math.ceil(h * k));
         const ctx = cv.getContext('2d'); ctx.scale(k, k);
         await render(ctx, ops, r.left, r.top, k);
         if (s.dirty) return;   // changé pendant le dessin : on recommence
-        const url = cv.toDataURL('image/png');
+        // encodage PNG hors du fil principal (toBlob) : la page ne se fige pas pendant qu'un menu s'ouvre
+        const toB64 = c => new Promise(res => c.toBlob(bl => { if (!bl) return res(null); const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(null); fr.readAsDataURL(bl); }, 'image/png'));
+        const url = await toB64(cv);
+        if (!url) throw new Error('encode');
         // choix glissants : même image en couleur d'accent, que l'app montre seulement dans la bulle
         let url2 = null;
         const th = e.querySelector('.lg-thumb');
@@ -464,11 +470,10 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height;
           const x2 = c2.getContext('2d'); x2.scale(k, k);
           await render(x2, ops.filter(o => !/^(fill|grad|stroke|ring)$/.test(o.t)), r.left, r.top, k);
-          if (s.dirty) return;
           x2.setTransform(1, 0, 0, 1, 0, 0); x2.globalCompositeOperation = 'source-in'; x2.fillStyle = ac; x2.fillRect(0, 0, c2.width, c2.height);
-          url2 = c2.toDataURL('image/png');
+          url2 = await toB64(c2);
         }
-        s.v = ++ver; s.w = w; s.h = h; s.holes = holes; s.ok = true;
+        s.v = ++ver; s.w = w; s.h = h; s.holes = holes; s.ok = true; s.sig = sig;
         s.lw = e.offsetWidth || w; s.lh = e.offsetHeight || h; s.ps = w / s.lw;
         H.plumeGlassImg.postMessage({ id: idOf(e), v: s.v, png: url.slice(url.indexOf(',') + 1), png2: url2 ? url2.slice(url2.indexOf(',') + 1) : '' });
         if (!was) e.classList.add('ng-on');
@@ -563,10 +568,10 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         if (Math.abs(lw - (s.lw || 0)) > .6 || Math.abs(lh - (s.lh || 0)) > .6) s.dirty = true;
         if (s.bad && performance.now() > s.bad) { s.bad = 0; s.dirty = true; }
         // première apparition (menu qui s'ouvre…) : la page ne montre pas son ancien dessin gris en attendant
-        // l'image ; la bulle apparaît d'un coup, déjà finie. Filet : au bout de 0,8 s sans image, la page la redessine.
+        // l'image ; la bulle apparaît d'un coup, déjà finie. Filet : au bout de 1,5 s sans image (hors dessin en cours), la page la redessine.
         if (!s.ok && !s.bad) {
           if (!e.classList.contains('ng-on')) { e.classList.add('ng-on'); hideMarks(e, true); s.hideAt = nowT; }
-          else if (s.hideAt && nowT - s.hideAt > 800) { release(e); s.bad = nowT + 3000; s.hideAt = 0; }
+          else if (s.hideAt && !s.busy && nowT - s.hideAt > 1500) { release(e); s.bad = nowT + 3000; s.hideAt = 0; kick(3200); }
         }
         if (s.dirty && !s.busy && !s.bad) {
           if (nowT - (s.at || -1e9) > 150 || nowT < pressUntil) { s.at = nowT; paint(e, s, r.width, r.height); } else kick(160);
@@ -581,10 +586,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           const q = t.getBoundingClientRect(), tw = t.offsetWidth, tH = t.offsetHeight;
           if (tw < 2 || q.width < 1) continue;
           const cx = q.left + q.width / 2, cy = q.top + q.height / 2, k = r.width / lw;
-          // la goutte reste levée pendant qu'elle glisse vers le choix touché (comme la barre du bas)
-          if (t.__ngX != null && Math.abs(cx - r.left - t.__ngX) > .5) { t.__ngMv = nowT; kick(160); }
-          t.__ngX = cx - r.left;
-          const ch = t.parentElement, hold = t.classList.contains('lg-hold') || ch.classList.contains('lg-drag') || nowT - (t.__ngMv || -1e9) < 120;
+          const ch = t.parentElement, hold = t.classList.contains('lg-hold') || ch.classList.contains('lg-drag');
           th.push([R(cx - tw * k / 2 - r.left), R(cy - tH * k / 2 - r.top), R(tw * k), R(tH * k), hold ? 1 : 0]);
         }
         const cut = l > r.left + .5 || t > r.top + .5 || rr < r.right - .5 || bb < r.bottom - .5;

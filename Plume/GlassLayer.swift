@@ -208,21 +208,13 @@ private struct GlassIcons: View, Equatable {
                     ForEach(item.thumbs.indices, id: \.self) { i in
                         let r = Self.bubbleRect(item.thumbs[i])
                         Capsule()
-                            .fill(Color.primary.opacity(0.10))
-                            .opacity(item.thumbs[i].hold ? 0 : 1)
+                            .fill(Color.primary.opacity(item.thumbs[i].hold ? 0.14 : 0.10))
                             .frame(width: r.width, height: r.height)
                             .offset(x: r.minX, y: r.minY)
                     }
-                    // 2. Icônes et textes normaux, sauf au centre de la bulle
+                    // 2. Icônes et textes normaux hors de la bulle, colorés dedans (petite bulle grise d'origine)
                     picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
                         .mask(alignment: .topLeading) { ThumbMask(thumbs: item.thumbs, inside: false).fill(style: FillStyle(eoFill: true)) }
-                    // 3. Goutte de verre d'Apple posée dessus : son bord déforme ce qui passe dessous
-                    ForEach(item.thumbs.indices, id: \.self) { i in
-                        let r = Self.bubbleRect(item.thumbs[i])
-                        ThumbDrop(active: item.thumbs[i].hold)
-                            .frame(width: r.width, height: r.height)
-                            .offset(x: r.minX, y: r.minY)
-                    }
                     // 4. Centre de la bulle : net, en couleur
                     if let ac = accent {
                         picture(ac).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
@@ -238,16 +230,11 @@ private struct GlassIcons: View, Equatable {
         .modifier(Placed(item: item, overflow: item.thumbs.isEmpty ? 40 : 200))
     }
 
-    /// Bulle touchée : proportions de la goutte d'Apple (1,5× plus large, 1,6× plus haute), comme la barre du bas
-    static let growW: CGFloat = 1.5
-    static let growH: CGFloat = 1.6
+    /// Bulle touchée : la petite bulle grise d'origine grossit un peu (1,12 × 1,3), comme celle de la barre du bas
+    static let growW: CGFloat = 1.12
+    static let growH: CGFloat = 1.3
     /// Zone nette au centre de la bulle touchée ; autour, le bord de verre déforme le contenu
-    static func innerRect(_ t: GlassItem.Thumb) -> CGRect {
-        let r = bubbleRect(t)
-        guard t.hold else { return r }
-        let ex = min(16, r.width * 0.18), ey = min(11, r.height * 0.18)
-        return r.insetBy(dx: ex, dy: ey)
-    }
+    static func innerRect(_ t: GlassItem.Thumb) -> CGRect { bubbleRect(t) }
     static func bubbleRect(_ t: GlassItem.Thumb) -> CGRect {
         guard t.hold else { return t.rect }
         let w = t.rect.width * growW, h = t.rect.height * growH

@@ -10,19 +10,10 @@ struct SectionBar: View {
     @State private var drag: CGFloat?        // position de la bulle pendant un glissé (nil = au repos)
     @GestureState private var pressing = false   // revient tout seul à false si le geste est annulé
     @State private var startKind: String?
-    @State private var moving = false             // la goutte reste levée pendant qu'elle glisse vers la section choisie
-    @State private var moveTok = 0
 
     private static let kinds = ["pdf", "docs", "code", "carnets"]
     private static let labels = ["PDF", "Documents", "Code", "Carnets"]
     private static let spring = Animation.spring(response: 0.42, dampingFraction: 0.78)
-    /// Bulle touchée ou glissée : proportions de la goutte d'Apple (iOS 26) : 1,5× plus large, 1,6× plus haute,
-    /// centrée, elle dépasse nettement de la pilule en haut et en bas, sans être étirée.
-    static let growW: CGFloat = 1.5
-    static let growH: CGFloat = 1.6
-    /// Bord de la goutte qui déforme ce qu'il y a dessous (le centre reste net, en couleur)
-    static let edgeX: CGFloat = 16
-    static let edgeY: CGFloat = 11
 
     var body: some View {
         GeometryReader { geo in
@@ -56,50 +47,33 @@ struct SectionBar: View {
         let maxX = iw * 3
         let raw = drag ?? CGFloat(selIdx) * iw
         let x = raw < 0 ? -rubber(-raw) : (raw > maxX ? maxX + rubber(raw - maxX) : raw)
-        let active = pressing || drag != nil || moving
-
-        let bw = iw * (active ? Self.growW : 1), bh = 56 * (active ? Self.growH : 1)
-        let bx = x - (bw - iw) / 2
-        // zone nette au centre de la bulle ; autour, le bord de verre déforme les icônes qui passent dessous
-        let ex = active ? Self.edgeX : 0, ey = active ? Self.edgeY : 0
-        let inner = CGRect(x: bx + ex, y: (56 - bh) / 2 + ey, width: max(0, bw - 2 * ex), height: max(0, bh - 2 * ey))
+        let active = pressing || drag != nil
 
         return GlassGroup {
             ZStack(alignment: .leading) {
-                // Au repos : fond gris discret sous la section choisie (remplacé par la goutte quand on touche)
-                bubble()
+                bubble(active: active)
                     .frame(width: iw, height: 56)
+                    .scaleEffect(x: active ? 1.12 : 1, y: active ? 1.3 : 1)
                     .offset(x: x)
-                    .opacity(active ? 0 : 1)
-                // Icônes normales partout SAUF au centre de la bulle (le bord de la goutte les déforme)
+                    .animation(drag == nil ? Self.spring : nil, value: model.libKind)
+                // Icônes et noms normaux…
                 row(iw: iw, colored: false)
+                // …et leur version colorée (chaque section dans sa couleur), visible SEULEMENT dans la bulle :
+                // si la bulle est à cheval sur deux sections, chaque moitié prend la couleur de ce qui est dessous.
+                row(iw: iw, colored: true)
                     .mask(alignment: .leading) {
-                        OutsideBubble(rect: inner).fill(style: FillStyle(eoFill: true))
+                        Capsule()
+                            .frame(width: iw, height: 56)
+                            .scaleEffect(x: active ? 1.12 : 1, y: active ? 1.3 : 1)
+                            .offset(x: x)
+                            .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                     }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
             .padding(5)
             .frame(width: w, height: 66)
             .modifier(GlassCapsule())
-        }
-        // Bulle touchée : vraie goutte de verre clair d'Apple, plus haute que la pilule, posée sur les icônes :
-        // son bord réfracte ce qui passe dessous, son centre montre la section nette et en couleur.
-        .overlay(alignment: .leading) {
-            ZStack(alignment: .leading) {
-                Drop(active: active)
-                    .frame(width: bw, height: bh)
-                    .offset(x: 5 + bx)
-                // Icônes et noms en couleur, seulement dans la bulle (à cheval = chaque moitié dans sa couleur)
-                row(iw: iw, colored: true)
-                    .padding(.horizontal, 5)
-                    .mask(alignment: .leading) {
-                        Capsule().frame(width: inner.width, height: inner.height).offset(x: 5 + inner.minX)
-                    }
-            }
-            .frame(width: w, height: 66, alignment: .leading)
-            .animation(drag == nil ? Self.spring : nil, value: model.libKind)
-            .animation(.spring(response: 0.32, dampingFraction: 0.68), value: active)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
         }
         .contentShape(Capsule())
         .gesture(
@@ -122,16 +96,9 @@ struct SectionBar: View {
                     }
                     let k = Self.kinds[target]
                     let changed = k != model.libKind
-                    moving = true
                     withAnimation(Self.spring) {
                         drag = nil
                         model.libKind = k
-                    }
-                    // comme chez Apple : la goutte traverse les sections (son bord les déforme), puis se pose
-                    moveTok += 1
-                    let tok = moveTok
-                    DispatchQueue.main.asyncAfter(deadline: .now() + (changed ? 0.45 : 0.12)) {
-                        if tok == moveTok { withAnimation(.spring(response: 0.32, dampingFraction: 0.68)) { moving = false } }
                     }
                     startKind = nil
                     if changed { model.runJS?("window.__plumeSection && window.__plumeSection('\(k)')") }
@@ -141,8 +108,18 @@ struct SectionBar: View {
         .accessibilityLabel("Sections")
     }
 
-    private func bubble() -> some View {
-        Capsule().fill(Color.primary.opacity(0.10))
+    @ViewBuilder private func bubble(active: Bool) -> some View {
+        if active {
+            if #available(iOS 26.0, macOS 26.0, *) {
+                Capsule()
+                    .fill(Color.primary.opacity(0.06))
+                    .glassEffect(.clear.interactive(), in: Capsule())
+            } else {
+                Capsule().fill(Color.primary.opacity(0.14))
+            }
+        } else {
+            Capsule().fill(Color.primary.opacity(0.10))
+        }
     }
 
     private func row(iw: CGFloat, colored: Bool) -> some View {
@@ -172,62 +149,20 @@ struct SectionBar: View {
     @ViewBuilder private func icon(_ i: Int) -> some View {
         switch i {
         case 0:
-            Image(systemName: "doc.fill").font(.system(size: 22))
+            ZStack {
+                Image(systemName: "doc.fill").font(.system(size: 22))
+                Text("PDF")
+                    .font(.system(size: 6.5, weight: .heavy))
+                    .offset(y: 3.5)
+                    .blendMode(.destinationOut)
+            }
+            .compositingGroup()
         case 1:
             Image(systemName: "doc.text.fill").font(.system(size: 22))
         case 2:
             Image(systemName: "chevron.left.forwardslash.chevron.right").font(.system(size: 18, weight: .semibold))
         default:
             Image(systemName: "book.closed.fill").font(.system(size: 21))
-        }
-    }
-}
-
-/// Tout sauf la bulle (pour cacher les icônes normales sous la goutte)
-private struct OutsideBubble: Shape {
-    var rect: CGRect
-    var animatableData: AnimatablePair<AnimatablePair<CGFloat, CGFloat>, AnimatablePair<CGFloat, CGFloat>> {
-        get { .init(.init(rect.minX, rect.minY), .init(rect.width, rect.height)) }
-        set { rect = CGRect(x: newValue.first.first, y: newValue.first.second, width: newValue.second.first, height: newValue.second.second) }
-    }
-    func path(in r: CGRect) -> Path {
-        var p = Path(r.insetBy(dx: -300, dy: -300))
-        p.addPath(Path(roundedRect: rect, cornerRadius: rect.height / 2, style: .continuous))
-        return p
-    }
-}
-
-/// Goutte de verre de la bulle (iOS 26 / macOS 26) : verre clair d'Apple, réactif, visible seulement quand on
-/// touche la barre ; au repos elle disparaît et la bulle redevient le fond gris discret.
-private struct Drop: View {
-    let active: Bool
-    var body: some View {
-        if #available(iOS 26.0, macOS 26.0, *) {
-            Color.clear
-                .glassEffect(.clear, in: Capsule())
-                .opacity(active ? 1 : 0)
-        } else {
-            Color.clear
-        }
-    }
-}
-
-/// Lentille de la bulle : verre clair d'Apple (iOS 26 / macOS 26), rien avant.
-private struct Lens: View {
-    var body: some View {
-        if #available(iOS 26.0, macOS 26.0, *) {
-            // Verre gardé seulement sur le bord de la bulle : les lettres qui touchent le bord sont déformées,
-            // le reste est net (pas de reflet à l'envers)
-            GeometryReader { g in
-                Color.clear
-                    .glassEffect(.clear, in: Capsule())
-                    .mask {
-                        GlassRing(cornerRadius: 999, width: GlassRing.width(for: g.size))
-                            .fill(style: FillStyle(eoFill: true))
-                    }
-            }
-        } else {
-            Color.clear
         }
     }
 }
