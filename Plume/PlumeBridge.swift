@@ -36,6 +36,11 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         cfg.dataDetectorTypes = []
         #endif
 
+        // Système avec le vrai Liquid Glass d'Apple : la page laisse l'app poser le verre sur ses bulles
+        if #available(iOS 26.0, macOS 26.0, *) {
+            cfg.userContentController.addUserScript(
+                WKUserScript(source: "window.__plumeNG = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         if let url = Bundle.main.url(forResource: "plume-bridge", withExtension: "js"),
            let js = try? String(contentsOf: url, encoding: .utf8) {
             cfg.userContentController.addUserScript(
@@ -62,7 +67,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         #endif
 
         let weakHandler = WeakScriptHandler(self)
-        for name in ["plumeSave", "plumeAI", "plumePrint", "plumeColor", "plumeStore", "plumeFS", "plumeLib"] {
+        for name in ["plumeSave", "plumeAI", "plumePrint", "plumeColor", "plumeStore", "plumeFS", "plumeLib", "plumeGlass"] {
             cfg.userContentController.add(weakHandler, name: name)
         }
 
@@ -106,6 +111,13 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
             Self.store(body)
         case "plumeFS":
             sync.handle(body)
+        case "plumeGlass":
+            // Texte JSON : [[id, x, y, w, h, arrondi, opacité, (clip…)], …]
+            if let str = message.body as? String, let d = str.data(using: .utf8),
+               let arr = try? JSONSerialization.jsonObject(with: d) as? [[Double]], let m = model {
+                let items = arr.compactMap(GlassItem.init)
+                if items != m.glass.items { m.glass.items = items }
+            }
         case "plumeLib":
             if let m = model {
                 let open = body["open"] as? Bool ?? false

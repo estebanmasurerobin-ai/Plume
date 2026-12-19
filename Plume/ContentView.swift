@@ -11,6 +11,9 @@ final class PlumeModel: ObservableObject {
     @Published var libOpen = false
     @Published var libKind = "docs"
     @Published var tabColors: [Color] = [.red, .orange, .green, .cyan]
+    /// Bulles en verre de la page, sur lesquelles l'app pose le vrai Liquid Glass (GlassLayer)
+    /// (objet à part : ses mises à jour, jusqu'à 60 par seconde, ne redessinent ni la page ni la barre des sections)
+    let glass = GlassStore()
     /// Exécute du JavaScript dans la page (branché par PlumeBridge)
     var runJS: ((String) -> Void)?
 
@@ -70,6 +73,9 @@ struct ContentView: View {
             PlumeWebView(model: model)
                 .ignoresSafeArea()
             #endif
+            // Vrai Liquid Glass d'Apple sur toutes les bulles de la page (barres, menus, accueil)
+            GlassLayer(store: model.glass)
+                .environment(\.colorScheme, model.isDark ? .dark : .light)
             // Barre des sections : vrai Liquid Glass d'Apple, par-dessus la page
             SectionBar(model: model)
         }

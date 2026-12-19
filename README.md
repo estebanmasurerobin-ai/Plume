@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.45** (19 déc. 2026) — Vrai Liquid Glass d'Apple sur toutes les bulles : barres d'outils (Documents, Code, Carnets, PDF), menus, boutons de l'accueil, zoom, barres de recherche et de sélection (iOS 26 / macOS 26).
 - **1.44** (19 déc. 2026) — iPhone : la barre des sections descend (21 pt du bord de l'écran, comme les applications Apple).
 - **1.43** (19 déc. 2026) — Barre des sections native : seule la partie dans la bulle est colorée, chaque section dans sa couleur (à cheval sur deux, chaque moitié prend la couleur de dessous).
 - **1.42** (19 déc. 2026) — Barre des sections (PDF, Documents, Code, Carnets) native : vrai Liquid Glass d'Apple (iOS 26 / macOS 26), qui déforme en direct ce qui passe dessous. Plus de copie de la page.

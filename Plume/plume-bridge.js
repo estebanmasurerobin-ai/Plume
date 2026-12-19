@@ -11,6 +11,9 @@
   // La page peut ne pas encore avoir de <html> au tout début : on (re)marque à DOMContentLoaded.
   const APP_CSS = `html.plume-mac{--app-sat:20px}
 html.plume-mac.plume-fs{--app-sat:0px}
+/* vrai Liquid Glass d'Apple (iOS 26 / macOS 26) : l'app pose son verre sur chaque bulle (bord, reflets, ombre) ;
+   la page garde sa teinte et son flou (réglage d'opacité) mais plus son faux bord dessiné */
+html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.tb-group,.chips.lg-seg,#pop,.plume-zw,.cn-mini,.lib-selbar,#findbar,#tablebar,#selbar,#ai-dock,.style-pill,.cn-fab,.cn-cap,.cell-bar,#paint-btn,.sec-bar-toggle,.lib-act,.cn-addpage){box-shadow:none!important;border-color:transparent!important}
 /* barre des sections : dessinée par l'app (vrai Liquid Glass), celle de la page est masquée */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library .lib-kinds.tabbar-ios{display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lib-caps,.tb-group):active{transform:none!important;scale:none!important}
@@ -97,7 +100,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
   const mark = () => {
     const root = document.documentElement; if (!root) return;
     // no-ai : le menu ⋯ de l'iPhone ne répète pas l'IA, puisque son bouton ✦ est dans la barre (voir placeAI).
-    root.classList.add('plume-app', 'no-ai'); if (isMac) root.classList.add('plume-mac');
+    root.classList.add('plume-app', 'no-ai'); if (isMac) root.classList.add('plume-mac'); if (window.__plumeNG) root.classList.add('plume-ng');
     if (!document.getElementById('plume-app-css')) {
       const css = document.createElement('style'); css.id = 'plume-app-css'; css.textContent = APP_CSS;
       (document.head || root).appendChild(css);
@@ -171,6 +174,62 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       soon();
     };
     document.body ? watch() : document.addEventListener('DOMContentLoaded', watch);
+  }
+  /* ---------- Vrai Liquid Glass d'Apple sur TOUTES les bulles (barres, menus, accueil) — iOS 26 / macOS 26.
+     La page dit à l'app où sont ses bulles (position, arrondi, opacité, partie visible) ; l'app pose son verre
+     exactement dessus (GlassLayer.swift), au-dessus de la page, sans prendre les touches. ---------- */
+  if (window.__plumeNG) {
+    const GSEL = '.tb-group,.chips.lg-seg,#pop,.plume-zw,.cn-mini,.lib-selbar,#findbar,#tablebar,#selbar,#ai-dock,.style-pill,.cn-fab,.cn-cap,.cell-bar,#paint-btn,.sec-bar-toggle,.lib-act,.cn-addpage';
+    const ids = new WeakMap(); let nid = 1, sent = '', until = 0, raf = 0;
+    const idOf = e => { let i = ids.get(e); if (!i) { i = nid++; ids.set(e, i); } return i; };
+    const R = v => Math.round(v * 2) / 2;
+    const measure = () => {
+      const vv = window.visualViewport, ox = vv ? vv.offsetLeft : 0, oy = vv ? vv.offsetTop : 0;
+      if (vv && vv.scale > 1.02) return [];
+      const out = [];
+      for (const e of document.querySelectorAll(GSEL)) {
+        if (e.closest('.lgr,.lg-tint-in,.lib-ghost')) continue;
+        if (e.parentElement && e.parentElement.closest(GSEL)) continue; // pas de bulle dans la bulle
+        const c = getComputedStyle(e); if (c.display === 'none' || c.visibility === 'hidden') continue;
+        const r = e.getBoundingClientRect(); if (r.width < 8 || r.height < 8) continue;
+        let o = +c.opacity, l = 0, t = 0, rr = innerWidth, bb = innerHeight;
+        for (let a = e.parentElement; a && a !== document.documentElement && o > .02; a = a.parentElement) {
+          const s = getComputedStyle(a);
+          if (s.display === 'none') { o = 0; break; }
+          o *= +s.opacity;
+          if (s.display !== 'contents' && (s.overflowX !== 'visible' || s.overflowY !== 'visible')) {
+            const q = a.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); rr = Math.min(rr, q.right); bb = Math.min(bb, q.bottom);
+          }
+        }
+        if (o < .02 || rr - l < 2 || bb - t < 2 || r.right <= l || r.left >= rr || r.bottom <= t || r.top >= bb) continue;
+        // recouverte par autre chose (menu, bibliothèque, feuille) ? alors pas de verre
+        const px = Math.min(Math.max(r.left + r.width / 2, l + 1), rr - 1), py = Math.min(Math.max(r.top + r.height / 2, t + 1), bb - 1);
+        const hit = document.elementFromPoint(px, py);
+        if (hit && !e.contains(hit) && !hit.contains(e)) continue;
+        const rad = Math.min(parseFloat(c.borderTopLeftRadius) || 0, r.width / 2, r.height / 2);
+        const cut = l > r.left + .5 || t > r.top + .5 || rr < r.right - .5 || bb < r.bottom - .5;
+        out.push([idOf(e), R(r.left + ox), R(r.top + oy), R(r.width), R(r.height), R(rad), Math.round(Math.min(1, o) * 100) / 100,
+          ...(cut ? [R(l + ox), R(t + oy), R(rr - l), R(bb - t)] : [])]);
+      }
+      return out;
+    };
+    const frame = () => {
+      raf = 0;
+      if (H && H.plumeGlass) { const st = JSON.stringify(measure()); if (st !== sent) { sent = st; H.plumeGlass.postMessage(st); } }
+      if (performance.now() < until) raf = requestAnimationFrame(frame);
+    };
+    const kick = ms => { until = Math.max(until, performance.now() + ms); if (!raf) raf = requestAnimationFrame(frame); };
+    const start = () => {
+      new MutationObserver(() => kick(700)).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open', 'aria-checked', 'aria-pressed'] });
+      new MutationObserver(() => kick(700)).observe(document.documentElement, { attributes: true });
+      addEventListener('scroll', () => kick(250), { capture: true, passive: true });
+      addEventListener('resize', () => kick(500));
+      if (window.visualViewport) { visualViewport.addEventListener('resize', () => kick(500)); visualViewport.addEventListener('scroll', () => kick(250)); }
+      for (const ev of ['transitionrun', 'animationstart']) addEventListener(ev, () => kick(900), true);
+      for (const ev of ['pointerdown', 'pointerup', 'keydown', 'focusin', 'focusout']) addEventListener(ev, () => kick(400), true);
+      kick(1500);
+    };
+    document.body ? start() : document.addEventListener('DOMContentLoaded', start);
   }
   /* ---------- Carnets, PDF et Code : petits traits verticaux entre les boutons d'une même bulle, comme dans Documents ---------- */
   (() => {
