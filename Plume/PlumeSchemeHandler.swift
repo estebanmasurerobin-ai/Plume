@@ -61,6 +61,10 @@ final class PlumeSchemeHandler: NSObject, WKURLSchemeHandler {
         if let r = html.range(of: hook) {
             html.replaceSubrange(r, with: "window.__plumeDocx = { build: () => buildDocx(), active: () => { const d = docs.find(x => x.id === activeId); return d ? { id: d.id, title: d.title || '', updated: d.updated || 0 } : null; }, ids: () => docs.map(d => d.id) };\n" + hook)
         }
+        let cnHook = "  async function printCarnet(){"
+        if let r = html.range(of: cnHook) {
+            html.replaceSubrange(r, with: "  window.__plumeCn = { active: () => (cur && data && el) ? { id: cur.id, name: cur.name || 'Carnet', kind: cur.kind === 'pdf' ? 'pdf' : 'cn', open: !el.hidden } : null, pdf: async () => { await flush(); const parts = []; lightOut = true; try { for (let i = 0; i < data.pages.length; i++) { const { w, h } = sizeOf(i), s = Math.min(2, Math.sqrt(12e6 / (w * h))), c = await pageCanvas(i, s), b = await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); parts.push({ bytes: new Uint8Array(await b.arrayBuffer()), iw: c.width, ih: c.height, pw: w * .75, ph: h * .75 }); await new Promise(r => setTimeout(r, 0)); } } finally { lightOut = false; } return new Blob([makePDF(parts)], { type: 'application/pdf' }); } };\n" + cnHook)
+        }
         return Data(html.utf8)
     }
 

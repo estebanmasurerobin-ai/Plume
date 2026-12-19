@@ -46,6 +46,8 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.4** (19 déc. 2026) — dossier Plume de Fichiers rangé par section : Documents (.docx), Carnets et PDF
+  (.pdf avec les annotations), Code (fichiers tels quels). Renommer/supprimer suit dans Fichiers.
 - **1.3** (19 déc. 2026) — iPhone et iPad : dossier « Plume » dans l'app Fichiers (Sur mon iPhone/iPad),
   chaque document y est recopié en .docx tout seul quand il change (renommé et supprimé avec lui).
 - **1.2** (19 déc. 2026) — iPhone, iPad et Mac : la page va d'un bord à l'autre (plus de bande blanche

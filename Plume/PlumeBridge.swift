@@ -13,7 +13,7 @@ import AppKit
 ///  - plumeAI    { id, prompt, json }     → Apple Intelligence (Foundation Models), réponse via window.plumeAIReply
 ///  - plumePrint {}                       → impression système
 ///  - plumeColor { c }                    → couleur de fond de la page, pour les zones autour
-///  - plumeStore { op, name, b64 }        → copie automatique dans le dossier Plume de l'app Fichiers (iPhone/iPad)
+///  - plumeStore { op, name, from, b64 }  → copie automatique dans le dossier Plume de l'app Fichiers (iPhone/iPad)
 @MainActor
 final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
     let webView: WKWebView
@@ -110,16 +110,36 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
     /// Écrit (ou supprime) un fichier dans Documents/ de l'app. Avec UIFileSharingEnabled et
     /// LSSupportsOpeningDocumentsInPlace, ce dossier apparaît dans Fichiers › Sur mon iPhone/iPad › Plume.
     private static func store(_ body: [String: Any]) {
-        guard let raw = body["name"] as? String, !raw.isEmpty,
-              let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
-        let name = raw.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
-        let url = docs.appendingPathComponent(name)
+        guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        /// « Carnets/Mon carnet.pdf » → Documents/Carnets/Mon carnet.pdf (un seul niveau de dossier, noms nettoyés)
+        func target(_ raw: Any?) -> URL? {
+            guard let raw = raw as? String, !raw.isEmpty else { return nil }
+            let parts = raw.split(separator: "/").map {
+                $0.replacingOccurrences(of: ":", with: "-").trimmingCharacters(in: .whitespaces)
+            }.filter { !$0.isEmpty && $0 != "." && $0 != ".." }
+            guard let name = parts.last else { return nil }
+            var url = docs
+            if parts.count > 1 { url.appendPathComponent(parts[parts.count - 2], isDirectory: true) }
+            return url.appendingPathComponent(name)
+        }
         let op = body["op"] as? String ?? "write"
+        let b64 = body["b64"] as? String
+        let to = target(body["name"]), from = target(body["from"])
         DispatchQueue.global(qos: .utility).async {
-            if op == "delete" {
-                try? FileManager.default.removeItem(at: url)
-            } else if let b64 = body["b64"] as? String, let data = Data(base64Encoded: b64) {
-                try? data.write(to: url, options: .atomic)
+            let fm = FileManager.default
+            guard let to else { return }
+            switch op {
+            case "delete":
+                try? fm.removeItem(at: to)
+            case "move":
+                guard let from, fm.fileExists(atPath: from.path) else { return }
+                try? fm.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try? fm.removeItem(at: to)
+                try? fm.moveItem(at: from, to: to)
+            default:
+                guard let b64, let data = Data(base64Encoded: b64) else { return }
+                try? fm.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try? data.write(to: to, options: .atomic)
             }
         }
     }

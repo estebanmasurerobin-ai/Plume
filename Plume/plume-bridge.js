@@ -88,40 +88,103 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
   });
 
   /* ---------- Dossier « Plume » dans l'app Fichiers (iPhone, iPad) ----------
-     Chaque document modifié est recopié en .docx (le même export que Partager › Word) dans
-     Fichiers › Sur mon iPhone/iPad › Plume, quelques secondes après la dernière frappe et en quittant l'app.
+     Fichiers › Sur mon iPhone/iPad › Plume, avec un dossier par section :
+       Documents/ (.docx, le même export que Partager › Word), Carnets/ et PDF/ (.pdf avec les annotations),
+       Code/ (le fichier tel quel : .py, .js…).
+     Copie quelques secondes après la dernière modification, en fermant le carnet et en quittant l'app.
      Renommé dans Plume → renommé dans Fichiers ; supprimé dans Plume → supprimé dans Fichiers. */
   if (!isMac && H.plumeStore) {
     const MAPK = 'plume-files-map';
     const getMap = () => { try { return JSON.parse(localStorage.getItem(MAPK) || '{}') || {}; } catch (e) { return {}; } };
-    let busy = false;
-    const mirror = async () => {
-      const P = window.__plumeDocx; if (!P || busy) return;
-      busy = true;
+    const getList = k => { try { const l = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+    const post = m => H.plumeStore.postMessage(m);
+    const clean = t => String(t || '').replace(/[\/\\:*?"<>|\u0000-\u001f]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 120);
+    const b64Text = t => { const u = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+    const b64Blob = async b => { const u = await toDataURL(b); return u.slice(u.indexOf(',') + 1); };
+    // Nom libre dans son dossier (deux documents du même nom → « Nom (2) »)
+    const freeName = (map, key, dir, base, ext) => {
+      const used = new Set(Object.entries(map).filter(([k]) => k !== key).map(([, v]) => v.n));
+      base = clean(base) || 'Sans titre'; let n = `${dir}/${base}.${ext}`, k = 2;
+      while (used.has(n)) n = `${dir}/${base} (${k++}).${ext}`;
+      return n;
+    };
+    const put = (map, key, n, payload, u) => {
+      post({ op: 'write', name: n, b64: payload });
+      if (map[key] && map[key].n !== n) post({ op: 'delete', name: map[key].n });
+      map[key] = { n, u };
+    };
+    // Carnets : modifiés = écrits dans la base du carnet (plumeKV « carnet:<id> »)
+    const cnDirty = {}; let cnHooked = false;
+    const hookKV = () => {
+      const kv = window.plumeKV; if (cnHooked || !kv || typeof kv.set !== 'function') return; cnHooked = true;
+      const set = kv.set;
+      kv.set = function (k, v) { if (typeof k === 'string' && k.startsWith('carnet:')) cnDirty[k.slice(7)] = Date.now(); return set.apply(this, arguments); };
+    };
+    let busy = false, lastInput = Date.now();
+    ['pointerdown', 'keydown', 'input'].forEach(t => addEventListener(t, () => { lastInput = Date.now(); }, true));
+    const mirror = async (leaving) => {
+      hookKV();
+      if (busy) return; busy = true;
       try {
         const map = getMap(); let changed = false;
-        const ids = new Set(P.ids());
-        for (const id of Object.keys(map)) if (!ids.has(id)) { H.plumeStore.postMessage({ op: 'delete', name: map[id].n }); delete map[id]; changed = true; }
-        const a = P.active();
-        if (a && (!map[a.id] || map[a.id].u < a.updated || !map[a.id].u)) {
-          const f = P.build();
-          const base = (f && f.name ? f.name.replace(/\.docx$/i, '') : '').trim() || 'Sans titre';
-          const used = new Set(Object.entries(map).filter(([k]) => k !== a.id).map(([, v]) => v.n));
-          let n = base + '.docx', k = 2; while (used.has(n)) n = `${base} (${k++}).docx`;
-          const url = await toDataURL(f);
-          H.plumeStore.postMessage({ op: 'write', name: n, b64: url.slice(url.indexOf(',') + 1) });
-          if (map[a.id] && map[a.id].n !== n) H.plumeStore.postMessage({ op: 'delete', name: map[a.id].n });
-          const now = P.active();
-          map[a.id] = { n, u: (now && now.id === a.id ? now.updated : a.updated) || Date.now() };
-          changed = true;
+        // Version 1.3 : documents à la racine → ils passent dans Documents/
+        for (const k of Object.keys(map)) if (!k.includes(':')) { post({ op: 'delete', name: map[k].n }); delete map[k]; changed = true; }
+
+        // Ce qui a été supprimé dans Plume disparaît de Fichiers
+        const docIds = new Set(window.__plumeDocx ? window.__plumeDocx.ids() : []);
+        const cnList = getList('plume-carnets'), cnIds = new Set(cnList.map(c => c.id));
+        const codeList = getList('plume-codes'), codeIds = new Set(codeList.map(c => c.id));
+        for (const [k, v] of Object.entries(map)) {
+          const [t, id] = [k.slice(0, 1), k.slice(2)];
+          const gone = t === 'd' ? (window.__plumeDocx && !docIds.has(id)) : t === 'c' ? !cnIds.has(id) : t === 'k' ? !codeIds.has(id) : false;
+          if (gone) { post({ op: 'delete', name: v.n }); delete map[k]; changed = true; }
+        }
+
+        // Code : le texte tel quel (léger, tous les fichiers)
+        for (const f of codeList) {
+          const key = 'k:' + f.id, m = map[key], u = f.updated || f.created || 1;
+          const dot = (f.name || '').lastIndexOf('.'), base = dot > 0 ? f.name.slice(0, dot) : (f.name || 'sans titre'), ext = dot > 0 ? clean(f.name.slice(dot + 1)) || 'txt' : 'txt';
+          const n = freeName(map, key, 'Code', base, ext);
+          if (m && m.u >= u && m.n === n) continue;
+          if (m && m.u >= u) { post({ op: 'move', from: m.n, name: n }); map[key] = { n, u: m.u }; changed = true; continue; }
+          put(map, key, n, b64Text(localStorage.getItem('plume-code:' + f.id) || ''), u); changed = true;
+        }
+
+        // Carnets et PDF : renommés → déplacés ; le carnet ouvert (ou qu'on vient de fermer) → nouveau PDF
+        for (const c of cnList) {
+          const key = 'c:' + c.id, m = map[key]; if (!m) continue;
+          const n = freeName(map, key, c.kind === 'pdf' ? 'PDF' : 'Carnets', c.name || 'Carnet', 'pdf');
+          if (m.n !== n) { post({ op: 'move', from: m.n, name: n }); map[key] = { n, u: m.u }; changed = true; }
+        }
+        const C = window.__plumeCn, ca = C && C.active();
+        if (ca) {
+          const key = 'c:' + ca.id, m = map[key], dirty = cnDirty[ca.id] || 0;
+          const quiet = leaving || !ca.open || Date.now() - lastInput > 6000;
+          if ((!m || dirty > m.u) && quiet) {
+            const blob = await C.pdf();
+            const n = freeName(map, key, ca.kind === 'pdf' ? 'PDF' : 'Carnets', ca.name, 'pdf');
+            put(map, key, n, await b64Blob(blob), Date.now()); changed = true;
+          }
+        }
+
+        // Document ouvert → .docx
+        const P = window.__plumeDocx, a = P && P.active();
+        if (a) {
+          const key = 'd:' + a.id, m = map[key];
+          if (!m || !m.u || m.u < a.updated) {
+            const f = P.build();
+            const n = freeName(map, key, 'Documents', f && f.name ? f.name.replace(/\.docx$/i, '') : a.title, 'docx');
+            const b64 = await b64Blob(f), now = P.active();
+            put(map, key, n, b64, (now && now.id === a.id ? now.updated : a.updated) || Date.now()); changed = true;
+          }
         }
         if (changed) localStorage.setItem(MAPK, JSON.stringify(map));
       } catch (e) { console.warn('Fichiers', e); }
       finally { busy = false; }
     };
-    setInterval(mirror, 4000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') mirror(); });
-    addEventListener('pagehide', mirror);
+    setInterval(() => mirror(false), 4000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') mirror(true); });
+    addEventListener('pagehide', () => mirror(true));
   }
 
   /* ---------- Enregistrer : « Enregistrer dans Fichiers » (iPhone/iPad), fenêtre Enregistrer (Mac) ---------- */
