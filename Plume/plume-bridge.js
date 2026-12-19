@@ -649,6 +649,24 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true,
         attributeFilter: ['class', 'style', 'hidden', 'open', 'aria-checked', 'aria-pressed', 'aria-selected', 'disabled', 'src', 'value'] });
       new MutationObserver(() => { bump(); markAll(); kick(700); settleAll(); }).observe(document.documentElement, { attributes: true });
+      // Mac : la page défile elle-même, dans le même instant que le verre (le défilement « en parallèle » de WebKit
+      // allait plus vite que la position envoyée à l'app : les bulles semblaient décrocher). Les événements de
+      // la molette/du trackpad portent déjà l'élan, le défilement garde donc son inertie.
+      if (isMac) addEventListener('wheel', ev => {
+        if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || Math.abs(ev.deltaY) < Math.abs(ev.deltaX)) return;
+        let sc = null;
+        for (let n = ev.target.nodeType === 1 ? ev.target : ev.target.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+          const c = getComputedStyle(n);
+          if (/auto|scroll/.test(c.overflowY) && n.scrollHeight > n.clientHeight + 1) { sc = n; break; }
+        }
+        if (!sc) { const se = document.scrollingElement; if (se && se.scrollHeight > se.clientHeight + 1 && getComputedStyle(document.body).overflowY !== 'hidden') sc = se; else return; }
+        const k = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? sc.clientHeight : 1;
+        const before = sc.scrollTop;
+        sc.scrollTo({ top: before + ev.deltaY * k, behavior: 'instant' });
+        if (sc.scrollTop === before) return;   // au bout : on laisse la page faire
+        ev.preventDefault();
+        postNow(); kick(250);
+      }, { capture: false, passive: false });
       // pendant un défilement, le verre suit dans le même instant (pas une image plus tard) : collé aux boutons
       addEventListener('scroll', ev => { const b = bubbleOf(ev.target); if (b && ev.target !== document) dirty(b); kick(250); postNow(); }, { capture: true, passive: true });
       addEventListener('resize', () => { bump(); markAll(); kick(500); });
