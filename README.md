@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.61** (20 déc. 2026) — Bords de la bulle déformants (Liquid Glass) : ce qui passe près d'une paroi est serré vers elle, uniquement sur les côtés (shader Lens.metal), barre du bas et tous les choix glissants. Menus dessinés déjà finis (plus gris puis noirs). Boutons de la bibliothèque refaits à neuf pour chaque section (jamais la couleur de la section d'avant).
 - **1.60** (20 déc. 2026) — Retour de la petite bulle grise d'origine (barre du bas et tous les choix glissants), la pilule garde son verre. Moins de lag : une bulle dont rien de visible n'a changé n'est plus redessinée, et l'image est encodée sans figer la page.
 - **1.59** (20 déc. 2026) — Mac : la page défile elle-même au même instant que le verre (molette et trackpad, avec l'élan), les bulles restent collées à leurs boutons pendant le défilement.
 - **1.58** (19 déc. 2026) — Bulle touchée aux proportions de celle d'Apple (1,5× plus large, 1,6× plus haute, elle dépasse nettement de la pilule) avec un bord de verre plus large. Les boutons Nouveau / Ouvrir / Scanner gardent leur verre sous la barre de recherche (plus de passage au gris). Les couleurs des boutons suivent l'onglet actuel (plus celle de l'onglet précédent). Les menus apparaissent directement finis (plus de passage du gris au noir).

@@ -39,6 +39,13 @@ struct SectionBar: View {
         return max(26 - safe, 4)
     }
 
+    /// Parois de la bulle dans le repère de la rangée d'icônes (bulle agrandie de 1,12 quand on la touche)
+    private func lens(x: CGFloat, iw: CGFloat, active: Bool) -> LensEdges {
+        let bw = iw * (active ? 1.12 : 1)
+        let l = x + iw / 2 - bw / 2
+        return LensEdges(l: l, r: l + bw, band: min(22, iw * 0.24))
+    }
+
     private func rubber(_ d: CGFloat) -> CGFloat { 28 * (1 - exp(-d / 45)) }
 
     private func bar(width w: CGFloat) -> some View {
@@ -56,11 +63,15 @@ struct SectionBar: View {
                     .scaleEffect(x: active ? 1.12 : 1, y: active ? 1.3 : 1)
                     .offset(x: x)
                     .animation(drag == nil ? Self.spring : nil, value: model.libKind)
-                // Icônes et noms normaux…
+                // Icônes et noms normaux… (déformés sur les côtés au bord de la bulle, comme du verre)
                 row(iw: iw, colored: false)
+                    .modifier(lens(x: x, iw: iw, active: active))
+                    .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                 // …et leur version colorée (chaque section dans sa couleur), visible SEULEMENT dans la bulle :
                 // si la bulle est à cheval sur deux sections, chaque moitié prend la couleur de ce qui est dessous.
                 row(iw: iw, colored: true)
+                    .modifier(lens(x: x, iw: iw, active: active))
+                    .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                     .mask(alignment: .leading) {
                         Capsule()
                             .frame(width: iw, height: 56)

@@ -299,7 +299,10 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         if (r.width > 0 && r.height > 0) holes.push([R(r.left - ox), R(r.top - oy), R(r.width), R(r.height), R(radiusOf(c, r.width, r.height))]);
         return;
       }
-      const a = alpha * (isRoot ? 1 : +c.opacity);
+      // élément en cours d'apparition (animation d'ouverture de menu…) : on le dessine déjà fini, jamais à moitié
+      // transparent (sinon textes gris une demi-seconde, puis noirs)
+      const anim = !isRoot && el.getAnimations && el.getAnimations().some(x => x.playState === 'running' && x.effect && x.effect.getKeyframes().some(f => 'opacity' in f));
+      const a = alpha * (isRoot || anim ? 1 : +c.opacity);
       if (a < 0.01) return;
       const vis = c.visibility !== 'hidden';
       const x = r.left, y = r.top, w = r.width, h = r.height, rad = radiusOf(c, w, h);
@@ -650,7 +653,14 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         kick(700);
       }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true,
         attributeFilter: ['class', 'style', 'hidden', 'open', 'aria-checked', 'aria-pressed', 'aria-selected', 'disabled', 'src', 'value'] });
-      new MutationObserver(() => { bump(); markAll(); kick(700); settleAll(); }).observe(document.documentElement, { attributes: true });
+      new MutationObserver(recs => {
+        // nouvelle section : les boutons de la bibliothèque sont ceux de cette section, refaits à neuf (jamais
+        // montrés un instant avec la couleur de la section d'avant)
+        if (recs.some(m => m.attributeName === 'data-section')) {
+          for (const e of live) if (e.closest('#library')) { const s = st.get(e); if (s) { s.ok = false; s.sig = null; s.dirty = true; s.hideAt = performance.now(); } }
+        }
+        bump(); markAll(); kick(700); settleAll();
+      }).observe(document.documentElement, { attributes: true });
       // Mac : la page défile elle-même, dans le même instant que le verre (le défilement « en parallèle » de WebKit
       // allait plus vite que la position envoyée à l'app : les bulles semblaient décrocher). Les événements de
       // la molette/du trackpad portent déjà l'élan, le défilement garde donc son inertie.
