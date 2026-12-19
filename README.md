@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.29** (19 déc. 2026) — Bibliothèque : sous chaque fichier, toujours la date d'abord, puis les détails (Documents, PDF, Code, Carnets).
 - **1.28** (19 déc. 2026) — Bibliothèque : plus d'espace entre la ligne « Récents » et les vignettes, le même dans les 4 sections.
 - **1.27** (19 déc. 2026) — Bibliothèque : plus de second titre « Carnets » / « PDF » / « Fichiers de code » sous « Récents », comme dans Documents.
 - **1.26** (19 déc. 2026) — Retour à l'accueil sans zoom ni ralentissement (iPhone/iPad : plus de fenêtre Enregistrer, la copie va dans Fichiers) ; menus (concentration…) sans faire sauter le clavier ; glisser de côté dans la bibliothèque immédiat et jamais perdu (iPhone/iPad) ; zoom des carnets et PDF en bas à gauche, comme le tableau blanc.
