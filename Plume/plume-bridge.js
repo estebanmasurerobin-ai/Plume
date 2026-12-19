@@ -11,7 +11,6 @@
   // La page peut ne pas encore avoir de <html> au tout début : on (re)marque à DOMContentLoaded.
   const APP_CSS = `html.plume-mac{--app-sat:20px}
 html.plume-mac.plume-fs{--app-sat:0px}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)){background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#carnet,#studio) .tb[data-pdiv]{position:relative}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#carnet,#studio) .tb[data-pdiv]::after{content:""!important;display:block!important;position:absolute!important;left:calc(-.5px - var(--pdg,0px))!important;top:30%!important;bottom:30%!important;width:1px!important;border-radius:1px!important;background:rgba(60,60,67,.2)!important;pointer-events:none!important;opacity:1!important}
 @media (prefers-color-scheme: dark){html.plume-app:not([data-theme="light"]):not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#carnet,#studio) .tb[data-pdiv]::after{background:rgba(235,235,245,.2)!important}}

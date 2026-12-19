@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.25** (19 déc. 2026) — Code, Carnets, PDF : la barre qui contient les outils revient, comme dans Documents, et suit le même réglage d'opacité (Transparente / Intermédiaire / Opaque).
 - **1.24** (19 déc. 2026) — Mac : balayage de côté = changement de section immédiat, même animation que le clic sur l'onglet ; un geste = une section.
 - **1.23** (19 déc. 2026) — Mac : balayage de section avec le suivi natif d'AppKit (trackSwipeEvent, comme « Précédent » dans Safari) ; iPhone/iPad inchangés.
 - **1.22** (19 déc. 2026) — Mac : balayage trackpad refait, la liste suit les doigts (sens naturel du trackpad), bascule après un quart de largeur, sinon revient ; élastique aux bouts.
