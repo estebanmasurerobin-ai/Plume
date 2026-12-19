@@ -18,23 +18,53 @@ struct PlumeWebView: UIViewRepresentable {
 final class EdgeToEdgeView: UIView {
     let webView: WKWebView
 
+    /// Hauteur du clavier qui recouvre le bas de l'écran : la page rétrécit d'autant, si bien que ses barres
+    /// restent naturellement au-dessus du clavier (au lieu d'être recalées en JavaScript, ce qui sautait).
+    private var keyboardOverlap: CGFloat = 0
+    private var observers: [NSObjectProtocol] = []
+
     init(webView: WKWebView) {
         self.webView = webView
         super.init(frame: .zero)
         backgroundColor = .clear
         clipsToBounds = false
         addSubview(webView)
+        let nc = NotificationCenter.default
+        observers.append(nc.addObserver(forName: UIResponder.keyboardWillChangeFrameNotification, object: nil, queue: .main) { [weak self] n in
+            MainActor.assumeIsolated { self?.keyboardChanged(n, hiding: false) }
+        })
+        observers.append(nc.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { [weak self] n in
+            MainActor.assumeIsolated { self?.keyboardChanged(n, hiding: true) }
+        })
     }
+
 
     required init?(coder: NSCoder) { fatalError("init(coder:) non utilisé") }
 
+    private func keyboardChanged(_ n: Notification, hiding: Bool) {
+        guard let w = window else { return }
+        var overlap: CGFloat = 0
+        if !hiding, let end = (n.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue {
+            let kb = w.convert(end, from: w.screen.coordinateSpace)
+            // Clavier flottant (iPad) ou clavier externe : il ne couvre pas toute la largeur du bas → la page ne bouge pas.
+            if kb.width >= w.bounds.width * 0.9 { overlap = max(0, w.bounds.maxY - kb.minY) }
+        }
+        if abs(overlap - keyboardOverlap) < 0.5 { return }
+        keyboardOverlap = overlap
+        let duration = (n.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? NSNumber)?.doubleValue ?? 0.25
+        let curve = (n.userInfo?[UIResponder.keyboardAnimationCurveUserInfoKey] as? NSNumber)?.uintValue ?? 7
+        UIView.animate(withDuration: duration, delay: 0, options: [UIView.AnimationOptions(rawValue: curve << 16), .beginFromCurrentState]) {
+            self.setNeedsLayout()
+            self.layoutIfNeeded()
+        }
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
-        if let w = window {
-            webView.frame = convert(w.bounds, from: w)
-        } else {
-            webView.frame = bounds
-        }
+        var f = bounds
+        if let w = window { f = convert(w.bounds, from: w) }
+        f.size.height = max(0, f.size.height - keyboardOverlap)
+        if webView.frame != f { webView.frame = f }
     }
 
     override func didMoveToWindow() {

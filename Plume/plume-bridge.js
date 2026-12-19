@@ -11,10 +11,13 @@
   // La page peut ne pas encore avoir de <html> au tout début : on (re)marque à DOMContentLoaded.
   const APP_CSS = `html.plume-mac{--app-sat:20px}
 html.plume-mac.plume-fs{--app-sat:0px}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lib-caps,.tb-group):active{transform:none!important;scale:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.CodeMirror-scroll,.CodeMirror-vscrollbar,.CodeMirror-hscrollbar,#studio .st-scroll){overscroll-behavior:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] :is(.cn-card,.lib-row[data-code]){align-self:start!important;align-content:start!important;container-type:inline-size!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lg-seg,.tabbar-ios,.lib-kinds),html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lg-seg,.tabbar-ios,.lib-kinds):is(.lg-drag,:active){scale:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #lib-close{display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code]{overflow:visible!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code].has-cv .cv-code{display:block!important;grid-column:1 / 3!important;grid-row:1!important;width:100%!important;height:auto!important;aspect-ratio:174 / 225!important;margin:0 0 8px!important;border-radius:18px!important;overflow:hidden!important;box-shadow:0 6px 18px rgba(0,0,0,.1)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code].has-cv .cv-code{display:block!important;grid-column:1 / 3!important;grid-row:1!important;width:100%!important;height:calc(100cqw * 225 / 174)!important;aspect-ratio:auto!important;margin:0 0 8px!important;border-radius:18px!important;overflow:hidden!important;box-shadow:0 6px 18px rgba(0,0,0,.1)!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code].has-cv .cv-code > .cv{width:100%!important;height:100%!important;border-radius:18px!important}
 html.plume-app #library[data-view="grid"] .lib-row[data-code].has-cv .cv-code b{-webkit-line-clamp:unset}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code].has-cv .cv-code .cv-title b{font-size:clamp(17px,2.2vw,26px)}
@@ -27,7 +30,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 @media (max-width:600px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] :is(.cn-libgrid,.lib-list:has(> .lib-row[data-code])){grid-template-columns:repeat(2,1fr)!important}}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] :is(.cn-card,.lib-row[data-code]){display:grid!important;grid-template-columns:minmax(0,1fr) 30px!important;grid-template-rows:auto auto auto!important;column-gap:4px!important;row-gap:0!important;align-items:start!important;position:relative!important;padding:0!important;margin:0!important;background:none!important;box-shadow:none!important;border:0!important;min-height:0!important;height:auto!important;width:auto!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] :is(.cn-card > .cn-card-open,.lib-row[data-code] > .lib-row-main){display:contents!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] :is(.cn-card .cn-cover,.lib-row[data-code] .lib-row-ico){grid-column:1 / 3!important;grid-row:1!important;width:100%!important;height:auto!important;aspect-ratio:174 / 225!important;margin:0 0 8px!important;box-sizing:border-box!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] :is(.cn-card .cn-cover,.lib-row[data-code] .lib-row-ico){grid-column:1 / 3!important;grid-row:1!important;width:100%!important;height:calc(100cqw * 225 / 174)!important;aspect-ratio:auto!important;margin:0 0 8px!important;box-sizing:border-box!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code] .lib-row-ico{display:grid!important;place-items:center!important;border-radius:18px!important;background:var(--panel,#1c1c1e)!important;box-shadow:0 6px 18px rgba(0,0,0,.1),0 0 0 .5px var(--line,rgba(0,0,0,.1))!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code] .lib-row-ico svg{width:44px!important;height:44px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code].on .lib-row-ico{box-shadow:0 0 0 3px var(--accent),0 6px 18px rgba(0,0,0,.1)!important}
@@ -611,11 +614,43 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const mark = e => { const t = e.target; if (t && t.closest && t.closest('#library')) libTap = performance.now(); };
     addEventListener('pointerdown', mark, true); addEventListener('click', mark, true);
     const typing = el => el && (el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|)$/.test(el.type || '')));
+    // Sur iOS, poser le curseur (sélection) dans un texte modifiable suffit à sortir le clavier : bloqué aussi pendant l'ouverture.
+    const inEditable = n => { const el = n && (n.nodeType === 1 ? n : n.parentElement); const ed = el && el.closest && el.closest('[contenteditable="true"],[contenteditable=""]'); return ed && !ed.closest('#library') ? ed : null; };
+    const SP = Selection.prototype;
+    ['addRange', 'collapse', 'setPosition', 'setBaseAndExtent', 'selectAllChildren', 'extend'].forEach(m => {
+      const f = SP[m]; if (typeof f !== 'function') return;
+      SP[m] = function (a) {
+        if (performance.now() - libTap < 1500) { const n = a && a.startContainer ? a.startContainer : a; const ed = inEditable(n); if (ed && document.activeElement !== ed) return; }
+        return f.apply(this, arguments);
+      };
+    });
     const of = HTMLElement.prototype.focus;
     HTMLElement.prototype.focus = function () {
       if (typing(this) && !this.closest('#library') && performance.now() - libTap < 1500) return; // le clavier attendra que tu touches le texte
       return of.apply(this, arguments);
     };
+  }
+
+  /* ---------- Menu refermé : la capsule qui l'a ouvert se redessine tout de suite (iOS gardait l'ancien état jusqu'au toucher suivant) ---------- */
+  {
+    const go = () => { const p = document.getElementById('pop'); if (!p) return;
+      new MutationObserver(() => { if (!p.hidden) return; requestAnimationFrame(() => document.querySelectorAll('.lib-caps,.tb-group').forEach(g => { if (!g.offsetParent || g.closest('.lgr')) return; g.style.outline = '0 solid transparent'; requestAnimationFrame(() => { g.style.outline = ''; }); })); }).observe(p, { attributes: true, attributeFilter: ['hidden'] }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  }
+
+  /* ---------- iPhone / iPad : l'app rétrécit la page au-dessus du clavier ; le curseur reste visible ---------- */
+  if (!isMac) {
+    let lastH = innerHeight;
+    addEventListener('resize', () => {
+      const h = innerHeight, shrank = h < lastH - 80; lastH = h; if (!shrank) return;
+      const a = document.activeElement; if (!a || !(a.isContentEditable || a.tagName === 'TEXTAREA')) return;
+      requestAnimationFrame(() => { try {
+        const sel = getSelection(); if (!sel.rangeCount) return;
+        let r = sel.getRangeAt(0).getBoundingClientRect(); if (!r || (!r.height && !r.top)) r = a.getBoundingClientRect();
+        const bar = document.querySelector('body > header.bar'), bb = bar && getComputedStyle(bar).position === 'fixed' && bar.getBoundingClientRect().top > h / 2 ? bar.getBoundingClientRect().height + 12 : 24;
+        const over = r.bottom - (h - bb); if (over > 0) { const sc = a.closest('.CodeMirror-scroll') || document.scrollingElement; sc.scrollBy(0, over); }
+      } catch (e) {} });
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
