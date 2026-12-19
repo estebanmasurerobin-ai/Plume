@@ -291,7 +291,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const readEl = (ops, el, alpha, holes, isRoot, ox, oy) => {
       const c = getComputedStyle(el);
       if (c.display === 'none') return;
-      if (!isRoot && el.matches('.lgr,.lib-ghost')) return;
+      // la bulle des choix glissants (et sa copie colorée) est dessinée par l'app : pas dans l'image
+      if (!isRoot && el.matches('.lgr,.lib-ghost,.lg-tint,.lg-thumb')) return;
       const r = el.getBoundingClientRect();
       if (!isRoot && el.matches(FORM)) {   // champ de texte : la page le dessine, trou dans le verre
         if (r.width > 0 && r.height > 0) holes.push([R(r.left - ox), R(r.top - oy), R(r.width), R(r.height), R(radiusOf(c, r.width, r.height))]);
@@ -302,7 +303,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       const vis = c.visibility !== 'hidden';
       const x = r.left, y = r.top, w = r.width, h = r.height, rad = radiusOf(c, w, h);
       ops.push({ t: 'save', a });
-      if (c.clipPath && c.clipPath !== 'none') ops.push({ t: 'clippath', cp: c.clipPath, x, y, w, h });
+      if (c.clipPath && c.clipPath !== 'none' && !(el.parentElement && el.parentElement.classList.contains('lg-seg'))) ops.push({ t: 'clippath', cp: c.clipPath, x, y, w, h });
       if (vis && !isRoot) {
         if (c.boxShadow && c.boxShadow !== 'none') ops.push({ t: 'ring', bs: c.boxShadow, x, y, w, h, r: rad });
         const mask = c.webkitMaskImage || c.maskImage;
@@ -403,7 +404,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 
     /* ----- Cache des images par bulle ----- */
     const st = new WeakMap();   // bulle → { v, sig, w, h, holes, busy, dirty, tint }
-    let ver = 1;
+    let ver = 1, pressUntil = 0;
     const live = new Set();
     const stateOf = e => { let s = st.get(e); if (!s) { s = { v: 0, w: 0, h: 0, holes: [], busy: false, dirty: true, ok: false }; st.set(e, s); } return s; };
     const dirty = e => { const s = st.get(e); if (s) s.dirty = true; };
@@ -413,7 +414,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const tintNow = () => {
       if (tintC) return tintC;
       const root = document.documentElement, g = root.dataset.glass || '';
-      const a = g === 'opaque' ? .8 : g === 'mi' ? .35 : 0;
+      // Transparente = verre clair d'Apple (-1), Intermédiaire = verre normal (0), Opaque = verre teinté de la couleur des panneaux
+      const a = g === 'opaque' ? .85 : g === 'mi' ? 0 : -1;
       const t = document.createElement('canvas').getContext('2d');
       t.fillStyle = '#ffffff'; t.fillStyle = (getComputedStyle(root).getPropertyValue('--panel') || '').trim() || '#ffffff';
       const f = t.fillStyle; let rgb = [1, 1, 1];
@@ -451,9 +453,19 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         await render(ctx, ops, r.left, r.top, k);
         if (s.dirty) return;   // changé pendant le dessin : on recommence
         const url = cv.toDataURL('image/png');
+        // choix glissants : même image en couleur d'accent, que l'app montre seulement dans la bulle
+        let url2 = null;
+        const th = e.querySelector('.lg-thumb');
+        if (th && !th.closest('.lgr')) {
+          const tint = th.parentElement.querySelector('.lg-tint-o');
+          const ac = (tint && getComputedStyle(tint).color) || getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#007aff';
+          const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height;
+          const x2 = c2.getContext('2d'); x2.drawImage(cv, 0, 0); x2.globalCompositeOperation = 'source-in'; x2.fillStyle = ac; x2.fillRect(0, 0, c2.width, c2.height);
+          url2 = c2.toDataURL('image/png');
+        }
         s.v = ++ver; s.w = w; s.h = h; s.holes = holes; s.ok = true;
         s.lw = e.offsetWidth || w; s.lh = e.offsetHeight || h; s.ps = w / s.lw;
-        H.plumeGlassImg.postMessage({ id: idOf(e), v: s.v, png: url.slice(url.indexOf(',') + 1) });
+        H.plumeGlassImg.postMessage({ id: idOf(e), v: s.v, png: url.slice(url.indexOf(',') + 1), png2: url2 ? url2.slice(url2.indexOf(',') + 1) : '' });
         if (!was) e.classList.add('ng-on');
         hideMarks(e, true);
         kick(300);
@@ -464,7 +476,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 
     // Ce qui ne change qu'avec la page (liste des bulles, parents qui coupent ou s'effacent) est lu une fois par
     // changement (epoch) ; à chaque image on ne relit que les positions : le défilement reste fluide.
-    let epoch = 1, cEpoch = 0, cands = [], frameN = 0;
+    let epoch = 1, cEpoch = 0, cands = [], frameN = 0, lastRebuild = -1e9;
     const bump = () => { epoch++; };
     const animated = s => (s.animationName && s.animationName !== 'none') ||
       (/(^|,\s*)(all|opacity)(\s|,|$)/.test(s.transitionProperty) && /[1-9]/.test(s.transitionDuration));
@@ -483,15 +495,17 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           if (s.display !== 'contents' && (s.overflowX !== 'visible' || s.overflowY !== 'visible')) clips.push(a);
         }
         if (gone || o < .02) continue;
-        cands.push({ e, clips, ops, o, rad: parseFloat(c.borderTopLeftRadius) || 0, occ: -99, over: null, hid: false, lx: NaN, ly: NaN });
+        const thumbs = [...e.querySelectorAll('.lg-thumb')].filter(t => !t.closest('.lgr,.lg-tint'));
+        cands.push({ e, clips, ops, o, thumbs, rad: parseFloat(c.borderTopLeftRadius) || 0, occ: -99, over: null, hid: false, lx: NaN, ly: NaN });
       }
     };
     const measure = () => {
       const vv = window.visualViewport, ox = vv ? vv.offsetLeft : 0, oy = vv ? vv.offsetTop : 0;
       const out = [], seen = new Set();
       frameN++;
-      const fresh = cEpoch !== epoch;
-      if (fresh) rebuild();
+      const nowT = performance.now();
+      const fresh = cEpoch !== epoch && nowT - lastRebuild > 120;
+      if (fresh) { lastRebuild = nowT; rebuild(); } else if (cEpoch !== epoch) kick(150);
       if (!(vv && vv.scale > 1.02)) for (const cd of cands) {
         const e = cd.e;
         if (!e.isConnected) continue;
@@ -518,20 +532,50 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           cd.hid = hidden >= 2;
         }
         if (cd.hid) continue;
+        // bulle coupée par une rangée qui défile (iPhone) : la page la dessine comme avant (fondu), pas de verre coupé net
+        if (l > r.left + 1 || rr < r.right - 1 || t > r.top + 1 || bb < r.bottom - 1) continue;
         const over = cd.over;
         const s = stateOf(e);
         // taille de mise en page (sans l'agrandissement d'une animation) : on ne redessine pas à chaque image d'une animation
         const lw = e.offsetWidth || r.width, lh = e.offsetHeight || r.height, sc = r.width / lw;
         if (Math.abs(lw - (s.lw || 0)) > .6 || Math.abs(lh - (s.lh || 0)) > .6) s.dirty = true;
         if (s.bad && performance.now() > s.bad) { s.bad = 0; s.dirty = true; }
-        if (s.dirty && !s.busy && !s.bad) paint(e, s, r.width, r.height);
+        if (s.dirty && !s.busy && !s.bad) {
+          if (nowT - (s.at || -1e9) > 150 || nowT < pressUntil) { s.at = nowT; paint(e, s, r.width, r.height); } else kick(160);
+        }
         seen.add(e);
         if (!s.ok) continue;
         const rad = Math.min(cd.rad, r.width / 2, r.height / 2);
+        // bulles des choix glissants : position (sans le gonflement de la page), appuyée ou non
+        const th = [];
+        for (const t of cd.thumbs) {
+          if (!t.isConnected || +t.style.opacity === 0) continue;
+          const q = t.getBoundingClientRect(), tw = t.offsetWidth, tH = t.offsetHeight;
+          if (tw < 2 || q.width < 1) continue;
+          const ch = t.parentElement, hold = t.classList.contains('lg-hold') || ch.classList.contains('lg-drag');
+          const cx = q.left + q.width / 2, cy = q.top + q.height / 2, k = r.width / lw;
+          th.push([R(cx - tw * k / 2 - r.left), R(cy - tH * k / 2 - r.top), R(tw * k), R(tH * k), hold ? 1 : 0]);
+        }
         const cut = l > r.left + .5 || t > r.top + .5 || rr < r.right - .5 || bb < r.bottom - .5;
         out.push({ e, over, d: { id: idOf(e), x: R(r.left + ox), y: R(r.top + oy), w: R(r.width), h: R(r.height), r: R(rad),
           o: Math.round(Math.min(1, o) * 100) / 100, v: s.v, iw: R(s.w * sc / (s.ps || 1)), ih: R(s.h * sc / (s.ps || 1)), holes: s.holes,
-          clip: cut ? [R(l + ox), R(t + oy), R(rr - l), R(bb - t)] : null, z: 0 } });
+          clip: cut ? [R(l + ox), R(t + oy), R(rr - l), R(bb - t)] : null, th, z: 0 } });
+      }
+      // deux bulles de barre qui se chevauchent (rangée qui défile sous la bulle ✦ ⋯) : celle de dessous est coupée
+      // juste avant l'autre, comme dans la page (sinon les deux verres se fondent en une bulle trop large)
+      for (const a of out) for (const q of out) {
+        if (a === q || a.over || q.over) continue;
+        const A = a.d, Q = q.d;
+        const ix = Math.min(A.x + A.w, Q.x + Q.w) - Math.max(A.x, Q.x), iy = Math.min(A.y + A.h, Q.y + Q.h) - Math.max(A.y, Q.y);
+        if (ix <= 0 || iy <= A.h * .5) continue;
+        // celle de dessous = celle que le point au milieu du chevauchement ne touche pas
+        const hit = document.elementFromPoint(Math.max(A.x, Q.x) + ix / 2 - ox, Math.max(A.y, Q.y) + iy / 2 - oy);
+        if (!hit || !a.e.contains(hit) === false) continue;
+        if (!q.e.contains(hit)) continue;
+        const c = A.clip ? [...A.clip] : [A.x, A.y, A.w, A.h];
+        if (Q.x > A.x) { const right = Math.min(c[0] + c[2], Q.x - 6); c[2] = Math.max(0, right - c[0]); }
+        else { const left = Math.max(c[0], Q.x + Q.w + 6); c[2] = Math.max(0, c[0] + c[2] - left); c[0] = left; }
+        A.clip = c;
       }
       // une bulle posée sur une autre (menu sur la barre) est dessinée après elle
       for (let pass = 0; pass < 2; pass++) for (const it of out) if (it.over) { const u = out.find(q => q.e === it.over); if (u && u.d.z <= it.d.z) u.d.z = it.d.z + 1; }
@@ -542,7 +586,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const frame = () => {
       raf = 0;
       if (H && H.plumeGlass) { const s = JSON.stringify({ tint: tintNow(), items: measure() }); if (s !== sent) { sent = s; H.plumeGlass.postMessage(s); } }
-      if (performance.now() < until) raf = requestAnimationFrame(frame);
+      if (performance.now() < until && !raf) raf = requestAnimationFrame(frame);   // (jamais deux rappels par image)
     };
     const kick = ms => { until = Math.max(until, performance.now() + ms); if (!raf) raf = requestAnimationFrame(frame); };
     const dirtyFrom = n => { const b = bubbleOf(n); if (b) dirty(b); };
@@ -555,6 +599,11 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
             const strip = v => (v || '').split(/\s+/).filter(x => x && x !== 'ng-on' && x !== 'ng-paint' && x !== 'ng-txt').sort().join(' ');
             if (strip(m.oldValue) === strip(m.target.getAttribute('class'))) continue;   // nos propres classes
           }
+          // animation de la bulle des choix glissants (position, couleur découpée, lettres) : l'app la suit image par image
+          const tg = m.target;
+          if (tg.nodeType !== 1 && tg.parentElement && tg.parentElement.closest('.lgr')) continue;
+          if (tg.nodeType === 1 && (tg.classList.contains('lg-thumb') || tg.closest('.lg-tint,.lgr') ||
+              (m.attributeName === 'style' && tg.closest('.lg-seg')) || (m.attributeName === 'class' && tg.classList.contains('lg-seg')))) continue;
           bump();
           const bb = bubbleOf(m.target);
           if (bb) dirty(bb);
@@ -567,10 +616,11 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       addEventListener('scroll', ev => { const b = bubbleOf(ev.target); if (b && ev.target !== document) dirty(b); kick(250); }, { capture: true, passive: true });
       addEventListener('resize', () => { bump(); markAll(); kick(500); });
       if (window.visualViewport) { visualViewport.addEventListener('resize', () => kick(500)); visualViewport.addEventListener('scroll', () => kick(250)); }
-      for (const ev of ['transitionrun', 'transitionend', 'animationstart', 'animationend']) addEventListener(ev, e => { bump(); dirtyFrom(e.target); kick(900); }, true);
+      const segAnim = t => t && t.nodeType === 1 && t.closest && t.closest('.lg-thumb,.lg-tint,.lg-ch,.lgr');
+      for (const ev of ['transitionrun', 'transitionend', 'animationstart', 'animationend']) addEventListener(ev, e => { if (segAnim(e.target)) { kick(400); return; } bump(); dirtyFrom(e.target); kick(900); }, true);
       // état appuyé (:active) et survol : pas de mutation, on redessine la bulle touchée
       // (pas au simple survol de la souris : ce serait un dessin à chaque mouvement)
-      const press = e => { bump(); dirtyFrom(e.target); kick(400); setTimeout(() => { dirtyFrom(e.target); kick(300); }, 180); };
+      const press = e => { pressUntil = performance.now() + 400; bump(); dirtyFrom(e.target); kick(400); setTimeout(() => { dirtyFrom(e.target); kick(300); }, 180); };
       for (const ev of ['pointerdown', 'pointerup', 'pointercancel', 'keydown', 'keyup', 'focusin', 'focusout']) addEventListener(ev, press, true);
       if (matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { bump(); markAll(); kick(800); });
       kick(1500);

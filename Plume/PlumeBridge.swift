@@ -120,7 +120,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
             // Icônes et textes d'une bulle : { id, v, png (base64) }
             if let id = (body["id"] as? NSNumber)?.intValue, let v = (body["v"] as? NSNumber)?.intValue,
                let png = body["png"] as? String {
-                model?.glass.setImage(id: id, v: v, png: png)
+                model?.glass.setImage(id: id, v: v, png: png, png2: body["png2"] as? String ?? "")
             }
         case "plumeLib":
             if let m = model {
