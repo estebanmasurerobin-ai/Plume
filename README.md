@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.16** (19 déc. 2026) — Trait de couleur du surligneur aligné sur celui du « A » (même place, même taille).
 - **1.15** (19 déc. 2026) — Code, Carnets et PDF : même barre du haut que Documents (même fond et même flou derrière les outils).
 - **1.14** (19 déc. 2026) — Carnets/PDF : plus d'espaces vides réservés dans la barre (ni défilement dans le vide) ; étoile de l'IA dessinée et parfaitement centrée partout.
 - **1.13** (19 déc. 2026) — Carnets et PDF : plus de petite bulle vide entre l'épaisseur du trait et l'IA (groupe caché qui restait affiché).
