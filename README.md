@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.52** (19 déc. 2026) — Verre plus fluide (positions seules relues à chaque image, plus de dessin au survol ni pendant les animations, images décodées hors du fil principal, toutes les bulles dans un seul conteneur de verre). La bulle de la barre du bas devient une goutte de verre d'Apple quand on la touche ou la fait glisser, et s'étire avec la vitesse.
 - **1.51** (19 déc. 2026) — Vrai Liquid Glass d'Apple sur toutes les bulles (barres, menus, boutons ronds, bibliothèque, carnet, code, PDF) : l'app dessine le verre puis, par-dessus, les mêmes icônes et textes. Plus rien ne se reflète à l'envers. Mêmes boutons, mêmes places.
 - **1.50** (19 déc. 2026) — Plus de verre posé par-dessus les bulles ni de lentille sur les onglets (reflets à l'envers des textes). Pilule du bas inchangée.
 - **1.49** (19 déc. 2026) — Barre des sections : la bulle déborde plus de la pilule quand on appuie ou glisse ; icône PDF sans texte dedans.
