@@ -30,7 +30,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 }`;
   const mark = () => {
     const root = document.documentElement; if (!root) return;
-    // no-ai : le menu ⋯ de l'iPhone ne répète pas l'IA, puisque son bouton ✦ est dans la barre.
+    // no-ai : le menu ⋯ de l'iPhone ne répète pas l'IA, puisque son bouton ✦ est dans la barre (voir placeAI).
     root.classList.add('plume-app', 'no-ai'); if (isMac) root.classList.add('plume-mac');
     if (!document.getElementById('plume-app-css')) {
       const css = document.createElement('style'); css.id = 'plume-app-css'; css.textContent = APP_CSS;
@@ -39,6 +39,22 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
   };
   mark();
   document.addEventListener('DOMContentLoaded', mark);
+  /* ---------- iPhone : le bouton ✦ de l'IA dans la bulle de ⋯, à droite ---------- */
+  const placeAI = () => {
+    const ai = document.getElementById('ai-btn');
+    if (!ai) return;
+    if (!ai.__home) ai.__home = { parent: ai.parentNode, next: ai.nextSibling };
+    const more = document.querySelector('header.bar .meta [data-menu="doc"]');
+    if (matchMedia('(max-width:600px)').matches) {
+      // dans la même bulle que ⋯, juste avant lui : [ ✦ | ⋯ ] (une bulle à part écrasait la rangée d'outils en un trait vide)
+      if (more && ai.nextElementSibling !== more) more.before(ai);
+    } else if (ai.parentNode !== ai.__home.parent) {
+      ai.__home.parent.insertBefore(ai, ai.__home.next && ai.__home.next.parentNode === ai.__home.parent ? ai.__home.next : null);
+    }
+  };
+  const startAI = () => { placeAI(); matchMedia('(max-width:600px)').addEventListener('change', placeAI); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(startAI, 0)); else startAI();
+
   /* ---------- « l'IA », jamais « Claude », dans l'interface ----------
      L'IA choisie (Claude, ChatGPT ou Apple Intelligence) se règle dans Réglages ; partout ailleurs
      les boutons et messages disent « l'IA » : « Demander à l'IA », « L'IA relit ton texte… ».
