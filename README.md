@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.32** (19 déc. 2026) — Bibliothèque : plus de croix en haut à droite (toutes les sections, tous les appareils).
 - **1.31** (19 déc. 2026) — Code : la couverture remplit la vignette (elle ne passe plus dessous), contour de sélection entier.
 - **1.30** (19 déc. 2026) — Bibliothèque identique dans les 4 sections : vignettes de même taille, ⋯ à côté du nom (grille) ou à droite (liste), nom puis date et détails dessous, mêmes messages « vide », menu ⋯ sans titre, plus de « · · » ni de « PDF » répété.
 - **1.29** (19 déc. 2026) — Bibliothèque : sous chaque fichier, toujours la date d'abord, puis les détails (Documents, PDF, Code, Carnets).
