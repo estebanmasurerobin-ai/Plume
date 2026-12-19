@@ -58,6 +58,27 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     }
   };
   mark();
+  /* ---------- Mac : glisser à deux doigts vers le côté (trackpad) dans la bibliothèque change de section ---------- */
+  if (isMac) {
+    const ORD = ['pdf', 'docs', 'code', 'carnets'];
+    let acc = 0, locked = false, idle = 0, until = 0;
+    const scrollsX = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { if (e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true; } return false; };
+    addEventListener('wheel', e => {
+      const lib = document.getElementById('library') || document.querySelector('.library');
+      if (!lib || lib.hidden || !document.body.classList.contains('lib-open') || lib.classList.contains('lib-selecting')) return;
+      if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.5) { acc = 0; return; }
+      if (e.target.closest && (e.target.closest('input,textarea,.pop') || scrollsX(e.target))) return;
+      clearTimeout(idle); idle = setTimeout(() => { acc = 0; locked = false; }, 220); // geste fini (inertie comprise)
+      if (locked || performance.now() < until) return;
+      acc += e.deltaX;
+      if (Math.abs(acc) < 90) return;
+      locked = true; until = performance.now() + 700;
+      const sec = document.documentElement.dataset.section, i = ORD.indexOf(sec === 'documents' ? 'docs' : sec);
+      const j = i + (acc > 0 ? 1 : -1); acc = 0;
+      if (i < 0 || j < 0 || j >= ORD.length) return;
+      const b = [...document.querySelectorAll(`.library [data-kind="${ORD[j]}"]`)].find(x => !x.closest('.lgr') && x.offsetWidth > 0); if (b) b.click();
+    }, { passive: true });
+  }
   /* ---------- Carnets, PDF et Code : petits traits verticaux entre les boutons d'une même bulle, comme dans Documents ---------- */
   (() => {
     let raf = 0;
