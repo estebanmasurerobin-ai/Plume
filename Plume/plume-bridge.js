@@ -11,6 +11,7 @@
   // La page peut ne pas encore avoir de <html> au tout début : on (re)marque à DOMContentLoaded.
   const APP_CSS = `html.plume-mac{--app-sat:20px}
 html.plume-mac.plume-fs{--app-sat:0px}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(header.bar,.cn-bar,.st-bar) :is(.tb-group,.cn-t1)[hidden],html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(header.bar,.cn-bar,.st-bar) :is(.tb-group,.cn-t1):empty{display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) :is(body > header.bar,#studio > .st-bar){box-shadow:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #carnet > .cn-bar:not(.cn-dock){background:linear-gradient(to bottom,color-mix(in srgb,var(--panel,#fff) var(--bar-a,25%),transparent) 0%,color-mix(in srgb,var(--panel,#fff) var(--bar-a,25%),transparent) 55%,transparent 100%)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-bottom-color:transparent!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #carnet #cn-zoom{width:auto!important;min-width:64px!important;padding:0 12px!important;white-space:nowrap!important;border-radius:999px!important;flex:0 0 auto!important;overflow:visible!important}

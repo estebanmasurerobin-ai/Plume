@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.13** (19 déc. 2026) — Carnets et PDF : plus de petite bulle vide entre l'épaisseur du trait et l'IA (groupe caché qui restait affiché).
 - **1.12** (19 déc. 2026) — Plus de trait ni de bande sous les barres du haut (documents, carnets, PDF, code) ; zoom du carnet lisible jusqu'à 600 %.
 - **1.11** (19 déc. 2026) — Mode sombre noir (fond #000, menus et cartes gris Apple #1C1C1E).
 - **1.10** (19 déc. 2026) — iPhone/iPad : l'heure reste visible, plus de bande grise en haut des documents (fond qui se fond dans la page).
