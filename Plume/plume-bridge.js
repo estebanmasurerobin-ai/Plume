@@ -10,6 +10,7 @@
   window.plumeApp = { native: true, platform: isMac ? 'mac' : 'ios' };
   // La page peut ne pas encore avoir de <html> au tout début : on (re)marque à DOMContentLoaded.
   const APP_CSS = `html.plume-mac{--app-sat:20px}
+html.plume-mac.plume-fs{--app-sat:0px}
 html.plume-app #status-band{background:linear-gradient(var(--barc,transparent),var(--barc,transparent)),var(--bg)!important;box-shadow:none!important}
 html.plume-app body.lib-open #status-band,html.plume-app body:has(#carnet:not([hidden])) #status-band,html.plume-app body:has(#studio:not([hidden])) #status-band{display:none!important}
 html.plume-app:not(.plume-mac):not(#z) .library .lib-kinds.tabbar-ios,
@@ -39,6 +40,16 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
   };
   mark();
   document.addEventListener('DOMContentLoaded', mark);
+  /* ---------- Mac plein écran : pas de boutons de fenêtre, donc pas de marge en haut ---------- */
+  if (isMac) {
+    const fsMark = () => {
+      const root = document.documentElement; if (!root) return;
+      const fs = innerHeight >= screen.height - 2 && innerWidth >= screen.width - 2;
+      if (root.classList.contains('plume-fs') !== fs) root.classList.toggle('plume-fs', fs);
+    };
+    fsMark(); addEventListener('resize', fsMark); document.addEventListener('DOMContentLoaded', fsMark);
+    window.__plumeFullScreen = on => { const r = document.documentElement; if (r) r.classList.toggle('plume-fs', !!on); };
+  }
   /* ---------- iPhone : le bouton ✦ de l'IA dans la bulle de ⋯, à droite ---------- */
   const placeAI = () => {
     const ai = document.getElementById('ai-btn');

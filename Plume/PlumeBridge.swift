@@ -45,6 +45,16 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         webView = WKWebView(frame: .zero, configuration: cfg)
         super.init()
         sync = SyncFolder(webView: webView)
+        #if os(macOS)
+        // Plein écran : plus de boutons de fenêtre, la page monte tout en haut (pas de bande vide)
+        for (name, on) in [(NSWindow.didEnterFullScreenNotification, true), (NSWindow.didExitFullScreenNotification, false)] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.webView.evaluateJavaScript("window.__plumeFullScreen && window.__plumeFullScreen(\(on))", completionHandler: nil)
+                }
+            }
+        }
+        #endif
 
         let weakHandler = WeakScriptHandler(self)
         for name in ["plumeSave", "plumeAI", "plumePrint", "plumeColor", "plumeStore", "plumeFS"] {

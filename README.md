@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.8** (19 déc. 2026) — Mac en plein écran : plus de bande vide au-dessus de la barre d'outils.
 - **1.7** (19 déc. 2026) — Synchro iCloud Drive plus fiable sur iPhone/iPad : lecture coordonnée du dossier et téléchargement forcé des versions modifiées sur un autre appareil.
 - **1.6** (19 déc. 2026) — iPhone : le bouton ✦ de l'IA est dans la bulle de ⋯ (plus de bulle vide écrasée
   dans la barre).
