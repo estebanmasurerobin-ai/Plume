@@ -47,16 +47,53 @@ struct PlumeWebView: NSViewRepresentable {
     @ObservedObject var model: PlumeModel
 
     func makeCoordinator() -> PlumeBridge { PlumeBridge(model: model) }
-    func makeNSView(context: Context) -> WKWebView {
+    func makeNSView(context: Context) -> MacEdgeToEdgeView {
         let wv = context.coordinator.webView
-        // Sur Mac, WebKit réserve d'office la hauteur de la barre de titre en haut de la page
-        // (bande vide, noire en mode sombre). On l'enlève : la page monte tout en haut,
-        // elle place elle-même ses barres sous les boutons de la fenêtre (--app-sat).
         if #available(macOS 26.0, *) { wv.obscuredContentInsets = NSEdgeInsetsZero }
-        return wv
+        return MacEdgeToEdgeView(webView: wv)
     }
-    func updateNSView(_ view: WKWebView, context: Context) {
-        view.underPageBackgroundColor = NSColor(model.pageColor)
+    func updateNSView(_ view: MacEdgeToEdgeView, context: Context) {
+        view.webView.underPageBackgroundColor = NSColor(model.pageColor)
+        view.needsLayout = true
+    }
+}
+
+/// Mac : la page couvre TOUTE la fenêtre, y compris la zone de la barre de titre (boutons rouge/orange/vert),
+/// quelle que soit la marge que SwiftUI garde en haut (plein écran compris). Pas de bande vide en haut.
+final class MacEdgeToEdgeView: NSView {
+    let webView: WKWebView
+    private var observers: [NSObjectProtocol] = []
+
+    init(webView: WKWebView) {
+        self.webView = webView
+        super.init(frame: .zero)
+        clipsToBounds = false
+        addSubview(webView)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) non utilisé") }
+
+    override func layout() {
+        super.layout()
+        if let cv = window?.contentView {
+            let f = convert(cv.bounds, from: cv)
+            if webView.frame != f { webView.frame = f }
+        } else if webView.frame != bounds {
+            webView.frame = bounds
+        }
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        observers.forEach(NotificationCenter.default.removeObserver)
+        observers = []
+        guard let w = window else { return }
+        for name in [NSWindow.didResizeNotification, NSWindow.didEnterFullScreenNotification, NSWindow.didExitFullScreenNotification] {
+            observers.append(NotificationCenter.default.addObserver(forName: name, object: w, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.needsLayout = true }
+            })
+        }
+        needsLayout = true
     }
 }
 #endif

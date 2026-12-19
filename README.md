@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.20** (19 déc. 2026) — Mac : la page couvre toute la fenêtre (zone de la barre de titre comprise, plein écran aussi), sans marge de sécurité en haut.
 - **1.19** (19 déc. 2026) — Mac : correction du plantage au lancement de la 1.18.
 - **1.18** (19 déc. 2026) — Mac : plus de bande noire en haut (WebKit réservait la hauteur de la barre de titre).
 - **1.17** (19 déc. 2026) — Carnets, PDF, Code : plus de bande en haut ; petits traits verticaux entre les outils de chaque bulle, comme dans Documents.

@@ -42,7 +42,11 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
                 WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
 
+        #if os(macOS)
+        webView = PlumeMacWebView(frame: .zero, configuration: cfg)
+        #else
         webView = WKWebView(frame: .zero, configuration: cfg)
+        #endif
         super.init()
         sync = SyncFolder(webView: webView)
         #if os(macOS)
@@ -372,3 +376,12 @@ final class WeakScriptHandler: NSObject, WKScriptMessageHandler {
         target?.userContentController(ucc, didReceive: message)
     }
 }
+
+#if os(macOS)
+/// Mac : aucune marge de sécurité en haut (barre de titre) : la page monte tout en haut de la fenêtre
+/// et place elle-même ses barres sous les boutons rouge/orange/vert (--app-sat dans plume-bridge.js).
+final class PlumeMacWebView: WKWebView {
+    override var safeAreaInsets: NSEdgeInsets { NSEdgeInsetsZero }
+    override var safeAreaRect: NSRect { bounds }
+}
+#endif
