@@ -76,9 +76,10 @@ final class GlassStore: ObservableObject {
             if tv != tint { tint = tv }
         }
         if its != items { items = its }
-        // images des bulles disparues : la page les renverra si elles reviennent
-        let live = Set(its.map(\.id))
-        if images.keys.contains(where: { !live.contains($0) }) {
+        // images gardées même quand la bulle sort de l'écran (elle revient sans clignoter) ; ménage seulement
+        // s'il y en a beaucoup
+        if images.count > 160 {
+            let live = Set(its.map(\.id))
             images = images.filter { live.contains($0.key) }
         }
     }
