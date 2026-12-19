@@ -11,10 +11,13 @@
   // La page peut ne pas encore avoir de <html> au tout début : on (re)marque à DOMContentLoaded.
   const APP_CSS = `html.plume-mac{--app-sat:20px}
 html.plume-mac.plume-fs{--app-sat:0px}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) :is(body > header.bar,#studio > .st-bar){box-shadow:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #carnet > .cn-bar:not(.cn-dock){background:linear-gradient(to bottom,color-mix(in srgb,var(--panel,#fff) var(--bar-a,25%),transparent) 0%,color-mix(in srgb,var(--panel,#fff) var(--bar-a,25%),transparent) 55%,transparent 100%)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-bottom-color:transparent!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r) #carnet #cn-zoom{width:auto!important;min-width:64px!important;padding:0 12px!important;white-space:nowrap!important;border-radius:999px!important;flex:0 0 auto!important;overflow:visible!important}
 @media (prefers-color-scheme: dark){html.plume-app:not([data-theme="light"]):not(#z):not(#y){--bg:#000000;--panel:#1c1c1e;--hover:#1c1c1e;--press:#2c2c2e;--line:#2c2c2e}}
 html.plume-app[data-theme="dark"]:not(#z):not(#y){--bg:#000000;--panel:#1c1c1e;--hover:#1c1c1e;--press:#2c2c2e;--line:#2c2c2e}
 html.plume-app #status-band{background:linear-gradient(to bottom,var(--bg) 0%,color-mix(in srgb,var(--bg) 70%,transparent) 55%,transparent 100%)!important;box-shadow:none!important;pointer-events:none!important}
-html.plume-app body.lib-open #status-band,html.plume-app body:has(#carnet:not([hidden])) #status-band,html.plume-app body:has(#studio:not([hidden])) #status-band{display:none!important}
+html.plume-app #status-band,html.plume-app body.lib-open #status-band,html.plume-app body:has(#carnet:not([hidden])) #status-band,html.plume-app body:has(#studio:not([hidden])) #status-band{display:none!important}
 html.plume-app:not(.plume-mac):not(#z) .library .lib-kinds.tabbar-ios,
 html.plume-app:not(.plume-mac):not(#z) .library .lib-selbar{bottom:max(22px,calc(env(safe-area-inset-bottom,0px) - 10px))!important}
 /* Carnets, PDF et Code : le fond de la section va jusqu'aux bords de l'écran (sous l'heure et la barre d'accueil).
