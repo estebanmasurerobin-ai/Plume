@@ -19,7 +19,7 @@ struct SectionBar: View {
         GeometryReader { geo in
             bar(width: min(440, geo.size.width - 28))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                .padding(.bottom, max(26 - geo.safeAreaInsets.bottom, 4))
+                .offset(y: -lift(safe: geo.safeAreaInsets.bottom))
         }
         .ignoresSafeArea(.keyboard)
         .opacity(model.libOpen ? 1 : 0)
@@ -27,6 +27,16 @@ struct SectionBar: View {
         .allowsHitTesting(model.libOpen)
         .animation(.easeOut(duration: 0.22), value: model.libOpen)
         .environment(\.colorScheme, model.isDark ? .dark : .light)
+    }
+
+    /// Distance (en pt) entre le bas de la barre et le bord de la zone sûre.
+    /// iPhone (barre d'accueil) : 21 pt au-dessus du bord de l'écran, comme les barres d'onglets d'Apple (iOS 26).
+    /// iPad / Mac : 26 pt du bord, et toujours au moins 4 pt au-dessus de la zone sûre.
+    private func lift(safe: CGFloat) -> CGFloat {
+        #if os(iOS)
+        if UIDevice.current.userInterfaceIdiom == .phone && safe > 0 { return 21 - safe }
+        #endif
+        return max(26 - safe, 4)
     }
 
     private func rubber(_ d: CGFloat) -> CGFloat { 28 * (1 - exp(-d / 45)) }
