@@ -9,12 +9,12 @@ final class PlumeModel: ObservableObject {
     static var defaultColor: Color {
         #if os(iOS)
         Color(UIColor { $0.userInterfaceStyle == .dark
-            ? UIColor(red: 0x1C / 255, green: 0x1C / 255, blue: 0x1E / 255, alpha: 1)
+            ? .black
             : .white })
         #else
         Color(NSColor(name: nil) { appearance in
             appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-                ? NSColor(red: 0x1C / 255, green: 0x1C / 255, blue: 0x1E / 255, alpha: 1)
+                ? .black
                 : .white
         })
         #endif

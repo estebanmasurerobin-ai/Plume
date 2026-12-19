@@ -11,6 +11,8 @@
   // La page peut ne pas encore avoir de <html> au tout début : on (re)marque à DOMContentLoaded.
   const APP_CSS = `html.plume-mac{--app-sat:20px}
 html.plume-mac.plume-fs{--app-sat:0px}
+@media (prefers-color-scheme: dark){html.plume-app:not([data-theme="light"]):not(#z):not(#y){--bg:#000000;--panel:#1c1c1e;--hover:#1c1c1e;--press:#2c2c2e;--line:#2c2c2e}}
+html.plume-app[data-theme="dark"]:not(#z):not(#y){--bg:#000000;--panel:#1c1c1e;--hover:#1c1c1e;--press:#2c2c2e;--line:#2c2c2e}
 html.plume-app #status-band{background:linear-gradient(to bottom,var(--bg) 0%,color-mix(in srgb,var(--bg) 70%,transparent) 55%,transparent 100%)!important;box-shadow:none!important;pointer-events:none!important}
 html.plume-app body.lib-open #status-band,html.plume-app body:has(#carnet:not([hidden])) #status-band,html.plume-app body:has(#studio:not([hidden])) #status-band{display:none!important}
 html.plume-app:not(.plume-mac):not(#z) .library .lib-kinds.tabbar-ios,
