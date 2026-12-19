@@ -61,7 +61,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         #endif
 
         let weakHandler = WeakScriptHandler(self)
-        for name in ["plumeSave", "plumeAI", "plumePrint", "plumeColor", "plumeStore", "plumeFS"] {
+        for name in ["plumeSave", "plumeAI", "plumePrint", "plumeColor", "plumeStore", "plumeFS", "plumeLib"] {
             cfg.userContentController.add(weakHandler, name: name)
         }
 
@@ -105,6 +105,14 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
             Self.store(body)
         case "plumeFS":
             sync.handle(body)
+        case "plumeLib":
+            #if os(macOS)
+            if let w = webView as? PlumeMacWebView {
+                w.libOpen = body["open"] as? Bool ?? false
+                w.canPrev = body["prev"] as? Bool ?? false
+                w.canNext = body["next"] as? Bool ?? false
+            }
+            #endif
         default:
             break
         }
@@ -383,5 +391,32 @@ final class WeakScriptHandler: NSObject, WKScriptMessageHandler {
 final class PlumeMacWebView: WKWebView {
     override var safeAreaInsets: NSEdgeInsets { NSEdgeInsetsZero }
     override var safeAreaRect: NSRect { bounds }
+
+    // Bibliothèque ouverte, et sections voisines disponibles (envoyé par la page, message plumeLib)
+    var libOpen = false, canPrev = false, canNext = false
+
+    /// Glisser à deux doigts vers le côté dans la bibliothèque = section voisine, avec le suivi natif du Mac
+    /// (le même que « Précédent » dans Safari) : la page suit les doigts, l'élan et l'animation sont ceux d'AppKit.
+    override func scrollWheel(with event: NSEvent) {
+        guard libOpen, event.phase == .began, NSEvent.isSwipeTrackingFromScrollEventsEnabled,
+              abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY), canPrev || canNext else {
+            super.scrollWheel(with: event); return
+        }
+        // gestureAmount > 0 : vers la section précédente ; < 0 : vers la suivante
+        event.trackSwipeEvent(options: [.lockDirection, .clampGestureAmount],
+                              dampenAmountThresholdMin: canNext ? -1 : 0,
+                              max: canPrev ? 1 : 0) { [weak self] amount, phase, complete, _ in
+            let ph: String
+            switch phase {
+            case .began: ph = "began"
+            case .ended: ph = "ended"
+            case .cancelled: ph = "cancelled"
+            default: ph = "changed"
+            }
+            MainActor.assumeIsolated {
+                self?.evaluateJavaScript("window.__plumeSwipe && window.__plumeSwipe(\(Double(amount)), '\(ph)', \(complete))", completionHandler: nil)
+            }
+        }
+    }
 }
 #endif

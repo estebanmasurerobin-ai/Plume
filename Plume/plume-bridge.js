@@ -63,7 +63,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
      sinon elle revient en place. Un geste = une section au plus. ---------- */
   if (isMac) {
     const ORD = ['pdf', 'docs', 'code', 'carnets'];
-    let axis = null, x = 0, idle = 0, done = false, last = 0, v = 0;
+    let axis = null, x = 0, idle = 0, done = false, last = 0, v = 0, native = 0;
     const body = () => document.getElementById('lib-body');
     const secIdx = () => { const s = document.documentElement.dataset.section; return ORD.indexOf(s === 'documents' ? 'docs' : s); };
     const scrollsX = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { if (e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true; } return false; };
@@ -86,6 +86,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     addEventListener('wheel', e => {
       const lib = document.getElementById('library') || document.querySelector('.library');
       if (!lib || lib.hidden || !document.body.classList.contains('lib-open') || lib.classList.contains('lib-selecting') || e.ctrlKey) return;
+      if (performance.now() - native < 1500) return; // geste déjà suivi par le Mac
       clearTimeout(idle); idle = setTimeout(end, 140);
       if (axis === null) {
         if (Math.abs(e.deltaX) < 1 && Math.abs(e.deltaY) < 1) return;
@@ -101,6 +102,28 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       put(shown, false);
       if (!edge && Math.abs(x) > innerWidth * .4) go(x < 0 ? 1 : -1);
     }, { passive: true });
+    // Suivi natif du Mac (PlumeMacWebView.trackSwipeEvent) : AppKit donne la position du geste de -1 à 1,
+    // avec l'élan et l'animation du système. La page ne fait que suivre.
+    window.__plumeSwipe = (a, ph, complete) => {
+      native = performance.now();
+      const w = innerWidth;
+      if (!complete) { put(a * w * .5, false); return; }
+      if (Math.abs(a) > .5) {
+        const dir = a > 0 ? -1 : 1, j = secIdx() + dir;
+        const btn = j >= 0 && j < ORD.length && [...document.querySelectorAll(`.library [data-kind="${ORD[j]}"]`)].find(e => !e.closest('.lgr') && e.offsetWidth > 0);
+        if (btn) { btn.click(); put(dir * w * .5, false); requestAnimationFrame(() => requestAnimationFrame(() => put(0, true))); return; }
+      }
+      put(0, true);
+    };
+    // Dire au Mac quand la bibliothèque est ouverte et quelles sections voisines existent
+    let sent = '';
+    const tell = () => {
+      const open = document.body && document.body.classList.contains('lib-open') && !document.querySelector('.library.lib-selecting'), i = secIdx();
+      const st = JSON.stringify({ open: !!open, prev: i > 0, next: i >= 0 && i < ORD.length - 1 });
+      if (st !== sent && H.plumeLib) { sent = st; H.plumeLib.postMessage(JSON.parse(st)); }
+    };
+    const watch = () => { const mo = new MutationObserver(tell); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-section'] }); mo.observe(document.body, { attributes: true, attributeFilter: ['class'] }); const l = document.querySelector('.library'); if (l) mo.observe(l, { attributes: true, attributeFilter: ['class', 'hidden'] }); tell(); };
+    document.body ? watch() : document.addEventListener('DOMContentLoaded', watch);
   }
   /* ---------- Carnets, PDF et Code : petits traits verticaux entre les boutons d'une même bulle, comme dans Documents ---------- */
   (() => {
