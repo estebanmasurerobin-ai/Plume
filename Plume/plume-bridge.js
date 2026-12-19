@@ -11,6 +11,7 @@
   // La page peut ne pas encore avoir de <html> au tout début : on (re)marque à DOMContentLoaded.
   const APP_CSS = `html.plume-mac{--app-sat:20px}
 html.plume-mac.plume-fs{--app-sat:0px}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lg-seg,.tabbar-ios,.lib-kinds),html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lg-seg,.tabbar-ios,.lib-kinds):is(.lg-drag,:active){scale:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #lib-close{display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code]{overflow:visible!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code].has-cv .cv-code{display:block!important;grid-column:1 / 3!important;grid-row:1!important;width:100%!important;height:auto!important;aspect-ratio:174 / 225!important;margin:0 0 8px!important;border-radius:18px!important;overflow:hidden!important;box-shadow:0 6px 18px rgba(0,0,0,.1)!important}

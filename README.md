@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.35** (19 déc. 2026) — La barre de sections en verre liquide (et les autres choix en verre) ne grossit plus quand on appuie : elle reste fixe, seule la bulle bouge.
 - **1.34** (19 déc. 2026) — IA de l'appareil : message clair quand l'appareil ne l'a pas (proposer un autre fournisseur dans les Réglages, sans basculer tout seul).
 - **1.33** (19 déc. 2026) — iPhone/iPad : le défilement vers le bas ne change plus de section par erreur (le sens du geste est décidé au début) ; chaque section garde sa position de défilement.
 - **1.32** (19 déc. 2026) — Bibliothèque : plus de croix en haut à droite (toutes les sections, tous les appareils).
