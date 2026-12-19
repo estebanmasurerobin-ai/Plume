@@ -75,6 +75,17 @@ struct SectionBar: View {
             .frame(width: w, height: 66)
             .modifier(GlassCapsule())
         }
+        // La bulle est une vraie lentille en verre d'Apple, posée AU-DESSUS des icônes et des noms :
+        // elle les déforme un peu (la pilule, elle, ne change pas).
+        .overlay(alignment: .leading) {
+            Lens()
+                .frame(width: iw, height: 56)
+                .scaleEffect(x: active ? 1.12 : 1, y: active ? 1.3 : 1)
+                .offset(x: 5 + x)
+                .animation(drag == nil ? Self.spring : nil, value: model.libKind)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
         .contentShape(Capsule())
         .gesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local)
@@ -108,18 +119,8 @@ struct SectionBar: View {
         .accessibilityLabel("Sections")
     }
 
-    @ViewBuilder private func bubble(active: Bool) -> some View {
-        if active {
-            if #available(iOS 26.0, macOS 26.0, *) {
-                Capsule()
-                    .fill(Color.primary.opacity(0.06))
-                    .glassEffect(.clear.interactive(), in: Capsule())
-            } else {
-                Capsule().fill(Color.primary.opacity(0.14))
-            }
-        } else {
-            Capsule().fill(Color.primary.opacity(0.10))
-        }
+    private func bubble(active: Bool) -> some View {
+        Capsule().fill(Color.primary.opacity(active ? 0.14 : 0.10))
     }
 
     private func row(iw: CGFloat, colored: Bool) -> some View {
@@ -163,6 +164,17 @@ struct SectionBar: View {
             Image(systemName: "chevron.left.forwardslash.chevron.right").font(.system(size: 18, weight: .semibold))
         default:
             Image(systemName: "book.closed.fill").font(.system(size: 21))
+        }
+    }
+}
+
+/// Lentille de la bulle : verre clair d'Apple (iOS 26 / macOS 26), rien avant.
+private struct Lens: View {
+    var body: some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            Color.clear.glassEffect(.clear, in: Capsule())
+        } else {
+            Color.clear
         }
     }
 }
