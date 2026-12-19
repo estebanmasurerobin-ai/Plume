@@ -13,6 +13,7 @@ import AppKit
 ///  - plumeAI    { id, prompt, json }     → Apple Intelligence (Foundation Models), réponse via window.plumeAIReply
 ///  - plumePrint {}                       → impression système
 ///  - plumeColor { c }                    → couleur de fond de la page, pour les zones autour
+///  - plumeStore { op, name, b64 }        → copie automatique dans le dossier Plume de l'app Fichiers (iPhone/iPad)
 @MainActor
 final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
     let webView: WKWebView
@@ -43,7 +44,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         super.init()
 
         let weakHandler = WeakScriptHandler(self)
-        for name in ["plumeSave", "plumeAI", "plumePrint", "plumeColor"] {
+        for name in ["plumeSave", "plumeAI", "plumePrint", "plumeColor", "plumeStore"] {
             cfg.userContentController.add(weakHandler, name: name)
         }
 
@@ -83,6 +84,8 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
             }
         case "plumePrint":
             printPage()
+        case "plumeStore":
+            Self.store(body)
         default:
             break
         }
@@ -100,6 +103,25 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
 
     private func finishSave(_ id: Int, error: String?) {
         js("window.__plumeNative && window.__plumeNative.done(\(id), \(error.map(Self.jsString) ?? "null"))")
+    }
+
+    // MARK: - Dossier Plume dans Fichiers
+
+    /// Écrit (ou supprime) un fichier dans Documents/ de l'app. Avec UIFileSharingEnabled et
+    /// LSSupportsOpeningDocumentsInPlace, ce dossier apparaît dans Fichiers › Sur mon iPhone/iPad › Plume.
+    private static func store(_ body: [String: Any]) {
+        guard let raw = body["name"] as? String, !raw.isEmpty,
+              let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        let name = raw.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
+        let url = docs.appendingPathComponent(name)
+        let op = body["op"] as? String ?? "write"
+        DispatchQueue.global(qos: .utility).async {
+            if op == "delete" {
+                try? FileManager.default.removeItem(at: url)
+            } else if let b64 = body["b64"] as? String, let data = Data(base64Encoded: b64) {
+                try? data.write(to: url, options: .atomic)
+            }
+        }
     }
 
     // MARK: - Enregistrer un fichier

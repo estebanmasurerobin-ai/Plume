@@ -8,5 +8,10 @@
 	<!-- pas de chiffrement spécial : évite une question à chaque envoi TestFlight -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- Dossier « Plume » visible dans l'app Fichiers (Sur mon iPhone / Sur mon iPad) -->
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
 </dict>
 </plist>

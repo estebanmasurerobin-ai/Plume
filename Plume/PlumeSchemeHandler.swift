@@ -56,6 +56,11 @@ final class PlumeSchemeHandler: NSObject, WKURLSchemeHandler {
             html = re.stringByReplacingMatches(in: html, range: NSRange(html.startIndex..., in: html),
                                                withTemplate: "var(--app-sat,env(safe-area-inset-top,0px))")
         }
+        // Copie automatique dans Fichiers : la page donne à l'app son export .docx (le même que « Partager › Word »).
+        let hook = "function resaveOnClose(){"
+        if let r = html.range(of: hook) {
+            html.replaceSubrange(r, with: "window.__plumeDocx = { build: () => buildDocx(), active: () => { const d = docs.find(x => x.id === activeId); return d ? { id: d.id, title: d.title || '', updated: d.updated || 0 } : null; }, ids: () => docs.map(d => d.id) };\n" + hook)
+        }
         return Data(html.utf8)
     }
 

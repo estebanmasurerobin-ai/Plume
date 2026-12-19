@@ -87,6 +87,43 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(blob);
   });
 
+  /* ---------- Dossier « Plume » dans l'app Fichiers (iPhone, iPad) ----------
+     Chaque document modifié est recopié en .docx (le même export que Partager › Word) dans
+     Fichiers › Sur mon iPhone/iPad › Plume, quelques secondes après la dernière frappe et en quittant l'app.
+     Renommé dans Plume → renommé dans Fichiers ; supprimé dans Plume → supprimé dans Fichiers. */
+  if (!isMac && H.plumeStore) {
+    const MAPK = 'plume-files-map';
+    const getMap = () => { try { return JSON.parse(localStorage.getItem(MAPK) || '{}') || {}; } catch (e) { return {}; } };
+    let busy = false;
+    const mirror = async () => {
+      const P = window.__plumeDocx; if (!P || busy) return;
+      busy = true;
+      try {
+        const map = getMap(); let changed = false;
+        const ids = new Set(P.ids());
+        for (const id of Object.keys(map)) if (!ids.has(id)) { H.plumeStore.postMessage({ op: 'delete', name: map[id].n }); delete map[id]; changed = true; }
+        const a = P.active();
+        if (a && (!map[a.id] || map[a.id].u < a.updated || !map[a.id].u)) {
+          const f = P.build();
+          const base = (f && f.name ? f.name.replace(/\.docx$/i, '') : '').trim() || 'Sans titre';
+          const used = new Set(Object.entries(map).filter(([k]) => k !== a.id).map(([, v]) => v.n));
+          let n = base + '.docx', k = 2; while (used.has(n)) n = `${base} (${k++}).docx`;
+          const url = await toDataURL(f);
+          H.plumeStore.postMessage({ op: 'write', name: n, b64: url.slice(url.indexOf(',') + 1) });
+          if (map[a.id] && map[a.id].n !== n) H.plumeStore.postMessage({ op: 'delete', name: map[a.id].n });
+          const now = P.active();
+          map[a.id] = { n, u: (now && now.id === a.id ? now.updated : a.updated) || Date.now() };
+          changed = true;
+        }
+        if (changed) localStorage.setItem(MAPK, JSON.stringify(map));
+      } catch (e) { console.warn('Fichiers', e); }
+      finally { busy = false; }
+    };
+    setInterval(mirror, 4000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') mirror(); });
+    addEventListener('pagehide', mirror);
+  }
+
   /* ---------- Enregistrer : « Enregistrer dans Fichiers » (iPhone/iPad), fenêtre Enregistrer (Mac) ---------- */
   const downloads = {
     async save({ filename, data }) {
