@@ -230,7 +230,6 @@ private struct GlassIcons: View, Equatable {
                     }
                     // 2. Icônes et textes normaux hors de la bulle, colorés dedans (petite bulle grise d'origine)
                     picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
-                        .modifier(LensMany(walls: walls, band: 20))
                         .mask(alignment: .topLeading) { ThumbMask(thumbs: item.thumbs, inside: false).fill(style: FillStyle(eoFill: true)) }
                     // 4. Centre de la bulle : net, en couleur
                     if let ac = accent {
@@ -250,7 +249,7 @@ private struct GlassIcons: View, Equatable {
 
     /// Bulle touchée : la petite bulle grise d'origine grossit un peu (1,12 × 1,3), comme celle de la barre du bas
     static let growW: CGFloat = 1.12
-    static let growH: CGFloat = 1.3
+    static let growH: CGFloat = 1.45
     /// Zone nette au centre de la bulle touchée ; autour, le bord de verre déforme le contenu
     static func innerRect(_ t: GlassItem.Thumb) -> CGRect { bubbleRect(t) }
     static func bubbleRect(_ t: GlassItem.Thumb) -> CGRect {

@@ -520,6 +520,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         // d'outils qui défilent sur le côté gardent le verre de l'app, comme le reste de leur barre)
         if (GLUE && !fixedAnc && c.position !== 'fixed' && c.position !== 'sticky') continue;   // défile avec la page entière
         if (GLUE && clips.some(a => /auto|scroll/.test(getComputedStyle(a).overflowY))) continue;
+        // menu ou panneau de réglages dont le contenu défile lui-même : verre de la page aussi (collé)
+        if (GLUE && /auto|scroll/.test(c.overflowY) && e.scrollHeight > e.clientHeight + 1) continue;
         const thumbs = [...e.querySelectorAll('.lg-thumb')].filter(t => !t.closest('.lgr,.lg-tint'));
         cands.push({ e, clips, ops, o, thumbs, rad: parseFloat(c.borderTopLeftRadius) || 0, occ: -99, over: null, hid: false, lx: NaN, ly: NaN });
       }
