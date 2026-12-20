@@ -59,14 +59,12 @@ struct SectionBar: View {
         return GlassGroup {
             ZStack(alignment: .leading) {
                 bubble(active: active)
-                    .frame(width: iw, height: 56)
-                    .scaleEffect(x: active ? 1.12 : 1, y: active ? 1.3 : 1)
+                    .frame(width: iw, height: 60)
+                    .scaleEffect(x: active ? 1.12 : 1, y: active ? 1.45 : 1)
                     .offset(x: x)
                     .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                 // Icônes et noms normaux… (déformés sur les côtés au bord de la bulle, comme du verre)
                 row(iw: iw, colored: false)
-                    .modifier(lens(x: x, iw: iw, active: active))
-                    .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                 // …et leur version colorée (chaque section dans sa couleur), visible SEULEMENT dans la bulle :
                 // si la bulle est à cheval sur deux sections, chaque moitié prend la couleur de ce qui est dessous.
                 row(iw: iw, colored: true)
@@ -74,8 +72,8 @@ struct SectionBar: View {
                     .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                     .mask(alignment: .leading) {
                         Capsule()
-                            .frame(width: iw, height: 56)
-                            .scaleEffect(x: active ? 1.12 : 1, y: active ? 1.3 : 1)
+                            .frame(width: iw, height: 60)
+                            .scaleEffect(x: active ? 1.12 : 1, y: active ? 1.45 : 1)
                             .offset(x: x)
                             .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                     }
