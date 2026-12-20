@@ -46,6 +46,12 @@ struct SectionBar: View {
         return LensEdges(l: l, r: l + bw, band: min(22, iw * 0.24))
     }
 
+    /// Bulle dans le repère de la rangée d'icônes (56 pt de haut), agrandie comme elle quand on la touche
+    private func bubbleRect(x: CGFloat, iw: CGFloat, active: Bool) -> CGRect {
+        let bw = iw * (active ? 1.12 : 1), bh = 60 * (active ? 1.45 : 1)
+        return CGRect(x: x + iw / 2 - bw / 2, y: 28 - bh / 2, width: bw, height: bh)
+    }
+
     private func rubber(_ d: CGFloat) -> CGFloat { 28 * (1 - exp(-d / 45)) }
 
     private func bar(width w: CGFloat) -> some View {
@@ -65,6 +71,11 @@ struct SectionBar: View {
                     .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                 // Icônes et noms normaux… (déformés sur les côtés au bord de la bulle, comme du verre)
                 row(iw: iw, colored: false)
+                    // jamais la version normale sous la bulle (sinon elle reste derrière la version colorée déformée)
+                    .mask(alignment: .topLeading) {
+                        HideBubble(rect: bubbleRect(x: x, iw: iw, active: active)).fill(style: FillStyle(eoFill: true))
+                    }
+                    .animation(drag == nil ? Self.spring : nil, value: model.libKind)
                 // …et leur version colorée (chaque section dans sa couleur), visible SEULEMENT dans la bulle :
                 // si la bulle est à cheval sur deux sections, chaque moitié prend la couleur de ce qui est dessous.
                 row(iw: iw, colored: true)
@@ -198,5 +209,19 @@ private struct GlassGroup<Content: View>: View {
         } else {
             content
         }
+    }
+}
+
+/// Tout sauf la bulle (pour cacher les icônes normales sous elle)
+private struct HideBubble: Shape {
+    var rect: CGRect
+    var animatableData: AnimatablePair<AnimatablePair<CGFloat, CGFloat>, AnimatablePair<CGFloat, CGFloat>> {
+        get { .init(.init(rect.minX, rect.minY), .init(rect.width, rect.height)) }
+        set { rect = CGRect(x: newValue.first.first, y: newValue.first.second, width: newValue.second.first, height: newValue.second.second) }
+    }
+    func path(in r: CGRect) -> Path {
+        var p = Path(r.insetBy(dx: -300, dy: -300))
+        p.addPath(Path(roundedRect: rect, cornerRadius: rect.height / 2, style: .continuous))
+        return p
     }
 }
