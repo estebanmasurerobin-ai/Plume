@@ -10,6 +10,8 @@ struct SectionBar: View {
     @State private var drag: CGFloat?        // position de la bulle pendant un glissé (nil = au repos)
     @GestureState private var pressing = false   // revient tout seul à false si le geste est annulé
     @State private var startKind: String?
+    @State private var sim = Drop()
+    @State private var settleTick = 0      // réévalue la barre quand la goutte s'est posée (l'horloge s'arrête)
 
     private static let kinds = ["pdf", "docs", "code", "carnets"]
     private static let labels = ["PDF", "Documents", "Code", "Carnets"]
@@ -39,20 +41,11 @@ struct SectionBar: View {
         return max(26 - safe, 4)
     }
 
-    /// Parois de la bulle dans le repère de la rangée d'icônes (bulle agrandie de 1,12 quand on la touche)
-    private func lens(x: CGFloat, iw: CGFloat, active: Bool) -> LensEdges {
-        let bw = iw * (active ? 1.12 : 1)
-        let l = x + iw / 2 - bw / 2
-        return LensEdges(l: l, r: l + bw, band: min(22, iw * 0.24))
-    }
-
-    /// Bulle dans le repère de la rangée d'icônes (56 pt de haut), agrandie comme elle quand on la touche
-    private func bubbleRect(x: CGFloat, iw: CGFloat, active: Bool) -> CGRect {
-        let bw = iw * (active ? 1.12 : 1), bh = 60 * (active ? 1.45 : 1)
-        return CGRect(x: x + iw / 2 - bw / 2, y: 28 - bh / 2, width: bw, height: bh)
-    }
-
     private func rubber(_ d: CGFloat) -> CGFloat { 28 * (1 - exp(-d / 45)) }
+
+    /// Bulle touchée : même goutte que partout ailleurs dans Plume (plus large, plus haute)
+    static let pressW: CGFloat = 1.28
+    static let pressH: CGFloat = 1.45
 
     private func bar(width w: CGFloat) -> some View {
         let iw = (w - 10) / 4
@@ -61,46 +54,43 @@ struct SectionBar: View {
         let raw = drag ?? CGFloat(selIdx) * iw
         let x = raw < 0 ? -rubber(-raw) : (raw > maxX ? maxX + rubber(raw - maxX) : raw)
         let active = pressing || drag != nil
+        // cible de la bulle (repère de la rangée d'icônes, 56 pt de haut)
+        let bw = iw * (active ? Self.pressW : 1)
+        let tl = x + iw / 2 - bw / 2
+        let target = Drop.Target(l: tl, r: tl + bw, h: 60 * (active ? Self.pressH : 1), dragging: drag != nil)
+        let _ = settleTick
 
-        return GlassGroup {
-            ZStack(alignment: .leading) {
-                bubble(active: active)
-                    .frame(width: iw, height: 60)
-                    .scaleEffect(x: active ? 1.12 : 1, y: active ? 1.45 : 1)
-                    .offset(x: x)
-                    .animation(drag == nil ? Self.spring : nil, value: model.libKind)
-                // Icônes et noms normaux… (déformés sur les côtés au bord de la bulle, comme du verre)
-                row(iw: iw, colored: false)
-                    // jamais la version normale sous la bulle (sinon elle reste derrière la version colorée déformée)
-                    .mask(alignment: .topLeading) {
-                        HideBubble(rect: bubbleRect(x: x, iw: iw, active: active)).fill(style: FillStyle(eoFill: true))
-                    }
-                    .animation(drag == nil ? Self.spring : nil, value: model.libKind)
-                // …et leur version colorée (chaque section dans sa couleur), visible SEULEMENT dans la bulle :
-                // si la bulle est à cheval sur deux sections, chaque moitié prend la couleur de ce qui est dessous.
-                row(iw: iw, colored: true)
-                    .modifier(lens(x: x, iw: iw, active: active))
-                    .animation(drag == nil ? Self.spring : nil, value: model.libKind)
-                    .mask(alignment: .leading) {
-                        Capsule()
-                            .frame(width: iw, height: 60)
-                            .scaleEffect(x: active ? 1.12 : 1, y: active ? 1.45 : 1)
-                            .offset(x: x)
-                            .animation(drag == nil ? Self.spring : nil, value: model.libKind)
-                    }
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+        return TimelineView(.animation(minimumInterval: nil, paused: sim.settled(at: target))) { ctx in
+            let d = sim.step(to: target, at: ctx.date)
+            let _ = sim.takeJustSettled() ? DispatchQueue.main.async { settleTick &+= 1 } : ()
+            let rect = CGRect(x: d.l, y: 28 - d.h / 2, width: max(1, d.r - d.l), height: d.h)
+            GlassGroup {
+                ZStack(alignment: .topLeading) {
+                    // Bulle : goutte qui suit le doigt avec deux bords à ressort (le bord avant part vite, le bord
+                    // arrière suit) : elle s'étire en glissant puis se reforme, comme partout ailleurs dans Plume.
+                    bubble(active: active)
+                        .frame(width: rect.width, height: rect.height)
+                        .offset(x: rect.minX, y: rect.minY)
+                    // Icônes et noms normaux, jamais sous la bulle (pas de doublon)
+                    row(iw: iw, colored: false)
+                        .mask(alignment: .topLeading) { HideBubble(rect: rect).fill(style: FillStyle(eoFill: true)) }
+                    // Version colorée, seulement dans la bulle, déformée sur les côtés à ses bords
+                    row(iw: iw, colored: true)
+                        .modifier(LensEdges(l: rect.minX, r: rect.maxX, band: min(22, iw * 0.24)))
+                        .mask(alignment: .topLeading) { Capsule().frame(width: rect.width, height: rect.height).offset(x: rect.minX, y: rect.minY) }
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+                .frame(width: w - 10, height: 56, alignment: .topLeading)
+                .padding(5)
+                .frame(width: w, height: 66)
+                .modifier(GlassCapsule())
             }
-            .padding(5)
-            .frame(width: w, height: 66)
-            .modifier(GlassCapsule())
         }
         .contentShape(Capsule())
         .gesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local)
-                .updating($pressing, body: { _, st, tx in
-                    if !st { tx.animation = .spring(response: 0.3, dampingFraction: 0.6); st = true }
-                })
+                .updating($pressing, body: { _, st, _ in if !st { st = true } })   // la goutte anime elle-même
                 .onChanged { g in
                     if startKind == nil { startKind = model.libKind }
                     if drag != nil || abs(g.translation.width) > 6 {
@@ -116,10 +106,8 @@ struct SectionBar: View {
                     }
                     let k = Self.kinds[target]
                     let changed = k != model.libKind
-                    withAnimation(Self.spring) {
-                        drag = nil
-                        model.libKind = k
-                    }
+                    drag = nil
+                    model.libKind = k
                     startKind = nil
                     if changed { model.runJS?("window.__plumeSection && window.__plumeSection('\(k)')") }
                 }
@@ -223,5 +211,44 @@ private struct HideBubble: Shape {
         var p = Path(r.insetBy(dx: -300, dy: -300))
         p.addPath(Path(roundedRect: rect, cornerRadius: rect.height / 2, style: .continuous))
         return p
+    }
+}
+
+/// Goutte de la bulle : deux bords à ressort (avant rapide, arrière plus lent) et une hauteur qui gonfle,
+/// simulés image par image (mêmes ressorts que la bulle des choix glissants de la page).
+final class Drop {
+    struct Target: Equatable { var l: CGFloat; var r: CGFloat; var h: CGFloat; var dragging: Bool }
+    private var l: CGFloat = .nan, r: CGFloat = .nan, h: CGFloat = .nan
+    private var vl: CGFloat = 0, vr: CGFloat = 0, vh: CGFloat = 0
+    private var last: Date?
+    private var justSettled = false
+    func takeJustSettled() -> Bool { defer { justSettled = false }; return justSettled }
+
+    func settled(at t: Target) -> Bool {
+        guard !l.isNaN else { return false }
+        return abs(l - t.l) < 0.3 && abs(r - t.r) < 0.3 && abs(h - t.h) < 0.3 && abs(vl) + abs(vr) + abs(vh) < 2
+    }
+
+    func step(to t: Target, at now: Date) -> (l: CGFloat, r: CGFloat, h: CGFloat) {
+        if l.isNaN { l = t.l; r = t.r; h = t.h; last = now; return (l, r, h) }
+        var dt = CGFloat(now.timeIntervalSince(last ?? now)); last = now
+        if dt <= 0 { return (l, r, h) }
+        dt = min(dt, 1 / 30)
+        // sens du mouvement : le bord de devant est le plus rapide
+        let dir = (t.l + t.r) / 2 - (l + r) / 2
+        let lead: (CGFloat, CGFloat) = t.dragging ? (320, 30) : (360, 32)
+        let trail: (CGFloat, CGFloat) = t.dragging ? (170, 23) : (200, 25)
+        let kl = dir < -0.5 ? lead : (dir > 0.5 ? trail : lead)
+        let kr = dir > 0.5 ? lead : (dir < -0.5 ? trail : lead)
+        let n = Int(ceil(dt / (1 / 240)))
+        let h1 = dt / CGFloat(n)
+        for _ in 0..<n {
+            vl += (kl.0 * (t.l - l) - kl.1 * vl) * h1; l += vl * h1
+            vr += (kr.0 * (t.r - r) - kr.1 * vr) * h1; r += vr * h1
+            vh += (300 * (t.h - h) - 20 * vh) * h1; h += vh * h1
+        }
+        if r - l < 8 { let m = (l + r) / 2; l = m - 4; r = m + 4 }
+        if settled(at: t) { l = t.l; r = t.r; h = t.h; vl = 0; vr = 0; vh = 0; justSettled = true }
+        return (l, r, h)
     }
 }

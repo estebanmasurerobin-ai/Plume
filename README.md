@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.65** (20 déc. 2026) — Barre du bas : même bulle que partout ailleurs dans Plume. Plus large quand on appuie (1,28 × 1,45), et goutte vivante : deux bords à ressort (l'avant part vite, l'arrière suit), elle s'étire en glissant puis se reforme avec un petit rebond.
 - **1.64** (20 déc. 2026) — Barre du bas : la version noire des icônes n'apparaît plus sous la bulle (plus de doublon derrière la version colorée déformée).
 - **1.63** (20 déc. 2026) — Barre du bas : les autres sections restent visibles (la déformation ne touche plus que la bulle), bulle un peu plus épaisse (au repos et quand on appuie). Réglages et menus dont le contenu défile : verre de la page, collé, plus de bug.
 - **1.62** (20 déc. 2026) — Choix d'Estéban : tout ce qui défile (bibliothèque, ⋯ des fichiers, barres dans le document) garde le verre dessiné par la page, collé au pixel ; le verre d'Apple reste sur les barres fixes et les menus.
