@@ -22,6 +22,22 @@ html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library .lib-kinds.tabbar-ios{display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lib-caps,.tb-group):active{transform:none!important;scale:none!important}
 html.plume-app,html.plume-app body{overscroll-behavior:none!important}
+/* barres du haut : même place et même taille dans Documents, Code, Carnets et PDF (Documents = référence) */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio > .st-bar{padding-top:9px!important;padding-left:12px!important;padding-right:12px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet > .cn-bar:not(.cn-dock){padding-top:9px!important;padding-left:12px!important;padding-right:12px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) body > header.bar .tools.more-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent)}
+@media (max-width:600px){
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio > .st-bar{padding-top:9px!important;padding-left:10px!important;padding-right:10px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet > .cn-bar:not(.cn-dock){padding-top:9px!important;padding-left:13px!important;padding-right:13px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)) .tb-group{padding:4px!important;height:auto!important;min-height:0!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)) .tb-group .tb{height:46px!important;min-height:46px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)) .tb-group .tb:not(.tb-labelled):not(#cn-name):not(#cn-zoom){width:46px!important;min-width:46px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)) .tb-group .tb svg:not(.cn-fl){width:23px!important;height:23px!important}
+/* carnet : les outils d'écriture d'abord (stylo, surligneur, gomme…), visibles sans faire défiler */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet > .cn-bar .cn-srow > .cn-tools{order:-1!important}
+/* code : ✦ et ⋯ restent à droite, comme dans Documents et le carnet */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio > .st-bar > .st-pin{flex:none;margin-left:6px}
+}
 /* coche du choix dans les menus : le reflet d'appui ne la remplace plus (placée à droite, dessinée aussi dans le verre) */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .pop .mi[aria-checked="true"]:not(.chips .mi):not(:has(.mi-ck)){position:relative;padding-right:34px}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .pop .mi[aria-checked="true"]:not(.chips .mi):not(:has(.mi-ck))::after{position:absolute;inset:auto;right:12px;top:50%;margin:-6.5px 0 0;width:13px;height:13px;opacity:1;border-radius:0;background:var(--accent);transition:none}
@@ -803,6 +819,24 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       ai.__home.parent.insertBefore(ai, ai.__home.next && ai.__home.next.parentNode === ai.__home.parent ? ai.__home.next : null);
     }
   };
+  // Code sur iPhone : le groupe ✦ / options sort de la rangée qui défile et reste fixé à droite
+  const placeStudio = () => {
+    const bar = document.querySelector('#studio > .st-bar'), sc = bar && bar.querySelector('.st-scroll');
+    const ai = document.getElementById('st-ai'), g = ai && ai.closest('.tb-group');
+    if (!bar || !sc || !g) return;
+    const phone = matchMedia('(max-width:600px)').matches;
+    const fd = document.getElementById('st-find');
+    if (phone && g.parentElement === sc) {
+      g.classList.add('st-pin'); bar.insertBefore(g, sc.nextSibling);
+      const last = [...sc.children].filter(x => x.classList.contains('tb-group')).pop();   // la loupe reste dans la rangée : ✦ et ⋯ seuls à droite
+      if (fd && last && fd.parentElement === g) last.appendChild(fd);
+    } else if (!phone && g.parentElement === bar) {
+      g.classList.remove('st-pin'); sc.appendChild(g);
+      if (fd && fd.parentElement !== g) g.insertBefore(fd, g.firstChild);
+    }
+  };
+  const startStudio = () => { placeStudio(); matchMedia('(max-width:600px)').addEventListener('change', placeStudio); new MutationObserver(placeStudio).observe(document.body, { childList: true }); };
+  document.body ? startStudio() : document.addEventListener('DOMContentLoaded', startStudio);
   const startAI = () => { placeAI(); matchMedia('(max-width:600px)').addEventListener('change', placeAI); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(startAI, 0)); else startAI();
 

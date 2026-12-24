@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.1** (24 déc. 2026, numérotation reprise) — Barres du haut à la même place et à la même taille dans Documents, Code, Carnets et PDF, sur iPhone, iPad et Mac. iPhone : dans le code, ✦ et ⋯ restent fixés à droite ; dans le carnet, les outils d'écriture sont visibles tout de suite.
 - **1.66** (24 déc. 2026) — Même bulle que la barre du bas sur tous les choix glissants. Plus de bulles en double (fond de la page resté sous le verre). Carnet au stylet nettement plus fluide, frappe allégée, menus qui apparaissent plus vite. Boutons du haut de la bibliothèque jamais coupés au premier lancement. Coche du choix visible dans les menus, anneau de la couleur choisie et contours des pastilles dans le verre, ⋯ des carnets et PDF visible en sombre.
 - **1.65** (20 déc. 2026) — Barre du bas : même bulle que partout ailleurs dans Plume. Plus large quand on appuie (1,28 × 1,45), et goutte vivante : deux bords à ressort (l'avant part vite, l'arrière suit), elle s'étire en glissant puis se reforme avec un petit rebond.
 - **1.64** (20 déc. 2026) — Barre du bas : la version noire des icônes n'apparaît plus sous la bulle (plus de doublon derrière la version colorée déformée).
