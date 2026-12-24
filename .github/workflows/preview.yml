@@ -35,16 +35,19 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time 9:41 || true
           mkdir -p shots
           OPEN='const c=document.querySelector(".library .lib-card");if(c){for(const t of ["pointerdown","mousedown","pointerup","mouseup","click"])c.dispatchEvent(new (t.startsWith("pointer")?PointerEvent:MouseEvent)(t,{bubbles:true,cancelable:true,isPrimary:true}))}'
-          for mode in light dark; do
-            xcrun simctl ui "$UDID" appearance $mode
-            xcrun simctl launch --terminate-running-process "$UDID" "$BID" -plumeGlassPreview YES
-            sleep 8; xcrun simctl io "$UDID" screenshot "shots/verre-$mode.png"
-            xcrun simctl launch --terminate-running-process "$UDID" "$BID" -plumeGlassPreview NO
-            xcrun simctl launch --terminate-running-process "$UDID" "$BID" -plumePreviewJS ""
-            sleep 14; xcrun simctl io "$UDID" screenshot "shots/accueil-$mode.png"
-            xcrun simctl launch --terminate-running-process "$UDID" "$BID" -plumePreviewJS "$OPEN"
-            sleep 16; xcrun simctl io "$UDID" screenshot "shots/document-$mode.png"
+          # carnet ouvert (feuille blanche) qui défile sans arrêt : trois captures de suite par réglage d'opacité,
+          # pour voir si l'arrière bouge bien dans le verre
+          for glass in transparent mi opaque; do
+            G=$glass; [ "$glass" = transparent ] && G=""
+            JS='document.documentElement.dataset.glass="'$G'";__plumeSection("carnets");const w=t=>new Promise(r=>setTimeout(r,t)),q=s=>[...document.querySelectorAll(s)].find(e=>e.offsetWidth);(async()=>{await w(900);q(".lib-act[data-cn=new]").click();await w(1200);q(".cn-ok").click();await w(1500);const s=q(".cn-scroll");let t=0;setInterval(()=>{t+=.05;s.scrollTop=120+100*Math.sin(t)},16)})()'
+            xcrun simctl ui "$UDID" appearance dark
+            xcrun simctl launch --terminate-running-process "$UDID" "$BID" -plumePreviewJS "$JS"
+            sleep 15
+            for n in 1 2 3; do xcrun simctl io "$UDID" screenshot "shots/$glass-$n.png"; sleep 0.4; done
           done
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl launch --terminate-running-process "$UDID" "$BID" -plumePreviewJS "$OPEN"
+          sleep 14; xcrun simctl io "$UDID" screenshot "shots/clair.png"
           ls -la shots
       - uses: actions/upload-artifact@v4
         with:
