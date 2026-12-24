@@ -171,6 +171,7 @@ struct GlassLayer: View {
 private struct GlassPiece: View, Equatable {
     let item: GlassItem
     let tint: [Double]
+    @Environment(\.colorScheme) private var scheme
 
     static func == (a: GlassPiece, b: GlassPiece) -> Bool { a.item.sameGlass(b.item) && a.tint == b.tint }
 
@@ -178,18 +179,26 @@ private struct GlassPiece: View, Equatable {
     /// (barres, boutons, menus, comme la barre du bas).
     private var glass: Glass { .regular }
 
+    /// Mode sombre : verre nettement assombri, comme dans les apps d'Apple, même au-dessus d'une page blanche
+    /// (sinon il vire au blanc et les icônes blanches disparaissent). `under` assombrit ce que le verre laisse
+    /// passer, `over` garantit le contraste des icônes. Mode clair : l'inverse, très léger.
+    private var under: Color { scheme == .dark ? .black.opacity(0.62) : .white.opacity(0.30) }
+    private var over: Color { scheme == .dark ? .black.opacity(0.34) : .white.opacity(0.14) }
+
     var body: some View {
         let it = item
         let shape = RoundedRectangle(cornerRadius: it.radius, style: .continuous)
         Group {
             if it.holes.isEmpty {
-                Color.clear
+                shape.fill(over)
                     .frame(width: it.rect.width, height: it.rect.height)
                     .glassEffect(glass, in: shape)
+                    .background(shape.fill(under))
             } else {
-                Color.clear
+                shape.fill(over)
                     .frame(width: it.rect.width, height: it.rect.height)
                     .glassEffect(glass, in: shape)
+                    .background(shape.fill(under))
                     .mask {
                         HoleMask(holes: it.holes, radii: it.holeRadii)
                             .fill(style: FillStyle(eoFill: true))

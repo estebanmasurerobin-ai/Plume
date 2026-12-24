@@ -100,7 +100,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         let body = message.body as? [String: Any] ?? [:]
         switch message.name {
         case "plumeColor":
-            if let c = body["c"] as? String { model?.setColor(css: c) }
+            if let c = body["c"] as? String { model?.setColor(css: c, dark: body["dark"] as? Bool) }
         case "plumeSave":
             save(body)
         case "plumeAI":

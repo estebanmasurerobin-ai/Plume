@@ -38,6 +38,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 /* code : ✦ et ⋯ restent à droite, comme dans Documents et le carnet */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio > .st-bar > .st-pin{flex:none;margin-left:6px}
 }
+/* carte du tableau blanc : dessinée par la page (elle bouge à chaque image, une copie pour le verre de l'app saccadait) */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet .cn-mini{background:color-mix(in srgb,var(--panel,#fff) 86%,transparent)!important}
 /* coche du choix dans les menus : le reflet d'appui ne la remplace plus (placée à droite, dessinée aussi dans le verre) */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .pop .mi[aria-checked="true"]:not(.chips .mi):not(:has(.mi-ck)){position:relative;padding-right:34px}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .pop .mi[aria-checked="true"]:not(.chips .mi):not(:has(.mi-ck))::after{position:absolute;inset:auto;right:12px;top:50%;margin:-6.5px 0 0;width:13px;height:13px;opacity:1;border-radius:0;background:var(--accent);transition:none}
@@ -236,8 +238,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
   }
 
   if (window.__plumeNG && H.plumeGlassImg && H.plumeGlass) {
-    const GSEL = ['.tb-group', '.chips.lg-seg', '.pop', '.plume-zw', '.cn-mini', '.lib-selbar', '.findbar', '.tablebar', '.selbar',
-      '.ai-dock', '.style-pill', '.paint-pill', '.cn-fab', '.cn-cap', '.cell-bar', '#paint-btn', '.sec-bar-toggle', '.lib-act',
+    const GSEL = ['.tb-group:not(.cn-cap)', '.chips.lg-seg', '.pop', '.plume-zw', '.lib-selbar', '.findbar', '.tablebar', '.selbar',
+      '.ai-dock', '.style-pill', '.paint-pill', '.cn-fab', '.cell-bar', '#paint-btn', '.sec-bar-toggle', '.lib-act',
       '.cn-addpage', '.lib-caps', '.bar-toggle', '.cpanel', '.mathpanel', '.toast', '.kp', '.dict-pill', '.pt-timer', '.rd-player',
       '.cn-pnum', '.cn-selbar', '.wl-pop', '.pres-bar', '.cn-busy', '.cn-toolpill', '.lib-more'].join(',');
     const SKIP = '.lgr,.lg-tint-in,.lib-ghost';
@@ -713,6 +715,9 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           }
           // animation de la bulle des choix glissants (position, couleur découpée, lettres) : l'app la suit image par image
           const tg = m.target;
+          // tableau blanc qui bouge (carte, feuille) : rien à relire sur les bulles
+          const te = tg.nodeType === 1 ? tg : tg.parentElement;
+          if (te && (te.closest('.cn-mini') || (m.type === 'attributes' && m.attributeName === 'style' && te.classList.contains('cn-page')))) continue;
           if (tg.nodeType !== 1 && tg.parentElement && tg.parentElement.closest('.lgr')) continue;
           if (tg.nodeType === 1 && (tg.classList.contains('lg-thumb') || tg.closest('.lg-tint,.lgr') ||
               (m.attributeName === 'style' && tg.closest('.lg-seg')) || (m.attributeName === 'class' && tg.classList.contains('lg-seg')))) continue;
@@ -1154,7 +1159,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       document.body.appendChild(probe);
     }
     let base = parse(getComputedStyle(probe).backgroundColor) || { r: 255, g: 255, b: 255, a: 1 };
-    const stack = (document.elementsFromPoint(innerWidth / 2, 1) || []).filter(el => el !== probe);
+    const stack = (document.elementsFromPoint(innerWidth / 2, 1) || []).filter(el => el !== probe && !el.closest('.cn-page'));   // une feuille de carnet ou de PDF qui défile n'est pas la couleur de l'appli
     for (let i = stack.length - 1; i >= 0; i--) {
       const c = parse(getComputedStyle(stack[i]).backgroundColor);
       if (!c || c.a === 0) continue;
@@ -1165,7 +1170,10 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
   const report = () => {
     if (!document.body) return;
     let c; try { c = topColor(); } catch (e) { return; }
-    if (c && c !== last) { last = c; H.plumeColor.postMessage({ c }); }
+    // clair ou sombre : le thème de Plume (--bg), jamais ce qui défile en haut (une page blanche rendait tous les
+    // boutons clairs en mode sombre)
+    const b = parse(getComputedStyle(probe).backgroundColor), dark = !!b && .299 * b.r + .587 * b.g + .114 * b.b < 128;
+    if (c && c + dark !== last) { last = c + dark; H.plumeColor.postMessage({ c, dark }); }
   };
   const start = () => {
     report();
