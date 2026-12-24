@@ -40,6 +40,12 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 }
 /* carte du tableau blanc : dessinée par la page (elle bouge à chaque image, une copie pour le verre de l'app saccadait) */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet .cn-mini{background:color-mix(in srgb,var(--panel,#fff) 86%,transparent)!important}
+/* barre du haut : jamais de flou de la page dessous (WebKit gardait une vieille image du carnet derrière la barre) */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)),html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock))::before,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock))::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* mode sombre : la barre est assombrie comme ses boutons, avec une part de transparence selon le réglage */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-dark:not([data-glass="opaque"]) :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)){background:rgba(0,0,0,.5)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-dark[data-glass="mi"] :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)){background:rgba(0,0,0,.74)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-dark:not([data-glass="opaque"]) :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock))::before,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-dark:not([data-glass="opaque"]) :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock))::after{background:none!important}
 /* coche du choix dans les menus : le reflet d'appui ne la remplace plus (placée à droite, dessinée aussi dans le verre) */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .pop .mi[aria-checked="true"]:not(.chips .mi):not(:has(.mi-ck)){position:relative;padding-right:34px}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .pop .mi[aria-checked="true"]:not(.chips .mi):not(:has(.mi-ck))::after{position:absolute;inset:auto;right:12px;top:50%;margin:-6.5px 0 0;width:13px;height:13px;opacity:1;border-radius:0;background:var(--accent);transition:none}
@@ -739,26 +745,11 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         if (recs.every(m => m.oldValue === document.documentElement.getAttribute(m.attributeName))) return;   // même valeur réécrite
         bump(); markAll(); kick(700); settleAll();
       }).observe(document.documentElement, { attributes: true, attributeOldValue: true });
-      // Mac : la page défile elle-même, dans le même instant que le verre (le défilement « en parallèle » de WebKit
-      // allait plus vite que la position envoyée à l'app : les bulles semblaient décrocher). Les événements de
-      // la molette/du trackpad portent déjà l'élan, le défilement garde donc son inertie.
-      if (isMac) addEventListener('wheel', ev => {
-        if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || Math.abs(ev.deltaY) < Math.abs(ev.deltaX)) return;
-        let sc = null;
-        for (let n = ev.target.nodeType === 1 ? ev.target : ev.target.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
-          const c = getComputedStyle(n);
-          if (/auto|scroll/.test(c.overflowY) && n.scrollHeight > n.clientHeight + 1) { sc = n; break; }
-        }
-        if (!sc) { const se = document.scrollingElement; if (se && se.scrollHeight > se.clientHeight + 1 && getComputedStyle(document.body).overflowY !== 'hidden') sc = se; else return; }
-        const k = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? sc.clientHeight : 1;
-        const before = sc.scrollTop;
-        sc.scrollTo({ top: before + ev.deltaY * k, behavior: 'instant' });
-        if (sc.scrollTop === before) return;   // au bout : on laisse la page faire
-        ev.preventDefault();
-        postNow(); kick(250);
-      }, { capture: false, passive: false });
       // pendant un défilement, le verre suit dans le même instant (pas une image plus tard) : collé aux boutons
-      addEventListener('scroll', ev => { const b = bubbleOf(ev.target); if (b && ev.target !== document) dirty(b); kick(250); postNow(); }, { capture: true, passive: true });
+      addEventListener('scroll', ev => {
+        // une zone sans aucune bulle de verre (feuilles du carnet, bibliothèque, code) défile seule : rien à recalculer
+        if (ev.target !== document) { let any = false; for (const e of live) if (ev.target.contains(e) || e.contains(ev.target)) { any = true; break; } if (!any) return; }
+        const b = bubbleOf(ev.target); if (b && ev.target !== document) dirty(b); kick(250); postNow(); }, { capture: true, passive: true });
       addEventListener('resize', () => { bump(); markAll(); kick(500); });
       if (window.visualViewport) { visualViewport.addEventListener('resize', () => kick(500)); visualViewport.addEventListener('scroll', () => kick(250)); }
       const segAnim = t => t && t.nodeType === 1 && t.closest && t.closest('.lg-thumb,.lg-tint,.lg-ch,.lgr');
@@ -1173,6 +1164,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     // clair ou sombre : le thème de Plume (--bg), jamais ce qui défile en haut (une page blanche rendait tous les
     // boutons clairs en mode sombre)
     const b = parse(getComputedStyle(probe).backgroundColor), dark = !!b && .299 * b.r + .587 * b.g + .114 * b.b < 128;
+    if (document.documentElement.classList.contains('plume-dark') !== dark) document.documentElement.classList.toggle('plume-dark', dark);
     if (c && c + dark !== last) { last = c + dark; H.plumeColor.postMessage({ c, dark }); }
   };
   const start = () => {

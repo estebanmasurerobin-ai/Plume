@@ -22,10 +22,25 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
     private var pendingSave: (id: Int, url: URL)?
     private var sync: SyncFolder!
 
+    /// 120 images par seconde sur les écrans qui le permettent : sans cela, WebKit limite les dessins de la page
+    /// (stylet, tableau blanc) à 60. Pas de réglage public : on vérifie que tout existe avant d'y toucher, et si
+    /// Apple le retire un jour, rien ne se passe (on reste à 60).
+    private static func fullFrameRate(_ prefs: WKPreferences) {
+        let list = NSSelectorFromString("_features"), set = NSSelectorFromString("_setEnabled:forFeature:"), key = NSSelectorFromString("key")
+        guard WKPreferences.responds(to: list), prefs.responds(to: set),
+              let features = (WKPreferences.self as AnyObject).perform(list)?.takeUnretainedValue() as? [NSObject],
+              let feature = features.first(where: { f in
+                  f.responds(to: key) && (f.perform(key)?.takeUnretainedValue() as? String) == "PreferPageRenderingUpdatesNear60FPSEnabled"
+              }), let imp = prefs.method(for: set) else { return }
+        typealias SetEnabled = @convention(c) (AnyObject, Selector, Bool, AnyObject) -> Void
+        unsafeBitCast(imp, to: SetEnabled.self)(prefs, set, false, feature)
+    }
+
     init(model: PlumeModel) {
         self.model = model
 
         let cfg = WKWebViewConfiguration()
+        Self.fullFrameRate(cfg.preferences)
         cfg.websiteDataStore = .default() // documents, carnets, réglages : gardés sur l'appareil
         let root = Bundle.main.resourceURL!.appendingPathComponent("Web", isDirectory: true)
         cfg.setURLSchemeHandler(PlumeSchemeHandler(root: root), forURLScheme: "plume")
