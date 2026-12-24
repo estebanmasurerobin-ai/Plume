@@ -186,6 +186,26 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
      l'app ; elle rend ensuite sa propre bulle invisible (mais toujours touchable : les touches arrivent aux mêmes
      boutons). Sous le verre il n'y a donc plus que la page : rien ne se reflète à l'envers.
      Les champs de texte (recherche, saisie…) restent dessinés par la page, dans un trou du verre. ---------- */
+  // Hauteur de l'en-tête de la bibliothèque (titre + recherche) : recalculée au lancement, quand les polices
+  // arrivent et quand la fenêtre change, pour que les boutons du haut ne soient jamais à moitié cachés dessous
+  {
+    const fixHH = () => {
+      const lh = document.querySelector('.library > .lib-head'), lb = document.getElementById('library');
+      if (!lh || !lb) return;
+      const h = lh.offsetHeight; if (!h) return;
+      const old = parseFloat(lb.style.getPropertyValue('--lib-hh')) || 0;
+      if (Math.abs(old - h) < .5) return;
+      lb.style.setProperty('--lib-hh', h + 'px');
+      const body = lb.querySelector('.lib-body'); if (body && body.scrollTop > 0 && body.scrollTop <= Math.abs(h - old) + 2) body.scrollTop = 0;
+    };
+    const later = () => { fixHH(); requestAnimationFrame(fixHH); for (const t of [150, 500, 1200, 3000]) setTimeout(fixHH, t); };
+    addEventListener('load', later); addEventListener('resize', later); addEventListener('pageshow', later);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+    if (window.visualViewport) visualViewport.addEventListener('resize', later);
+    new MutationObserver(later).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    later();
+  }
+
   if (window.__plumeNG && H.plumeGlassImg && H.plumeGlass) {
     const GSEL = ['.tb-group', '.chips.lg-seg', '.pop', '.plume-zw', '.cn-mini', '.lib-selbar', '.findbar', '.tablebar', '.selbar',
       '.ai-dock', '.style-pill', '.paint-pill', '.cn-fab', '.cn-cap', '.cell-bar', '#paint-btn', '.sec-bar-toggle', '.lib-act',

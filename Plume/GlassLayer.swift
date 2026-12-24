@@ -223,8 +223,7 @@ private struct GlassIcons: View, Equatable {
                     // 1. Au repos : fond gris discret. Touchée : il laisse place à la goutte de verre.
                     ForEach(item.thumbs.indices, id: \.self) { i in
                         let r = Self.bubbleRect(item.thumbs[i])
-                        Capsule()
-                            .fill(Color.primary.opacity(item.thumbs[i].hold ? 0.14 : 0.10))
+                        ThumbBubble(hold: item.thumbs[i].hold)
                             .frame(width: r.width, height: r.height)
                             .offset(x: r.minX, y: r.minY)
                     }
@@ -248,7 +247,7 @@ private struct GlassIcons: View, Equatable {
     }
 
     /// Bulle touchée : la petite bulle grise d'origine grossit un peu (1,12 × 1,3), comme celle de la barre du bas
-    static let growW: CGFloat = 1.12
+    static let growW: CGFloat = 1.28
     static let growH: CGFloat = 1.45
     /// Zone nette au centre de la bulle touchée ; autour, le bord de verre déforme le contenu
     static func innerRect(_ t: GlassItem.Thumb) -> CGRect { bubbleRect(t) }
@@ -388,6 +387,19 @@ struct LensMany: ViewModifier {
                 maxSampleOffset: CGSize(width: band, height: 0))
         } else {
             content
+        }
+    }
+}
+
+/// Bulle d'un choix glissant : exactement celle de la barre du bas (gris discret au repos ; touchée,
+/// goutte de verre clair d'Apple qui grossit et déborde)
+private struct ThumbBubble: View {
+    let hold: Bool
+    var body: some View {
+        if hold, #available(iOS 26.0, macOS 26.0, *) {
+            Capsule().fill(Color.primary.opacity(0.06)).glassEffect(.clear.interactive(), in: Capsule())
+        } else {
+            Capsule().fill(Color.primary.opacity(hold ? 0.14 : 0.10))
         }
     }
 }
