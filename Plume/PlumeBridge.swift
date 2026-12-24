@@ -449,6 +449,18 @@ final class PlumeMacWebView: WKWebView {
     /// (même animation que le clic sur l'onglet). Un geste = une section ; l'élan qui suit est ignoré.
     private var swipeSum: CGFloat = 0, swipeSumY: CGFloat = 0, swipeFired = false, swipeTaken = false
 
+    // Pincer sur le trackpad : la page zoome elle-même (carnet, PDF, tableau blanc, taille du texte)
+    private var pinchTotal: CGFloat = 1
+    override func magnify(with event: NSEvent) {
+        if event.phase == .began { pinchTotal = 1 }
+        let k = max(0.2, 1 + event.magnification)
+        pinchTotal *= k
+        let phase = event.phase == .began ? "gesturestart" : (event.phase == .ended || event.phase == .cancelled) ? "gestureend" : "gesturechange"
+        let p = convert(event.locationInWindow, from: nil)
+        let y = isFlipped ? p.y : bounds.height - p.y
+        evaluateJavaScript("window.__plumePinch&&__plumePinch('\(phase)',\(Double(k)),\(Double(pinchTotal)),\(Double(p.x)),\(Double(y)))", completionHandler: nil)
+    }
+
     override func scrollWheel(with event: NSEvent) {
         // Élan après le geste : avalé si le geste a servi à changer de section
         if event.momentumPhase != [] {

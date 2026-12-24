@@ -23,12 +23,16 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lib-caps,.tb-group):active{transform:none!important;scale:none!important}
 html.plume-app,html.plume-app body{overscroll-behavior:none!important}
 /* barres du haut : même place et même taille dans Documents, Code, Carnets et PDF (Documents = référence) */
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio > .st-bar{padding-top:9px!important;padding-left:12px!important;padding-right:12px!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet > .cn-bar:not(.cn-dock){padding-top:9px!important;padding-left:12px!important;padding-right:12px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio > .st-bar{padding-top:9px!important;padding-left:13px!important;padding-right:13px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet > .cn-bar:not(.cn-dock){padding-top:9px!important;padding-left:13px!important;padding-right:13px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) body > header.bar{padding-left:13px!important;padding-right:13px!important}
+/* Mac en plein écran : boutons à 16 px des bords, comme l'aperçu du tableau blanc (avant : collés dans le coin) */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-fs body > header.bar{padding-top:13px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-fs #studio > .st-bar,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-fs #carnet > .cn-bar:not(.cn-dock){padding-top:16px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) body > header.bar .tools.more-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent)}
 @media (max-width:600px){
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio > .st-bar{padding-top:9px!important;padding-left:10px!important;padding-right:10px!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet > .cn-bar:not(.cn-dock){padding-top:9px!important;padding-left:13px!important;padding-right:13px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio > .st-bar{padding-top:9px!important;padding-left:13px!important;padding-right:13px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet > .cn-bar:not(.cn-dock){padding-top:9px!important;padding-left:16px!important;padding-right:16px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)) .tb-group{padding:4px!important;height:auto!important;min-height:0!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)) .tb-group .tb{height:46px!important;min-height:46px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)) .tb-group .tb:not(.tb-labelled):not(#cn-name):not(#cn-zoom){width:46px!important;min-width:46px!important}
@@ -42,12 +46,20 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet .cn-mini{background:color-mix(in srgb,var(--panel,#fff) 86%,transparent)!important}
 /* barre du haut : jamais de flou de la page dessous (WebKit gardait une vieille image du carnet derrière la barre) */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)),html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock))::before,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock))::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-/* mode sombre : la barre est assombrie comme ses boutons, avec une part de transparence selon le réglage */
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-dark:not([data-glass="opaque"]) :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)){background:rgba(0,0,0,.5)!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-dark[data-glass="mi"] :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)){background:rgba(0,0,0,.74)!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-dark[data-glass="opaque"] :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)){background:#0b0b0c!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-dark[data-glass="opaque"] :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock))::before,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-dark[data-glass="opaque"] :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock))::after{background:none!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-dark:not([data-glass="opaque"]) :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock))::before,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-dark:not([data-glass="opaque"]) :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock))::after{background:none!important}
+/* La barre qui contient les boutons : LA MÊME dans Documents, Code, Carnets et PDF, toujours visible (aussi sur
+   fond noir ou blanc), plus ou moins transparente selon le réglage Transparente / Intermédiaire / Opaque */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q){--pb:218 218 225;--pb-a:.55}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q)[data-glass="mi"]{--pb-a:.8}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q)[data-glass="opaque"]{--pb-a:1}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-dark{--pb:44 44 49;--pb-a:.6}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-dark[data-glass="mi"]{--pb-a:.82}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-dark[data-glass="opaque"]{--pb-a:1}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)){background:rgb(var(--pb) / var(--pb-a))!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock))::before,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock))::after{background:none!important}
+/* rien ne défile de côté derrière une bulle qu'on tire (menus, réglages, bibliothèque, page) */
+html.plume-app,html.plume-app body{overflow-x:clip!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.pop,.library,.lib-body){overflow-x:hidden!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac .library :not(input,textarea){-webkit-user-select:none;user-select:none}
 /* coche du choix dans les menus : le reflet d'appui ne la remplace plus (placée à droite, dessinée aussi dans le verre) */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .pop .mi[aria-checked="true"]:not(.chips .mi):not(:has(.mi-ck)){position:relative;padding-right:34px}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .pop .mi[aria-checked="true"]:not(.chips .mi):not(:has(.mi-ck))::after{position:absolute;inset:auto;right:12px;top:50%;margin:-6.5px 0 0;width:13px;height:13px;opacity:1;border-radius:0;background:var(--accent);transition:none}
@@ -148,6 +160,32 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
   /* ---------- Mac : glisser à deux doigts vers le côté (trackpad) dans la bibliothèque = section voisine, tout de suite,
      avec la même animation que le clic sur l'onglet. Le Mac détecte le geste (PlumeMacWebView.scrollWheel) ;
      ici : ce qu'il faut faire, plus une solution de secours si le Mac ne l'a pas pris. ---------- */
+  // Bulle tirée (choix glissants) : sur Mac, tirer la souris au bord faisait défiler la page de côté (défilement
+  // automatique de sélection). Pas de sélection, et toute zone qui bougerait de côté est remise en place.
+  {
+    let held = null;
+    addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('.lg-seg') && !e.target.closest('input,textarea')) e.preventDefault(); }, true);
+    addEventListener('pointerdown', e => {
+      const seg = e.target.closest && e.target.closest('.lg-seg'); if (!seg) return;
+      held = new Map([[document.scrollingElement, document.scrollingElement.scrollLeft]]);
+      for (let n = seg.parentElement; n; n = n.parentElement) held.set(n, n.scrollLeft);
+    }, true);
+    addEventListener('scroll', e => {
+      if (!held) return; const t = e.target === document ? document.scrollingElement : e.target;
+      if (held.has(t) && t.scrollLeft !== held.get(t)) t.scrollLeft = held.get(t);
+    }, true);
+    for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => { held = null; }, true);
+  }
+  // Pincement du trackpad (Mac), envoyé par l'app : zoom du carnet, du PDF et du tableau blanc autour du pointeur,
+  // ou taille du texte dans un document. k = échelle depuis la dernière fois, total = depuis le début du geste.
+  window.__plumePinch = (phase, k, total, x, y) => {
+    const cn = document.getElementById('carnet'), sc = cn && !cn.hidden && cn.offsetWidth ? cn.querySelector('.cn-scroll') : null;
+    if (sc) {
+      if (k !== 1) sc.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, deltaY: -300 * Math.log(k), clientX: x, clientY: y }));
+      return;
+    }
+    const e = new Event(phase, { bubbles: true, cancelable: true }); e.scale = total; document.dispatchEvent(e);
+  };
   if (isMac) {
     const ORD = ['pdf', 'docs', 'code', 'carnets'];
     const secIdx = () => { const s = document.documentElement.dataset.section; return ORD.indexOf(s === 'documents' ? 'docs' : s); };
