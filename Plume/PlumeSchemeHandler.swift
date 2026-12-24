@@ -92,6 +92,12 @@ final class PlumeSchemeHandler: NSObject, WKURLSchemeHandler {
                            ("isPdf ? 'Aucun PDF pour l\\'instant. Ouvre un PDF pour le lire et l\\'annoter au stylet.' : 'Aucun carnet pour l\\'instant. Crée-en un pour écrire au Pencil.'}", "isPdf ? 'Aucun PDF pour l\\'instant.' : 'Aucun carnet pour l\\'instant.'}")] {
             if let r = html.range(of: old) { html.replaceSubrange(r, with: new) }
         }
+        // Carte du tableau blanc : pendant un zoom ou un déplacement, son image est seulement déplacée et agrandie ;
+        // tous les traits ne sont redessinés qu'une fois le geste fini (avant : à chaque image)
+        let miniOld = "if (full || moved) { const d = Math.min(2, devicePixelRatio || 1);"
+        if let r = html.range(of: miniOld) {
+            html.replaceSubrange(r, with: "if (!full && cv._p) { cv.style.transformOrigin = '0 0'; cv.style.transform = `translate(${(cv._p.ox - ox) * k}px,${(cv._p.oy - oy) * k}px) scale(${k / cv._p.k})`; if (moved) miniSoon(); } else if (full || moved) { cv._p = { k, ox, oy }; cv.style.transform = 'none'; const d = Math.min(2, devicePixelRatio || 1);")
+        }
         let cnHook = "  async function printCarnet(){"
         if let r = html.range(of: cnHook) {
             html.replaceSubrange(r, with: "  window.__plumeCn = { active: () => (cur && data && el) ? { id: cur.id, name: cur.name || 'Carnet', kind: cur.kind === 'pdf' ? 'pdf' : 'cn', open: !el.hidden } : null, pdf: async () => { await flush(); const parts = []; lightOut = true; try { for (let i = 0; i < data.pages.length; i++) { const { w, h } = sizeOf(i), s = Math.min(2, Math.sqrt(12e6 / (w * h))), c = await pageCanvas(i, s), b = await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); parts.push({ bytes: new Uint8Array(await b.arrayBuffer()), iw: c.width, ih: c.height, pw: w * .75, ph: h * .75 }); await new Promise(r => setTimeout(r, 0)); } } finally { lightOut = false; } return new Blob([makePDF(parts)], { type: 'application/pdf' }); } };\n" + cnHook)

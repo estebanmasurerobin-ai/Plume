@@ -32,10 +32,11 @@ final class PlumeModel: ObservableObject {
     }
 
     /// Lit « rgb(28, 28, 30) » ou « rgba(…) ».
-    func setColor(css: String) {
+    func setColor(css: String, dark: Bool? = nil) {
         guard let c = PlumeModel.rgb(css) else { return }
         pageColor = Color(.sRGB, red: c.r, green: c.g, blue: c.b, opacity: 1)
-        isDark = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b < 0.5
+        let d = dark ?? (0.299 * c.r + 0.587 * c.g + 0.114 * c.b < 0.5)
+        if d != isDark { isDark = d }
     }
 
     static func color(css: String) -> Color? {
