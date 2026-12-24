@@ -134,6 +134,8 @@ struct GlassLayer: View {
 
     var body: some View {
         if #available(iOS 26.0, macOS 26.0, *) {
+            // (minWidth/minHeight 0 : une bulle plus large que l'écran n'élargit pas le calque, sinon toutes les bulles
+            // se décalaient vers la gauche sur l'iPhone)
             // Par étage (une bulle posée sur une autre est un étage au-dessus) : d'abord le verre de l'étage,
             // puis PAR-DESSUS les icônes et textes : jamais derrière le verre (sinon gris).
             ZStack(alignment: .topLeading) {
@@ -147,7 +149,7 @@ struct GlassLayer: View {
                             GlassPiece(item: it, tint: store.tint).equatable()
                         }
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
                     ZStack(alignment: .topLeading) {
                         Color.clear
                         ForEach(its) { it in
@@ -155,10 +157,10 @@ struct GlassLayer: View {
                             GlassIcons(item: it, imageVersion: entry?.v ?? 0, image: entry?.img, accent: entry?.accent).equatable()
                         }
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -175,30 +177,28 @@ private struct GlassPiece: View, Equatable {
 
     static func == (a: GlassPiece, b: GlassPiece) -> Bool { a.item.sameGlass(b.item) && a.tint == b.tint }
 
-    /// Le Liquid Glass est une texture, pas une couleur : partout le même verre d'Apple, sans aucune teinte
-    /// (barres, boutons, menus, comme la barre du bas).
-    private var glass: Glass { .regular }
-
-    /// Mode sombre : verre nettement assombri, comme dans les apps d'Apple, même au-dessus d'une page blanche
-    /// (sinon il vire au blanc et les icônes blanches disparaissent). `under` assombrit ce que le verre laisse
-    /// passer, `over` garantit le contraste des icônes. Mode clair : l'inverse, très léger.
-    private var under: Color { scheme == .dark ? .black.opacity(0.62) : .white.opacity(0.30) }
-    private var over: Color { scheme == .dark ? .black.opacity(0.34) : .white.opacity(0.14) }
+    /// Le vrai verre d'Apple, seul (rien devant, rien derrière : une couche ajoutée figeait ce qu'on voit au travers).
+    /// Mode sombre : assombri par la teinte prévue par Apple pour le verre, plus ou moins selon le réglage d'opacité
+    /// des barres. Transparente = verre clair, on voit l'arrière bouger au travers.
+    private var glass: Glass {
+        guard scheme == .dark else { return .regular }
+        let a = tint.count == 4 ? tint[3] : 0
+        if a < 0 { return .clear.tint(.black.opacity(0.5)) }
+        return .regular.tint(.black.opacity(a > 0 ? 0.7 : 0.35))
+    }
 
     var body: some View {
         let it = item
         let shape = RoundedRectangle(cornerRadius: it.radius, style: .continuous)
         Group {
             if it.holes.isEmpty {
-                shape.fill(over)
+                Color.clear
                     .frame(width: it.rect.width, height: it.rect.height)
                     .glassEffect(glass, in: shape)
-                    .background(shape.fill(under))
             } else {
-                shape.fill(over)
+                Color.clear
                     .frame(width: it.rect.width, height: it.rect.height)
                     .glassEffect(glass, in: shape)
-                    .background(shape.fill(under))
                     .mask {
                         HoleMask(holes: it.holes, radii: it.holeRadii)
                             .fill(style: FillStyle(eoFill: true))
