@@ -66,6 +66,11 @@ final class PlumeSchemeHandler: NSObject, WKURLSchemeHandler {
         if let r = html.range(of: resave) {
             html.replaceSubrange(r, with: "if ((d.updated || 0) <= d.savedAt) return; if (window.__plumeResave) { markSaved(d.id); window.__plumeResave(); return; } let file = null;")
         }
+        // Bulle des choix glissants de la page : même goutte que la barre du bas de l'app (1,28 × 1,45 quand on appuie)
+        let swellOld = "const sx = 1 + .16 * S.b.v, sy = (1 + .46 * S.b.v)"
+        if let r = html.range(of: swellOld) {
+            html.replaceSubrange(r, with: "const sx = 1 + .28 * S.b.v, sy = (1 + .45 * S.b.v)")
+        }
         // Glisser de côté dans la bibliothèque : géré par l'app (immédiat, jamais perdu).
         let swipeEnd = "library.addEventListener('touchend', e => { if (!t0) return;"
         if let r = html.range(of: swipeEnd) {

@@ -22,6 +22,13 @@ html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library .lib-kinds.tabbar-ios{display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lib-caps,.tb-group):active{transform:none!important;scale:none!important}
 html.plume-app,html.plume-app body{overscroll-behavior:none!important}
+/* coche du choix dans les menus : le reflet d'appui ne la remplace plus (placée à droite, dessinée aussi dans le verre) */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .pop .mi[aria-checked="true"]:not(.chips .mi):not(:has(.mi-ck)){position:relative;padding-right:34px}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .pop .mi[aria-checked="true"]:not(.chips .mi):not(:has(.mi-ck))::after{position:absolute;inset:auto;right:12px;top:50%;margin:-6.5px 0 0;width:13px;height:13px;opacity:1;border-radius:0;background:var(--accent);transition:none}
+/* ⋯ des cartes Carnets et PDF : même fond que dans Documents et Code (visible en sombre) */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .cn-card .lib-more{background:var(--fill,rgba(118,118,128,.22))!important}
+/* pastilles de couleur : vrai contour fin, visible sur le verre clair comme sombre */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .cn-sw{box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.CodeMirror-scroll,.CodeMirror-vscrollbar,.CodeMirror-hscrollbar,#studio .st-scroll){overscroll-behavior:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] :is(.cn-card,.lib-row[data-code]){align-self:start!important;align-content:start!important;container-type:inline-size!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lg-seg,.tabbar-ios,.lib-kinds),html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lg-seg,.tabbar-ios,.lib-kinds):is(.lg-drag,:active){scale:none!important}
@@ -145,7 +152,9 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const ORD = ['pdf', 'docs', 'code', 'carnets'];
     let sent = '', raf = 0, probe = null;
     const cur = () => { const on = [...document.querySelectorAll('.library .lib-kinds [data-kind][aria-checked="true"]')].find(e => !e.closest('.lgr') && !e.closest('.lg-tint-in')); return on ? on.dataset.kind : ''; };
-    const rgb = v => { if (!probe) { probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe); } probe.style.color = ''; probe.style.color = v.trim(); return getComputedStyle(probe).color; };
+    const rgbC = new Map();
+    const rgb = v => { v = v.trim(); if (rgbC.has(v)) return rgbC.get(v); const out = rgb0(v); rgbC.set(v, out); return out; };
+    const rgb0 = v => { if (!probe) { probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe); } probe.style.color = ''; probe.style.color = v.trim(); return getComputedStyle(probe).color; };
     const typing = () => { const a = document.activeElement; return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
     // Un menu ou une feuille recouvre l'endroit de la barre ? Alors l'app la cache (sinon elle passerait par-dessus).
     const covered = lib => {
@@ -186,6 +195,30 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
      l'app ; elle rend ensuite sa propre bulle invisible (mais toujours touchable : les touches arrivent aux mêmes
      boutons). Sous le verre il n'y a donc plus que la page : rien ne se reflète à l'envers.
      Les champs de texte (recherche, saisie…) restent dessinés par la page, dans un trou du verre. ---------- */
+  // Hauteur de l'en-tête de la bibliothèque (titre + recherche) : recalculée au lancement, quand les polices
+  // arrivent et quand la fenêtre change, pour que les boutons du haut ne soient jamais à moitié cachés dessous
+  {
+    const fixHH = () => {
+      const lh = document.querySelector('.library > .lib-head'), lb = document.getElementById('library');
+      if (!lh || !lb) return;
+      const h = lh.offsetHeight; if (!h) return;
+      const old = parseFloat(lb.style.getPropertyValue('--lib-hh')) || 0;
+      if (Math.abs(old - h) < .5) return;
+      lb.style.setProperty('--lib-hh', h + 'px');
+      const body = lb.querySelector('.lib-body'); if (body && body.scrollTop > 0 && body.scrollTop <= Math.abs(h - old) + 2) body.scrollTop = 0;
+    };
+    const later = () => { fixHH(); requestAnimationFrame(fixHH); for (const t of [150, 500, 1200, 3000]) setTimeout(fixHH, t); };
+    addEventListener('load', later); addEventListener('resize', later); addEventListener('pageshow', later);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+    if (window.visualViewport) visualViewport.addEventListener('resize', later);
+    const obsHtml = () => new MutationObserver(recs => { if (recs.some(m => m.oldValue !== document.documentElement.className)) later(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+    document.documentElement ? obsHtml() : document.addEventListener('DOMContentLoaded', obsHtml);
+    // l'encoche agrandit la marge intérieure (pas le contenu) : on suit la boîte entière
+    const ro = () => { const lh = document.querySelector('.library > .lib-head'); if (lh && window.ResizeObserver) new ResizeObserver(fixHH).observe(lh, { box: 'border-box' }); };
+    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', ro) : ro();
+    later();
+  }
+
   if (window.__plumeNG && H.plumeGlassImg && H.plumeGlass) {
     const GSEL = ['.tb-group', '.chips.lg-seg', '.pop', '.plume-zw', '.cn-mini', '.lib-selbar', '.findbar', '.tablebar', '.selbar',
       '.ai-dock', '.style-pill', '.paint-pill', '.cn-fab', '.cn-cap', '.cell-bar', '#paint-btn', '.sec-bar-toggle', '.lib-act',
@@ -251,13 +284,18 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const shadowRing = (ctx, c, x, y, w, h, r) => {
       const bs = c.boxShadow; if (!bs || bs === 'none') return;
       for (const s of bs.split(/,(?![^(]*\))/)) {
-        if (/inset/.test(s)) continue;
+        const ins = /inset/.test(s);
         const col = (/(rgba?\([^)]*\)|color\([^)]*\)|#[0-9a-f]+)/i.exec(s) || [])[1];
         const nums = s.replace(/(rgba?\([^)]*\)|color\([^)]*\)|#[0-9a-f]+)/ig, '').trim().split(/\s+/).map(parseFloat);
         if (!col || transparent(col) || nums.length < 4) continue;
         const [ox, oy, blur, spread] = nums;
         if (blur > 0.5 || !(spread > 0)) continue;  // ombres floues : le verre a les siennes
-        ctx.fillStyle = col; rrect(ctx, x + ox - spread, y + oy - spread, w + 2 * spread, h + 2 * spread, r + spread); ctx.fill();
+        // anneau (contour) : seulement la bande de l'ombre, jamais un aplat sous le bouton
+        const rr = (X, Y, W, H, R) => { if (ctx.roundRect) ctx.roundRect(X, Y, W, H, Math.max(0, R)); else ctx.rect(X, Y, W, H); };
+        ctx.beginPath();
+        if (ins) { rr(x, y, w, h, r); rr(x + spread, y + spread, w - 2 * spread, h - 2 * spread, r - spread); }
+        else { rr(x + ox - spread, y + oy - spread, w + 2 * spread, h + 2 * spread, r + spread); rr(x + ox, y + oy, w, h, r); }
+        ctx.fillStyle = col; ctx.fill('evenodd');
       }
     };
     const clipPath = (ctx, c, x, y, w, h) => {
@@ -309,7 +347,6 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       ops.push({ t: 'save', a });
       if (c.clipPath && c.clipPath !== 'none' && !(el.parentElement && el.parentElement.classList.contains('lg-seg'))) ops.push({ t: 'clippath', cp: c.clipPath, x, y, w, h });
       if (vis && !isRoot) {
-        if (c.boxShadow && c.boxShadow !== 'none') ops.push({ t: 'ring', bs: c.boxShadow, x, y, w, h, r: rad });
         const mask = c.webkitMaskImage || c.maskImage;
         const mu = mask && mask !== 'none' && /url\(["']?(.*?)["']?\)\s*$/.exec(mask);
         const bg = c.backgroundColor, bgi = c.backgroundImage;
@@ -323,6 +360,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         }
         const bw = parseFloat(c.borderTopWidth) || 0;
         if (bw > 0 && c.borderTopStyle !== 'none' && !transparent(c.borderTopColor)) ops.push({ t: 'stroke', c: c.borderTopColor, lw: bw, x, y, w, h, r: rad });
+        if (c.boxShadow && c.boxShadow !== 'none') ops.push({ t: 'ring', bs: c.boxShadow, x, y, w, h, r: rad });
         for (const ps of ['::before', '::after']) {
           const p = getComputedStyle(el, ps);
           if (p.content === 'none' || p.display === 'none' || p.position !== 'absolute') continue;
@@ -330,7 +368,10 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           if (!(pw > 0 && ph > 0) || isNaN(pl) || isNaN(pt) || pa < .01) continue;
           const px = x + (parseFloat(c.borderLeftWidth) || 0) + pl, py = y + (parseFloat(c.borderTopWidth) || 0) + pt, pr = radiusOf(p, pw, ph);
           ops.push({ t: 'save', a: pa });
-          if (!transparent(p.backgroundColor)) ops.push({ t: 'fill', c: p.backgroundColor, x: px, y: py, w: pw, h: ph, r: pr });
+          const pm = /url\(["']?(.*?)["']?\)/.exec(p.webkitMaskImage || p.maskImage || '');
+          if (pm) { if (!transparent(p.backgroundColor)) ops.push({ t: 'mask', src: pm[1], x: px, y: py, w: pw, h: ph, fill: p.backgroundColor, grad: null }); }
+          else if (!transparent(p.backgroundColor)) ops.push({ t: 'fill', c: p.backgroundColor, x: px, y: py, w: pw, h: ph, r: pr });
+          if (p.boxShadow && p.boxShadow !== 'none') ops.push({ t: 'ring', bs: p.boxShadow, x: px, y: py, w: pw, h: ph, r: pr });
           const pbw = parseFloat(p.borderTopWidth) || 0;
           if (pbw > 0 && p.borderTopStyle !== 'none' && !transparent(p.borderTopColor)) ops.push({ t: 'stroke', c: p.borderTopColor, lw: pbw, x: px, y: py, w: pw, h: ph, r: pr });
           ops.push({ t: 'restore' });
@@ -442,9 +483,10 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       const txt = on && [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim());
       if (txt !== e.classList.contains('ng-txt')) e.classList.toggle('ng-txt', txt);
     };
-    const release = e => { e.classList.remove('ng-on', 'ng-txt'); hideMarks(e, false); for (const x of e.querySelectorAll('[data-ngh]')) x.removeAttribute('data-ngh'); const s = st.get(e); if (s) { s.ok = false; s.dirty = true; } };
+    const release = e => { e.classList.remove('ng-on', 'ng-txt'); hideMarks(e, false); for (const x of e.querySelectorAll('[data-ngh]')) x.removeAttribute('data-ngh'); const s = st.get(e); if (s) { s.ok = false; s.dirty = true; s.gen = (s.gen || 0) + 1; } };
     const paint = async (e, s, w, h) => {
       s.busy = true; s.dirty = false;
+      const g0 = s.gen || 0;   // relâchée pendant le dessin : l'image d'avant ne doit plus cacher la page
       try {
         // lecture synchrone, contenu montré le temps de lire ses vrais styles (aucun dessin à l'écran entre les deux)
         const was = e.classList.contains('ng-on');
@@ -453,7 +495,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         try { readEl(ops, e, 1, holes, true, r.left, r.top); } finally { e.classList.remove('ng-paint'); }
         // rien n'a changé dans ce qui se voit (même textes, couleurs, places) : on garde l'image, aucun travail
         const sig = w.toFixed(1) + 'x' + h.toFixed(1) + JSON.stringify(ops.map(o => o.x == null ? o : { ...o, x: Math.round((o.x - r.left) * 4), y: Math.round((o.y - r.top) * 4) }), (key, v) => v instanceof Element ? (v.currentSrc || v.tagName) : v) + JSON.stringify(holes);
-        if (s.ok && sig === s.sig) { s.holes = holes; return; }
+        if (s.ok && sig === s.sig) { s.holes = holes; if (!e.classList.contains('ng-on')) { e.classList.add('ng-on'); hideMarks(e, true); } return; }
         const k = w * h > 30000 ? Math.min(2, DPR()) : DPR(), cv = document.createElement('canvas');   // grands menus : image plus légère
         cv.width = Math.max(1, Math.ceil(w * k)); cv.height = Math.max(1, Math.ceil(h * k));
         const ctx = cv.getContext('2d'); ctx.scale(k, k);
@@ -463,6 +505,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         const toB64 = c => new Promise(res => c.toBlob(bl => { if (!bl) return res(null); const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(null); fr.readAsDataURL(bl); }, 'image/png'));
         const url = await toB64(cv);
         if (!url) throw new Error('encode');
+        if ((s.gen || 0) !== g0) { s.dirty = true; return; }
         // choix glissants : même image en couleur d'accent, que l'app montre seulement dans la bulle
         let url2 = null;
         const th = e.querySelector('.lg-thumb');
@@ -475,11 +518,12 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           await render(x2, ops.filter(o => !/^(fill|grad|stroke|ring)$/.test(o.t)), r.left, r.top, k);
           x2.setTransform(1, 0, 0, 1, 0, 0); x2.globalCompositeOperation = 'source-in'; x2.fillStyle = ac; x2.fillRect(0, 0, c2.width, c2.height);
           url2 = await toB64(c2);
+          if ((s.gen || 0) !== g0) { s.dirty = true; return; }
         }
         s.v = ++ver; s.w = w; s.h = h; s.holes = holes; s.ok = true; s.sig = sig;
         s.lw = e.offsetWidth || w; s.lh = e.offsetHeight || h; s.ps = w / s.lw;
         H.plumeGlassImg.postMessage({ id: idOf(e), v: s.v, png: url.slice(url.indexOf(',') + 1), png2: url2 ? url2.slice(url2.indexOf(',') + 1) : '' });
-        if (!was) e.classList.add('ng-on');
+        e.classList.add('ng-on');
         hideMarks(e, true);
         s.hideAt = 0;
         // couleurs encore en transition au premier dessin (ouverture de menu, changement de section) : on redessine
@@ -493,7 +537,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 
     // Ce qui ne change qu'avec la page (liste des bulles, parents qui coupent ou s'effacent) est lu une fois par
     // changement (epoch) ; à chaque image on ne relit que les positions : le défilement reste fluide.
-    let epoch = 1, cEpoch = 0, cands = [], frameN = 0, lastRebuild = -1e9;
+    let epoch = 1, cEpoch = 0, cands = [], frameN = 0, lastRebuild = -1e9, urgent = false;
     const GLUE = true;   // false = verre de l'app aussi sur ce qui défile (léger décalage pendant le défilement)
     const bump = () => { epoch++; };
     const animated = s => (s.animationName && s.animationName !== 'none') ||
@@ -531,7 +575,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       const out = [], seen = new Set();
       frameN++;
       const nowT = performance.now();
-      const fresh = cEpoch !== epoch && nowT - lastRebuild > 120;
+      const fresh = cEpoch !== epoch && (urgent || nowT - lastRebuild > 120);   // menu qui s'ouvre : tout de suite
+      if (fresh) urgent = false;
       if (fresh) { lastRebuild = nowT; rebuild(); } else if (cEpoch !== epoch) kick(150);
       if (!(vv && vv.scale > 1.02)) for (const cd of cands) {
         const e = cd.e;
@@ -656,6 +701,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           if (tg.nodeType === 1 && (tg.classList.contains('lg-thumb') || tg.closest('.lg-tint,.lgr') ||
               (m.attributeName === 'style' && tg.closest('.lg-seg')) || (m.attributeName === 'class' && tg.classList.contains('lg-seg')))) continue;
           bump();
+          if (tg.nodeType === 1 && (tg.id === 'pop' || (tg.closest && tg.closest('#pop,.pop')))) urgent = true;
           const bb = bubbleOf(m.target);
           if (bb) dirty(bb);
           else if (m.type === 'attributes') { let any = false; for (const e of live) if (m.target.contains(e)) { dirty(e); any = true; } if (any) settleAll(); }   // ancêtre (thème, section…)
@@ -669,8 +715,9 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         if (recs.some(m => m.attributeName === 'data-section')) {
           for (const e of live) if (e.closest('#library')) { const s = st.get(e); if (s) { s.ok = false; s.sig = null; s.dirty = true; s.hideAt = performance.now(); } }
         }
+        if (recs.every(m => m.oldValue === document.documentElement.getAttribute(m.attributeName))) return;   // même valeur réécrite
         bump(); markAll(); kick(700); settleAll();
-      }).observe(document.documentElement, { attributes: true });
+      }).observe(document.documentElement, { attributes: true, attributeOldValue: true });
       // Mac : la page défile elle-même, dans le même instant que le verre (le défilement « en parallèle » de WebKit
       // allait plus vite que la position envoyée à l'app : les bulles semblaient décrocher). Les événements de
       // la molette/du trackpad portent déjà l'élan, le défilement garde donc son inertie.
@@ -697,7 +744,11 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       for (const ev of ['transitionrun', 'transitionend', 'animationstart', 'animationend']) addEventListener(ev, e => { if (segAnim(e.target)) { kick(400); return; } bump(); dirtyFrom(e.target); kick(900); }, true);
       // état appuyé (:active) et survol : pas de mutation, on redessine la bulle touchée
       // (pas au simple survol de la souris : ce serait un dessin à chaque mouvement)
-      const press = e => { pressUntil = performance.now() + 400; bump(); dirtyFrom(e.target); kick(400); setTimeout(() => { dirtyFrom(e.target); kick(300); }, 180); };
+      const press = e => {
+        const t = e.target && e.target.nodeType === 1 ? e.target : null;
+        const inB = !!(t && t.closest && t.closest(GSEL));
+        if (!inB && (e.pointerType === 'pen' || (/^key/.test(e.type) && !e.metaKey && !e.ctrlKey))) return;   // trait au stylet, frappe : rien à redessiner
+        pressUntil = performance.now() + 400; if (inB || /^focus/.test(e.type)) bump(); dirtyFrom(e.target); kick(400); setTimeout(() => { dirtyFrom(e.target); kick(300); }, 180); };
       for (const ev of ['pointerdown', 'pointerup', 'pointercancel', 'keydown', 'keyup', 'focusin', 'focusout']) addEventListener(ev, press, true);
       if (matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { bump(); markAll(); kick(800); });
       kick(1500);
