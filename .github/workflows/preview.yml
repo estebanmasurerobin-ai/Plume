@@ -39,7 +39,7 @@ jobs:
           # pour voir si l'arrière bouge bien dans le verre
           for glass in transparent mi opaque; do
             G=$glass; [ "$glass" = transparent ] && G=""
-            JS='document.documentElement.dataset.glass="'$G'";__plumeSection("carnets");const w=t=>new Promise(r=>setTimeout(r,t)),q=s=>[...document.querySelectorAll(s)].find(e=>e.offsetWidth);(async()=>{await w(900);q(".lib-act[data-cn=new]").click();await w(1200);q(".cn-ok").click();await w(1500);const s=q(".cn-scroll");let t=0;setInterval(()=>{t+=.05;s.scrollTop=120+100*Math.sin(t)},16)})()'
+            JS='document.documentElement.dataset.glass="'$G'";__plumeSection("carnets");const w=t=>new Promise(r=>setTimeout(r,t)),q=s=>[...document.querySelectorAll(s)].find(e=>e.offsetWidth);(async()=>{await w(900);q(".lib-act[data-cn=new]").click();await w(1200);q(".cn-ok").click();await w(1500);for(let k=0;k<5;k++){dispatchEvent(new KeyboardEvent("keydown",{key:"=",metaKey:true}));await w(250)}const s=q(".cn-scroll");let t=0;setInterval(()=>{t+=.05;s.scrollTop=420+350*Math.sin(t)},16)})()'
             xcrun simctl ui "$UDID" appearance dark
             xcrun simctl launch --terminate-running-process "$UDID" "$BID" -plumePreviewJS "$JS"
             sleep 15

@@ -134,6 +134,8 @@ struct GlassLayer: View {
 
     var body: some View {
         if #available(iOS 26.0, macOS 26.0, *) {
+            // (minWidth/minHeight 0 : une bulle plus large que l'écran n'élargit pas le calque, sinon toutes les bulles
+            // se décalaient vers la gauche sur l'iPhone)
             // Par étage (une bulle posée sur une autre est un étage au-dessus) : d'abord le verre de l'étage,
             // puis PAR-DESSUS les icônes et textes : jamais derrière le verre (sinon gris).
             ZStack(alignment: .topLeading) {
@@ -147,7 +149,7 @@ struct GlassLayer: View {
                             GlassPiece(item: it, tint: store.tint).equatable()
                         }
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
                     ZStack(alignment: .topLeading) {
                         Color.clear
                         ForEach(its) { it in
@@ -155,10 +157,10 @@ struct GlassLayer: View {
                             GlassIcons(item: it, imageVersion: entry?.v ?? 0, image: entry?.img, accent: entry?.accent).equatable()
                         }
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
