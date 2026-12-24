@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.5** (25 déc. 2026) — Nouveau logo : plume dorée sur fond bleu nuit, sur Mac, iPad et iPhone.
 - **1.4** (24 déc. 2026) — La barre qui contient les boutons est la même, et toujours visible, dans Documents, Code, Carnets et PDF ; sa transparence suit le réglage. Mac : pincer sur le trackpad zoome dans les carnets, PDF et tableaux blancs ; boutons à 16 px des bords en plein écran ; tirer une bulle ne fait plus défiler la page de côté.
 - **1.3** (24 déc. 2026) — Mode sombre : de nouveau le vrai verre d'Apple en direct, assombri par sa propre teinte. En réglage Transparente, on voit l'arrière au travers. Barre du haut assombrie elle aussi, avec une part de transparence, et plus d'ancien dessin figé derrière elle. Carnet et tableau blanc : seules les parties qui apparaissent sont redessinées, jusqu'à 120 images par seconde sur les écrans qui le permettent. iPhone : les boutons du carnet ne sont plus décalés vers la gauche.
 - **1.2** (24 déc. 2026) — Mode sombre : le verre est nettement assombri et reste lisible au-dessus d'une page blanche (outils, zoom, numéro de page). Une page blanche en haut de l'écran ne fait plus passer les boutons en clair. Outils du carnet et du PDF : même verre que les autres boutons. Tableau blanc : la carte suit le mouvement sans saccades.
