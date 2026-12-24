@@ -34,6 +34,10 @@ jobs:
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl status_bar "$UDID" override --time 9:41 || true
           mkdir -p shots
+          # premier lancement (simulateur froid) : capture à part, pour voir que la page arrive bien
+          xcrun simctl ui "$UDID" appearance dark
+          xcrun simctl launch "$UDID" "$BID"
+          for n in 1 2 3 4; do sleep 10; xcrun simctl io "$UDID" screenshot "shots/premier-$n.png"; done
           OPEN='const c=document.querySelector(".library .lib-card");if(c){for(const t of ["pointerdown","mousedown","pointerup","mouseup","click"])c.dispatchEvent(new (t.startsWith("pointer")?PointerEvent:MouseEvent)(t,{bubbles:true,cancelable:true,isPrimary:true}))}'
           # carnet ouvert (feuille blanche) qui défile sans arrêt : trois captures de suite par réglage d'opacité,
           # pour voir si l'arrière bouge bien dans le verre
