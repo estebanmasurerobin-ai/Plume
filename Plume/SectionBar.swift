@@ -36,13 +36,18 @@ struct SectionBar: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: model.barTop ? .top : .bottom)
-            .offset(y: model.barTop ? 4 : -lift(safe: geo.safeAreaInsets.bottom))
+            .offset(y: model.barTop ? model.barY - TopSectionBar.height / 2 - geo.safeAreaInsets.top : -lift(safe: geo.safeAreaInsets.bottom))
         }
         .ignoresSafeArea(.keyboard)
         .opacity(model.libOpen ? 1 : 0)
-        .offset(y: model.libOpen ? 0 : model.barTop ? -14 : 14)
+        // la barre latérale prend sa place : la barre s'efface d'un coup, et ne revient qu'une fois la place libre
+        .opacity(model.sideOpen ? 0 : 1)
+        .animation(model.sideOpen ? .easeOut(duration: 0.08) : .easeOut(duration: 0.16).delay(0.2), value: model.sideOpen)
+        // la barre du haut part vers la barre latérale quand celle-ci s'ouvre, et en revient
+        .offset(x: model.sideOpen ? -170 : 0, y: model.libOpen || model.sideOpen ? 0 : model.barTop ? -14 : 14)
         .allowsHitTesting(model.libOpen)
         .animation(.easeOut(duration: 0.22), value: model.libOpen)
+        .animation(.spring(response: 0.42, dampingFraction: 0.9), value: model.sideOpen)
         .environment(\.colorScheme, model.isDark ? .dark : .light)
     }
 
@@ -57,7 +62,7 @@ struct SectionBar: View {
     }
 
     /// Aperçus automatiques : -plumeOwnBar YES montre la barre de Plume (celle du Mac) sur iPhone
-    private static let ownBar = UserDefaults.standard.bool(forKey: "plumeOwnBar")
+    static let ownBar = UserDefaults.standard.bool(forKey: "plumeOwnBar")
 
     private func rubber(_ d: CGFloat) -> CGFloat { 28 * (1 - exp(-d / 45)) }
 
@@ -224,15 +229,28 @@ struct TopSectionBar: View {
     var body: some View {
         HStack(spacing: 0) {
             Button { model.runJS?("window.__plumeSideShow && window.__plumeSideShow()") } label: {
-                Image(systemName: "sidebar.left")
-                    .font(.system(size: 19, weight: .medium))
-                    .foregroundStyle(Color.primary)
+                SideSymbol()
                     .frame(width: Self.sideW, height: Self.inner)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Afficher la barre latérale")
+            #if os(iOS)
+            if #available(iOS 26.0, *), !SectionBar.ownBar {
+                AppleWords(model: model, labels: Self.labels, kinds: Self.kinds, widths: Self.widths)
+                    .frame(width: Self.total, height: Self.inner)
+            } else { sections }
+            #else
             sections
+            #endif
+            Button { model.runJS?("window.__plumeFind && window.__plumeFind()") } label: {
+                Image(systemName: "magnifyingglass").font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(Color.primary)
+                    .frame(width: Self.sideW, height: Self.inner)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Rechercher")
         }
         .padding(4)
         .background { Color.clear.modifier(GlassCapsule()) }
@@ -260,7 +278,7 @@ struct TopSectionBar: View {
                     .offset(x: rect.minX, y: rect.minY)
                 row(colored: false)
                     .mask(alignment: .topLeading) { HideBubble(rect: rect).fill(style: FillStyle(eoFill: true)) }
-                row(colored: true, grow: 1 + 0.05 * k)
+                row(colored: true, grow: 1 + 0.08 * k)
                     .modifier(BubbleLens(bubbles: [.init(rect: rect, strength: k)]))
                     .mask(alignment: .topLeading) { Capsule().frame(width: rect.width, height: rect.height).offset(x: rect.minX, y: rect.minY) }
                     .allowsHitTesting(false)
@@ -288,7 +306,7 @@ struct TopSectionBar: View {
             ForEach(0..<4, id: \.self) { i in
                 let on = Self.kinds[i] == model.libKind
                 Text(Self.labels[i])
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(size: 18, weight: on ? .semibold : .medium))
                     .lineLimit(1)
                     .fixedSize()
                     .foregroundStyle(colored ? (model.tabColors.indices.contains(i) ? model.tabColors[i] : Color.accentColor) : Color.primary)
@@ -317,42 +335,51 @@ struct RestOrGlassBubble: View {
                     Capsule().fill(Color.primary.opacity(0.14 * k))
                 }
             }
-            ZStack {
-                TrackDent(track: track, closed: true).fill(Color.primary.opacity(0.10))
-                TrackDent(track: track, closed: false).stroke(Color.primary.opacity(0.10), lineWidth: 2.5).blur(radius: 1.2)
-                TrackDent(track: track, closed: false).stroke(Color.white.opacity(0.45), lineWidth: 0.8)
-            }
-            .clipShape(Capsule())
-            .opacity(k)
+            TrackPocket(track: track).opacity(k)
         }
     }
 }
 
-/// Le creux : les deux bords de la barre, vus à travers la bulle, rentrent vers le centre (Apple dessine le sien dans
-/// sa barre d'onglets, mais un verre posé sur un autre verre ne montre pas ce bord : on le trace).
-/// closed : la bande entre le bord creusé et le bord de la bulle ; sinon seulement le trait.
-private struct TrackDent: Shape {
+/// Le creux de la bulle touchée, d'après la barre d'onglets d'Apple : en haut et en bas, le bord de la barre rentre
+/// dans la bulle ; au-delà on voit le fond de la page, avec un liseré clair et une fine frange de couleur.
+private struct TrackPocket: View {
+    let track: CGFloat
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        let dark = scheme == .dark
+        ZStack {
+            Pocket(track: track, closed: true).fill(dark ? Color.black.opacity(0.5) : Color.white.opacity(0.55)).blur(radius: 0.4)
+            Pocket(track: track, closed: false).stroke(Color.red.opacity(0.35), lineWidth: 0.7).offset(y: 0.6).blur(radius: 0.4)
+            Pocket(track: track, closed: false).stroke(Color.blue.opacity(0.4), lineWidth: 0.7).offset(y: -0.6).blur(radius: 0.4)
+            Pocket(track: track, closed: false).stroke(dark ? Color.white.opacity(0.35) : Color.black.opacity(0.16), lineWidth: 0.6)
+        }
+        .clipShape(Capsule())
+    }
+}
+private struct Pocket: Shape {
     let track: CGFloat
     let closed: Bool
     func path(in r: CGRect) -> Path {
         var p = Path()
-        let half = track / 2, rad = min(r.height, r.width) / 2
-        guard r.height > track + 1, rad > half else { return p }
-        let dent = min(6, track * 0.12)
-        let wall = rad - (rad * rad - half * half).squareRoot()   // où la paroi de la bulle croise le bord de la barre
-        let x0 = r.minX + wall, x1 = r.maxX - wall, run = min((x1 - x0) * 0.3, 24)
-        for s in [CGFloat(-1), 1] {
-            let y0 = r.midY + s * half, y1 = y0 - s * dent, out = s < 0 ? r.minY : r.maxY
-            p.move(to: CGPoint(x: x0, y: y0))
-            p.addCurve(to: CGPoint(x: x0 + run, y: y1), control1: CGPoint(x: x0 + run * 0.3, y: y1), control2: CGPoint(x: x0 + run * 0.6, y: y1))
-            p.addLine(to: CGPoint(x: x1 - run, y: y1))
-            p.addCurve(to: CGPoint(x: x1, y: y0), control1: CGPoint(x: x1 - run * 0.6, y: y1), control2: CGPoint(x: x1 - run * 0.3, y: y1))
-            if closed {
-                p.addLine(to: CGPoint(x: r.maxX, y: y0)); p.addLine(to: CGPoint(x: r.maxX, y: out))
-                p.addLine(to: CGPoint(x: r.minX, y: out)); p.addLine(to: CGPoint(x: r.minX, y: y0)); p.closeSubpath()
-            }
+        guard r.height > track + 1 else { return p }
+        let depth = min(r.height * 0.11, 9), half = r.width * 0.33, run = min(half * 0.5, 16)
+        for s in [CGFloat(1), -1] {
+            let edge = s > 0 ? r.minY : r.maxY, y = edge + s * depth
+            // fond plat, coins ronds qui remontent vers le bord de la bulle
+            p.move(to: CGPoint(x: r.midX - half - run, y: edge))
+            p.addCurve(to: CGPoint(x: r.midX - half + run * 0.4, y: y), control1: CGPoint(x: r.midX - half - run * 0.2, y: edge + s * depth * 0.35), control2: CGPoint(x: r.midX - half - run * 0.3, y: y))
+            p.addLine(to: CGPoint(x: r.midX + half - run * 0.4, y: y))
+            p.addCurve(to: CGPoint(x: r.midX + half + run, y: edge), control1: CGPoint(x: r.midX + half + run * 0.3, y: y), control2: CGPoint(x: r.midX + half + run * 0.2, y: edge + s * depth * 0.35))
+            if closed { p.closeSubpath() }
         }
         return p
+    }
+}
+
+/// Le bouton standard d'Apple pour la barre latérale : le même symbole dans la barre du haut et dans la barre latérale
+struct SideSymbol: View {
+    var body: some View {
+        Image(systemName: "sidebar.left").font(.system(size: 19, weight: .medium)).foregroundStyle(Color.primary)
     }
 }
 
@@ -539,6 +566,67 @@ private struct AppleSectionBar: UIViewRepresentable {
             guard k != model.libKind else { return }
             model.pick(kind: k)
         }
+    }
+}
+
+/// Les noms de la barre du haut (iPad) : le vrai sélecteur d'Apple, avec sa bulle et sa déformation, posé dans la
+/// capsule de verre. La couleur du nom suit la section qui se trouve sous le doigt.
+@available(iOS 26.0, *)
+private struct AppleWords: UIViewRepresentable {
+    @ObservedObject var model: PlumeModel
+    let labels: [String], kinds: [String], widths: [CGFloat]
+
+    final class Control: UISegmentedControl {
+        var colors: [UIColor] = [] { didSet { if colors != oldValue { shown = -1; paint(selectedSegmentIndex) } } }
+        var widths: [CGFloat] = []
+        private var shown = -1
+        func paint(_ i: Int) {
+            guard i != shown, colors.indices.contains(i) else { return }
+            shown = i
+            setTitleTextAttributes([.font: UIFont.systemFont(ofSize: 18, weight: .semibold), .foregroundColor: colors[i]], for: .selected)
+        }
+        private func follow(_ t: Set<UITouch>) {
+            guard let x = t.first?.location(in: self).x else { return }
+            var edge: CGFloat = 0, i = 0
+            for (n, w) in widths.enumerated() { i = n; edge += w; if x < edge { break } }
+            paint(i)
+        }
+        override func touchesMoved(_ t: Set<UITouch>, with e: UIEvent?) { super.touchesMoved(t, with: e); follow(t) }
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            // le fond gris du sélecteur disparaît : la capsule de verre est déjà sa barre
+            for v in subviews where v is UIImageView && v.frame.height >= bounds.height - 1 { v.alpha = 0 }
+        }
+    }
+
+    @MainActor final class Coordinator: NSObject {
+        let model: PlumeModel, kinds: [String]
+        init(_ m: PlumeModel, _ k: [String]) { model = m; kinds = k }
+        @objc func changed(_ c: Control) {
+            c.paint(c.selectedSegmentIndex)
+            let k = kinds[c.selectedSegmentIndex]
+            if k != model.libKind { model.pick(kind: k) }
+        }
+    }
+    func makeCoordinator() -> Coordinator { Coordinator(model, kinds) }
+
+    func makeUIView(context: Context) -> Control {
+        let c = Control(items: labels)
+        c.widths = widths
+        for (i, w) in widths.enumerated() { c.setWidth(w, forSegmentAt: i) }
+        c.backgroundColor = .clear
+        c.setTitleTextAttributes([.font: UIFont.systemFont(ofSize: 18, weight: .medium), .foregroundColor: UIColor.label], for: .normal)
+        c.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
+        return c
+    }
+    func sizeThatFits(_ p: ProposedViewSize, uiView: Control, context: Context) -> CGSize? {
+        CGSize(width: p.width ?? widths.reduce(0, +), height: p.height ?? TopSectionBar.height)
+    }
+    func updateUIView(_ c: Control, context: Context) {
+        let style: UIUserInterfaceStyle = model.isDark ? .dark : .light
+        if c.overrideUserInterfaceStyle != style { c.overrideUserInterfaceStyle = style }
+        c.colors = model.tabColors.map { UIColor($0) }
+        if let i = kinds.firstIndex(of: model.libKind), c.selectedSegmentIndex != i { c.selectedSegmentIndex = i; c.paint(i) }
     }
 }
 #endif

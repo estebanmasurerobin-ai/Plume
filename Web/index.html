@@ -6297,7 +6297,7 @@ function syncBarHeight(){
   else { R.setProperty('--bar-h', h + 'px'); R.setProperty('--bar-hb', '0px'); }
 }
 barBottom.addEventListener?.('change', () => { syncBarHeight(); placeSoon?.(); });
-new ResizeObserver(syncBarHeight).observe(barEl);
+new ResizeObserver(syncBarHeight).observe(barEl, { box: 'border-box' }); // marge de l'heure comprise : sinon la flèche se pose sur le bouton ⋯
 function placeBar(){
   // On ne recale la barre que lorsque le clavier occupe vraiment l'écran : pendant l'effet
   // d'élastique en bout de document, Safari fait aussi varier offsetTop, et la barre suivait.
@@ -14012,7 +14012,7 @@ const plumeSync = (() => {
 
   // ---------- état, visible dans le menu Apparence ----------
   const LABELS = { off: 'Désactivée ici (ouvre Plume dans Claude, connecté à ton compte)', sync: 'Envoi en cours…', wait: 'En attente, nouvel essai dans un instant', ok: 'À jour sur tous tes appareils', error: 'Erreur', start: 'Connexion…' };
-  function setState(s){ state = s; document.documentElement.dataset.sync = s; const el = document.querySelector('.look-sync'); if (el) el.textContent = label(); }
+  function setState(s){ state = s; document.documentElement.dataset.sync = s; const h = [...document.querySelectorAll('.mh')].find(x => x.textContent.trim() === 'Synchronisation'), el = h && h.nextElementSibling; if (el && el.classList.contains('look-sync')) el.textContent = label(); }
   const label = () => LABELS[state] + (state === 'error' && lastErr ? ' : ' + lastErr : '');
   function stop(){ try { unsub && unsub(); } catch(e) {} unsub = null; db = null; setState('off'); }
 

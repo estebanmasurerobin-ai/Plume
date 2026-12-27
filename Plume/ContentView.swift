@@ -12,6 +12,10 @@ final class PlumeModel: ObservableObject {
     @Published var libKind = "docs"
     /// iPad, barre latérale masquée : la barre des sections est en haut de l'écran
     @Published var barTop = false
+    /// Milieu de la barre du haut, depuis le haut de la page
+    @Published var barY: CGFloat = 61
+    /// Barre latérale ouverte : la barre du haut part vers elle
+    @Published var sideOpen = false
     /// Choix fait dans la barre, que la page n'a pas encore confirmé : ses messages en retard ne ramènent pas
     /// la bulle en arrière quand on change vite de section.
     private var pickedKind: (kind: String, until: Date)?
@@ -92,7 +96,7 @@ struct ContentView: View {
                 .ignoresSafeArea()
             #endif
             // Vrai Liquid Glass d'Apple sur toutes les bulles de la page (barres, menus, accueil)
-            GlassLayer(store: model.glass)
+            GlassLayer(store: model.glass, runJS: { model.runJS?($0) })
                 .environment(\.colorScheme, model.isDark ? .dark : .light)
             // Barre des sections : vrai Liquid Glass d'Apple, par-dessus la page
             SectionBar(model: model)
