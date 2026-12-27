@@ -4,9 +4,12 @@ name: Bulle
 # (barre d'Apple sur iPhone et iPad, puis barre dessinée par Plume, celle du Mac).
 on:
   workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: [Plume/SectionBar.swift, Plume/GlassLayer.swift, Plume/Lens.metal, .github/workflows/bulle.yml]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   bulle:
