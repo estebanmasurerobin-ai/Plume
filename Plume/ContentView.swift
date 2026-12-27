@@ -10,6 +10,21 @@ final class PlumeModel: ObservableObject {
     /// Barre des sections native : visible, section choisie, couleurs (PDF, Documents, Code, Carnets)
     @Published var libOpen = false
     @Published var libKind = "docs"
+    /// Choix fait dans la barre, que la page n'a pas encore confirmé : ses messages en retard ne ramènent pas
+    /// la bulle en arrière quand on change vite de section.
+    private var pickedKind: (kind: String, until: Date)?
+    func pick(kind: String) {
+        pickedKind = (kind, Date().addingTimeInterval(1))
+        libKind = kind
+        runJS?("window.__plumeSection && window.__plumeSection('\(kind)')")
+    }
+    func pageSays(kind: String) {
+        if let p = pickedKind {
+            if kind != p.kind && Date() < p.until { return }
+            pickedKind = nil
+        }
+        if libKind != kind { libKind = kind }
+    }
     @Published var tabColors: [Color] = [.red, .orange, .green, .cyan]
     /// Bulles en verre de la page, sur lesquelles l'app pose le vrai Liquid Glass (GlassLayer)
     /// (objet à part : ses mises à jour, jusqu'à 60 par seconde, ne redessinent ni la page ni la barre des sections)

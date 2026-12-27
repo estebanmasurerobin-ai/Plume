@@ -277,12 +277,25 @@ private struct GlassIcons: View, Equatable {
 
 /// Les bulles des choix glissants (inside) ou tout sauf elles
 private struct ThumbMask: Shape {
-    let thumbs: [GlassItem.Thumb]
+    private var rects: BubbleValues   // [x, y, largeur, hauteur] de chaque bulle
     let inside: Bool
+    init(thumbs: [GlassItem.Thumb], inside: Bool) {
+        rects = BubbleValues(thumbs.flatMap { t -> [CGFloat] in
+            let r = GlassIcons.innerRect(t)
+            return [r.minX, r.minY, r.width, r.height]
+        })
+        self.inside = inside
+    }
+    /// La découpe grossit en même temps que la bulle, pas d'un coup avant elle
+    var animatableData: BubbleValues {
+        get { rects }
+        set { rects = newValue }
+    }
     func path(in rect: CGRect) -> Path {
         var p = inside ? Path() : Path(rect.insetBy(dx: -300, dy: -300))
-        for t in thumbs {
-            let r = GlassIcons.innerRect(t)
+        let v = rects.v
+        for i in stride(from: 0, to: v.count - 3, by: 4) {
+            let r = CGRect(x: v[i], y: v[i + 1], width: max(0, v[i + 2]), height: max(0, v[i + 3]))
             p.addPath(Path(roundedRect: r, cornerRadius: r.height / 2, style: .continuous))
         }
         return p
@@ -364,24 +377,45 @@ struct GlassRing: Shape {
 
 /// Sous-bulle invisible : la lentille qui déforme icônes et lettres près du bord des bulles (shader Lens.metal).
 /// Elle n'a ni couleur ni contour ; le centre reste net. `strength` 0 = au repos, 1 = bulle touchée.
-struct BubbleLens: ViewModifier {
+struct BubbleLens: ViewModifier, Animatable {
     struct Bubble { var rect: CGRect; var strength: CGFloat }
-    var bubbles: [Bubble]
+    private var values: BubbleValues   // [x, y, largeur, hauteur, force] de chaque bulle
     private static let pad: CGFloat = 24   // la bulle dépasse de la rangée : la déformation aussi
 
-    func body(content: Content) -> some View {
-        if bubbles.contains(where: { $0.strength > 0.01 }) {
-            let b = bubbles.flatMap { b in
-                [Float(b.rect.minX + Self.pad), Float(b.rect.minY + Self.pad), Float(b.rect.width), Float(b.rect.height), Float(min(1, max(0, b.strength)))]
-            }
-            content
-                .padding(Self.pad)
-                .layerEffect(ShaderLibrary.plumeBubble(.floatArray(b)), maxSampleOffset: CGSize(width: 20, height: 20))
-                .padding(-Self.pad)
-        } else {
-            content
-        }
+    init(bubbles: [Bubble]) {
+        values = BubbleValues(bubbles.flatMap { b in
+            [b.rect.minX + Self.pad, b.rect.minY + Self.pad, b.rect.width, b.rect.height, b.strength]
+        })
     }
+    var animatableData: BubbleValues {
+        get { values }
+        set { values = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let v = values.v
+        // Au repos l'effet est éteint, sans changer de vue : rien n'est recréé au moment où on touche la bulle.
+        let on = stride(from: 4, to: v.count, by: 5).contains { v[$0] > 0.01 }
+        content
+            .padding(Self.pad)
+            .layerEffect(ShaderLibrary.plumeBubble(.floatArray(v.enumerated().map { i, x in Float(i % 5 == 4 ? min(1, max(0, x)) : x) })),
+                         maxSampleOffset: CGSize(width: 20, height: 20), isEnabled: on)
+            .padding(-Self.pad)
+    }
+}
+
+/// Liste de nombres que SwiftUI sait animer (positions et forces des bulles)
+struct BubbleValues: VectorArithmetic {
+    var v: [CGFloat]
+    init(_ v: [CGFloat]) { self.v = v }
+    static var zero: BubbleValues { .init([]) }
+    private static func merge(_ a: BubbleValues, _ b: BubbleValues, _ f: (CGFloat, CGFloat) -> CGFloat) -> BubbleValues {
+        .init((0..<max(a.v.count, b.v.count)).map { f($0 < a.v.count ? a.v[$0] : 0, $0 < b.v.count ? b.v[$0] : 0) })
+    }
+    static func + (a: BubbleValues, b: BubbleValues) -> BubbleValues { merge(a, b, +) }
+    static func - (a: BubbleValues, b: BubbleValues) -> BubbleValues { merge(a, b, -) }
+    mutating func scale(by k: Double) { for i in v.indices { v[i] *= CGFloat(k) } }
+    var magnitudeSquared: Double { v.reduce(0) { $0 + Double($1 * $1) } }
 }
 
 /// Bulle d'un choix glissant : exactement celle de la barre du bas (gris discret au repos ; touchée,

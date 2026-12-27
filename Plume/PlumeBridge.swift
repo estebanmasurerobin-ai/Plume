@@ -142,7 +142,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
                 let open = body["open"] as? Bool ?? false
                 let kind = body["kind"] as? String ?? m.libKind
                 if m.libOpen != open { m.libOpen = open }
-                if m.libKind != kind { m.libKind = kind }
+                m.pageSays(kind: kind)
                 if let cols = body["cols"] as? [String] {
                     let cs = cols.compactMap { PlumeModel.color(css: $0) }
                     if cs.count == 4 && cs != m.tabColors { m.tabColors = cs }

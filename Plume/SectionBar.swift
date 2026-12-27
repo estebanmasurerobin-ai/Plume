@@ -124,9 +124,8 @@ struct SectionBar: View {
                     let k = Self.kinds[target]
                     let changed = k != model.libKind
                     drag = nil
-                    model.libKind = k
                     startKind = nil
-                    if changed { model.runJS?("window.__plumeSection && window.__plumeSection('\(k)')") }
+                    if changed { model.pick(kind: k) }
                 }
         )
         .accessibilityElement(children: .contain)
@@ -364,8 +363,7 @@ private struct AppleSectionBar: UIViewRepresentable {
             guard Self.kinds.indices.contains(item.tag) else { return }
             let k = Self.kinds[item.tag]
             guard k != model.libKind else { return }
-            model.libKind = k
-            model.runJS?("window.__plumeSection && window.__plumeSection('\(k)')")
+            model.pick(kind: k)
         }
     }
 }
