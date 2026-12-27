@@ -46,7 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
-- **1.12** (27 déc. 2026) — Barre des sections sur iPhone et iPad : ce qui passe sous la bulle prend la couleur de sa propre section (PDF rouge, Documents orange, Code vert, Carnets bleu), coupée au bord de la bulle, même entre deux sections.
+- **1.12** (27 déc. 2026) — Barre des sections sur iPhone et iPad : ce qui passe sous la bulle prend la couleur de sa propre section (PDF rouge, Documents orange, Code vert, Carnets bleu), coupée au bord de la bulle, même entre deux sections. Sur Mac et dans les menus, la couleur des icônes ne coule plus vers le haut de la bulle.
 - **1.11** (27 déc. 2026) — Un dossier ouvert montre tous ses fichiers ensemble (PDF, documents, code et carnets), sur la page et dans la barre latérale, quelle que soit la catégorie d'où l'on vient. Dans un dossier, les Réglages proposent le tri par catégorie (celle en cours en premier) ou par date de création, de modification, titre ou taille. Sélectionner, déplacer et supprimer marchent sur des fichiers de types différents.
 - **1.10** (27 déc. 2026) — Vérification complète : titre des dossiers sur une ligne (les réglages restent accessibles sur iPhone), grille des dossiers à noms longs, recherche depuis le début, recherche du code sous la barre d'outils, plan plus fluide au trackpad avec son titre fixe.
 - **1.9** (27 déc. 2026) — Verre partout : boutons de l'accueil, recherche, barre latérale, plans et grands menus qui défilent utilisent aussi le verre d'Apple. Les boutons de l'accueil restent épinglés sous le titre ; ce qui défile avec la page (dossiers, ⋯ des fichiers) reste à plat.

@@ -27,7 +27,9 @@ using namespace metal;
         float band = min(14.0, half_.y * 0.4);
         float t = clamp(1.0 + d / band, 0.0, 1.0);
         if (t <= 0) return layer.sample(p);
-        float s = band * 1.15 * k * (1.0 - sqrt(max(0.0, 1.0 - t * t)));
+        // vers le haut, l'effet s'efface : sinon la couleur d'une icône coule jusqu'au bord supérieur de la bulle
+        float top = 1.0 - 0.9 * clamp(-n.y * 1.5, 0.0, 1.0);
+        float s = band * 1.15 * k * top * (1.0 - sqrt(max(0.0, 1.0 - t * t)));
         half4 cr = layer.sample(p - n * s * 1.14);
         half4 cg = layer.sample(p - n * s);
         half4 cb = layer.sample(p - n * s * 0.86);
