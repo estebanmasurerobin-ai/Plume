@@ -107,6 +107,13 @@ final class PlumeSchemeHandler: NSObject, WKURLSchemeHandler {
         ] {
             if let r = html.range(of: old) { html.replaceSubrange(r, with: new) }
         }
+        // Barre latérale de la bibliothèque (iPad, Mac) : la page donne ses sections et ses dossiers à l'app
+        for (old, new) in [
+            ("$('#lib-title').addEventListener('click', e => { const g = ", "window.__plumeLibNav = { kind: () => libKind, folder: () => libFolder, folders: () => folders, go: id => { libFolder = id || null; libQ.value = ''; renderLibrary(); libBody.scrollTop = 0; }, count: (k, f) => { const l = k === 'docs' ? docs : k === 'code' ? codeList() : cnList().filter(c => (c.kind === 'pdf') === (k === 'pdf')); if (!f) return l.length; const under = new Set([f]); let n = -1; while (n !== under.size) { n = under.size; folders.forEach(x => { if (under.has(x.parent)) under.add(x.id); }); } return l.filter(x => under.has(x.folder)).length; } };\n$('#lib-title').addEventListener('click', e => { const g = "),
+            ("try { applyCovers(); } catch(e) {} libSelPaint(); }", "try { applyCovers(); } catch(e) {} libSelPaint(); window.__plumeLibDrawn?.(); }")
+        ] {
+            if let r = html.range(of: old) { html.replaceSubrange(r, with: new) }
+        }
         // Carte du tableau blanc : pendant un zoom ou un déplacement, son image est seulement déplacée et agrandie ;
         // tous les traits ne sont redessinés qu'une fois le geste fini (avant : à chaque image)
         let miniOld = "if (full || moved) { const d = Math.min(2, devicePixelRatio || 1);"

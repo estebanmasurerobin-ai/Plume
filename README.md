@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.7** (27 déc. 2026) — iPad et Mac : barre latérale dans la bibliothèque, avec les sections et les dossiers à gauche et les fichiers à droite. Un bouton la masque ; la barre du bas revient alors. L'iPhone garde sa barre du bas.
 - **1.6** (27 déc. 2026) — Bulle Liquid Glass refaite d'après celle d'Apple. iPhone et iPad : la barre des sections est la vraie barre d'onglets d'Apple. Mac et choix glissants : une sous-bulle invisible déforme icônes et lettres tout autour du bord, le centre reste net.
 - **1.5** (25 déc. 2026) — Nouveau logo : plume dorée sur fond bleu nuit, sur Mac, iPad et iPhone.
 - **1.4** (24 déc. 2026) — La barre qui contient les boutons est la même, et toujours visible, dans Documents, Code, Carnets et PDF ; sa transparence suit le réglage. Mac : pincer sur le trackpad zoome dans les carnets, PDF et tableaux blancs ; boutons à 16 px des bords en plein écran ; tirer une bulle ne fait plus défiler la page de côté.
