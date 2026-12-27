@@ -14012,7 +14012,7 @@ const plumeSync = (() => {
 
   // ---------- état, visible dans le menu Apparence ----------
   const LABELS = { off: 'Désactivée ici (ouvre Plume dans Claude, connecté à ton compte)', sync: 'Envoi en cours…', wait: 'En attente, nouvel essai dans un instant', ok: 'À jour sur tous tes appareils', error: 'Erreur', start: 'Connexion…' };
-  function setState(s){ state = s; document.documentElement.dataset.sync = s; const el = document.querySelector('.look-sync'); if (el) el.textContent = label(); }
+  function setState(s){ state = s; document.documentElement.dataset.sync = s; const h = [...document.querySelectorAll('.mh')].find(x => x.textContent.trim() === 'Synchronisation'), el = h && h.nextElementSibling; if (el && el.classList.contains('look-sync')) el.textContent = label(); }
   const label = () => LABELS[state] + (state === 'error' && lastErr ? ' : ' + lastErr : '');
   function stop(){ try { unsub && unsub(); } catch(e) {} unsub = null; db = null; setState('off'); }
 

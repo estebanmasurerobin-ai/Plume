@@ -26,6 +26,7 @@ struct GlassItem: Identifiable, Equatable {
     let kind: Int             // 1 = menu, 2 = barre latérale : l'app anime leur arrivée et leur départ
     var menu: Bool { kind == 1 }   // menu : toujours assez opaque pour qu'on lise ses lignes
     let anchor: UnitPoint     // d'où sort le menu (le bouton touché), dans la bulle
+    let sideButton: CGPoint?  // milieu du bouton standard d'Apple, dans la barre latérale
     let segs: [Seg]           // choix glissants d'un menu, tenus par le vrai sélecteur d'Apple
     let tracks: [Track]       // barres des choix glissants posés dans un menu : en verre, sous la bulle
     let thumbs: [Thumb]       // bulles des choix glissants, dessinées par l'app (comme la barre du bas)
@@ -73,6 +74,7 @@ struct GlassItem: Identifiable, Equatable {
         head = CGFloat(n("fh") ?? 0)
         kind = Int(n("m") ?? 0)
         anchor = UnitPoint(x: n("ax") ?? 0.5, y: n("ay") ?? 0)
+        sideButton = (d["sb"] as? [NSNumber]).flatMap { $0.count == 2 ? CGPoint(x: $0[0].doubleValue, y: $0[1].doubleValue) : nil }
         segs = (d["sg"] as? [[String: Any]] ?? []).compactMap(Seg.init)
         tracks = (d["tk"] as? [[NSNumber]] ?? []).compactMap { a in
             a.count >= 5 ? Track(rect: CGRect(x: a[0].doubleValue, y: a[1].doubleValue, width: a[2].doubleValue, height: a[3].doubleValue),
@@ -242,7 +244,7 @@ extension GlassItem {
             Entrance(scale: s, anchor: anchor, origin: rect.origin, slide: dx, opacity: o)
         }
         switch kind {
-        case 1: return .modifier(active: at(0.6, 0, 0), identity: at(1, 0, 1))
+        case 1: return .modifier(active: at(0.86, 0, 0), identity: at(1, 0, 1))
         case 2: return .modifier(active: at(1, -(rect.maxX + 24), 0.4), identity: at(1, 0, 1))
         default: return .identity
         }
@@ -392,7 +394,7 @@ private struct GlassIcons: View, Equatable {
                         .offset(x: t.rect.minX, y: t.rect.minY)
                 }
                 if item.thumbs.isEmpty {
-                    picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
+                    picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height).animation(nil, value: sz)
                 } else {
                     // 1. Au repos : fond gris discret. Touchée : il laisse place à la goutte de verre.
                     ForEach(item.thumbs.indices, id: \.self) { i in
@@ -402,11 +404,11 @@ private struct GlassIcons: View, Equatable {
                             .offset(x: r.minX, y: r.minY)
                     }
                     // 2. Icônes et textes normaux hors de la bulle, colorés dedans (petite bulle grise d'origine)
-                    picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
+                    picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height).animation(nil, value: sz)
                         .mask(alignment: .topLeading) { ThumbMask(thumbs: item.thumbs, inside: false).fill(style: FillStyle(eoFill: true)) }
                     // 4. Centre de la bulle : net, en couleur
                     if let ac = accent {
-                        picture(ac).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
+                        picture(ac).resizable().interpolation(.high).frame(width: sz.width, height: sz.height).animation(nil, value: sz)
                             .modifier(BubbleLens(bubbles: item.thumbs.map { .init(rect: Self.bubbleRect($0), strength: $0.hold ? 1 : 0) }))
                             .mask(alignment: .topLeading) { ThumbMask(thumbs: item.thumbs, inside: true).fill() }
                     }
@@ -422,9 +424,14 @@ private struct GlassIcons: View, Equatable {
         .mask(alignment: .topLeading) { Below(top: item.scroll == nil ? nil : item.head) }
         .overlay(alignment: .topLeading) {
             if item.scroll != nil, item.head > 0, item.version >= 0, let im = image {
-                picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
+                picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height).animation(nil, value: sz)
                     .frame(width: item.rect.width, height: item.head, alignment: .topLeading)
                     .clipped()
+            }
+        }
+        .overlay(alignment: .topLeading) {
+            if let c = item.sideButton {
+                SideSymbol().frame(width: 44, height: 44).offset(x: c.x - 22, y: c.y - 22)
             }
         }
         .clipShape(ScrollClip(radius: item.scroll == nil ? nil : item.radius))

@@ -51,7 +51,13 @@ html.plume-side-on .plume-side{display:flex;flex-direction:column;position:absol
 .ps-chev.open svg{transform:rotate(90deg)}
 .library.lib-selecting .plume-side{opacity:.45;pointer-events:none}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library > .lib-head{left:var(--ps-w)!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library > .lib-body{margin-left:var(--ps-w)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library > .lib-body{margin-left:0!important;padding-left:calc(var(--ps-w) + var(--lib-pad,24px))!important}
+@media (max-width:600px){html{--lib-pad:16px}}
+/* Code sur iPhone : la barre reste sous l'heure, d'où qu'on l'ouvre */
+@media (max-width:600px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio > .st-bar{border-top:var(--app-sat,env(safe-area-inset-top,0px)) solid transparent!important}}
+/* Mac, tout sur une ligne : le titre commence après les boutons de la fenêtre */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-bar-one:not(.plume-fs) .library > .lib-head{padding-left:96px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-bar-one:not(.plume-fs) #lib-title{max-width:calc(50vw - var(--bar-half) - 112px)!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on .library > .lib-body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on .library.lib-selecting > .lib-body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 110px)!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on .library .lib-selbar{left:calc(50% + var(--ps-w) / 2)!important;max-width:calc(100vw - var(--ps-w) - 32px)!important}
@@ -72,7 +78,9 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-bar-top.plume-bar-one .library > .lib-head{padding-top:calc(env(safe-area-inset-top,0px) + 16px)!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-bar-top.plume-bar-one.plume-ng #lib-title{max-width:calc(50vw - var(--bar-half) - 40px)!important;overflow:hidden;white-space:nowrap}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-bar-top.plume-bar-one.plume-ng .library .lib-qw{flex:1 1 120px!important;min-width:110px!important;max-width:calc(50vw - var(--bar-half) - 198px)!important}
-html{--bar-half:285px}html.plume-mac{--bar-half:232px}
+html{--bar-half:262px}html.plume-mac{--bar-half:262px}
+/* barre du haut : la recherche est la loupe de la barre ; le champ s'ouvre à côté du titre quand on la touche */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng.plume-bar-top:not(.plume-q-open) .library .lib-qw{display:none!important}
 /* menus : l'app joue l'ouverture et la fermeture sur l'image finie (la page ne les anime plus : elle redessinait le menu à chaque étape) */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .pop,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .pop > *{animation:none!important;transition:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .pop-ghost{display:none!important}
@@ -405,7 +413,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const on = () => fits() && !read(HID, !isMac);   // iPad : la barre fine en haut par défaut, comme Apple News
     // barre latérale masquée : la barre des sections passe en haut, au centre
     const barTop = () => fits() && !on();
-    const barOne = () => barTop() && innerWidth >= (isMac ? 1100 : 1240);
+    const barOne = () => barTop() && innerWidth >= 1100;
     // Verre d'Apple dans la bibliothèque : les boutons « Nouveau, Ouvrir… » et la bulle des réglages sont épinglés sous
     // le titre (ils ne défilent plus), pour que le verre de l'app reste collé à eux ; les fichiers passent derrière.
     const pin = () => {
@@ -438,7 +446,10 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         const p = a[i], q = b[i]; if (!(seen(p) || seen(q)) || !q.width || !p.width) return;
         const s = /^H/.test(e.tagName) || e.matches('.lib-tt') ? 1 : p.width / q.width, dx = p.left - q.left, dy = p.top - q.top;
         if (Math.abs(dx) + Math.abs(dy) < .5 && Math.abs(s - 1) < .002) return;
-        const an = e.animate([{ transformOrigin: '0 0', transform: `translate(${dx}px,${dy}px) scale(${s})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 440, easing: 'cubic-bezier(.22,.9,.28,1)', fill: 'backwards' });
+        // une carte qui change de rangée apparaît à sa place : elle ne traverse pas les autres
+        const jump = Math.abs(dx) > q.width * .5 && Math.abs(dy) > q.height * .5;
+        const an = e.animate(jump ? [{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1 }]
+          : [{ transformOrigin: '0 0', transform: `translate(${dx}px,${dy}px) scale(${s})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 440, easing: 'cubic-bezier(.22,.9,.28,1)', fill: 'backwards' });
         an.pause(); anims.push(an);
       });
       hold.then(() => anims.forEach(x => x.play()));
@@ -535,6 +546,9 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     window.__plumeSideOn = on;
     window.__plumeBarTop = barTop;
     window.__plumeSideShow = () => setHidden(false);
+    const qOpen = v => document.documentElement.classList.toggle('plume-q-open', v);
+    window.__plumeFind = () => { const q = document.getElementById('lib-q'); if (!q) return; qOpen(true); q.focus(); };
+    addEventListener('focusout', e => { if (e.target.id === 'lib-q') setTimeout(() => { const q = document.getElementById('lib-q'); if (q && !q.value && document.activeElement !== q) qOpen(false); }, 150); });
     window.__plumeSideFits = fits;
     window.__plumeBarOne = barOne;
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', build) : build();
@@ -596,8 +610,9 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       if (any) { bump(); urgent = true; kick(700); }
     };
     const idOf = e => { let i = ids.get(e); if (!i) { i = nid++; ids.set(e, i); } return i; };
-    const R = v => Math.round(v * 2) / 2;
     const DPR = () => Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+    // positions sur de vrais pixels de l'écran (iPhone : tiers de point) : une image posée entre deux pixels devient floue
+    const R = v => { const d = Math.max(2, Math.round(DPR())); return Math.round(Math.round(v * d) / d * 1000) / 1000; };
     const transparent = c => !c || c === 'transparent' || /^rgba\([^,]+,[^,]+,[^,]+,\s*0(\.0*)?\)$/.test(c) || /\/\s*0(\.0*)?\)$/.test(c);
 
     /* ----- Peintre : dessine le contenu d'une bulle dans un canevas (sans son fond : c'est le verre) ----- */
@@ -701,6 +716,13 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     };
     const segById = new Map();
     window.__plumeSegPick = (key, i) => { const t = segById.get(key), b = t && t.isConnected && segOpts(t)[i]; if (b && b.getAttribute('aria-checked') !== 'true') b.click(); };
+    // un appui à côté d'un menu ne fait que le fermer : il n'ouvre pas le document qui se trouve dessous
+    let shutAt = 0;
+    addEventListener('pointerdown', e => {
+      const p = document.getElementById('pop'), t = e.target;
+      shutAt = p && !p.hidden && document.body.classList.contains('lib-open') && t.closest && !t.closest('#pop,[aria-expanded="true"],.pop-scrim') ? performance.now() : 0;
+    }, true);
+    addEventListener('click', e => { if (shutAt && e.isTrusted && performance.now() - shutAt < 900) { shutAt = 0; const p = document.getElementById('pop'); if (e.target.closest && e.target.closest('#pop')) return; e.preventDefault(); e.stopImmediatePropagation(); if (p && !p.hidden) document.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); } }, true);
     const idleQ = el => el.id === 'lib-q' && document.activeElement !== el;   // recherche au repos : son texte est sur le verre
     const readEl = (ops, el, alpha, holes, isRoot, ox, oy) => {
       const c = getComputedStyle(el);
@@ -708,6 +730,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       // la bulle des choix glissants (et sa copie colorée) est dessinée par l'app : pas dans l'image
       if (!isRoot && el.matches('.lgr,.lib-ghost,.lg-tint,.lg-thumb')) return;
       if (!isRoot && el.matches('.lg-seg') && nativeSeg(el)) return;   // le vrai sélecteur d'Apple
+      if (el.tagName === 'svg' && el.parentElement && el.parentElement.matches('.ps-top > .ps-btn')) return;   // bouton standard d'Apple, dessiné par l'app
       const r = el.getBoundingClientRect();
       if (!isRoot && idleQ(el)) {
         const v = el.value || el.placeholder, col = el.value ? c.color : getComputedStyle(el.parentElement).color;
@@ -883,7 +906,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         // rien n'a changé dans ce qui se voit (même textes, couleurs, places) : on garde l'image, aucun travail
         const sig = w.toFixed(1) + 'x' + h.toFixed(1) + JSON.stringify(ops.map(o => o.x == null ? o : { ...o, x: Math.round((o.x - r.left) * 4), y: Math.round((o.y - r.top) * 4) }), (key, v) => v instanceof Element ? (v.currentSrc || v.tagName) : v) + JSON.stringify(holes);
         if (s.ok && sig === s.sig) { s.holes = holes; if (!e.classList.contains('ng-on')) { e.classList.add('ng-on'); hideMarks(e, true); } return; }
-        const k = Math.min(w * h > 30000 ? Math.min(2, DPR()) : DPR(), Math.sqrt(9e6 / (w * h)), 15000 / h), cv = document.createElement('canvas');   // grands menus : image plus légère
+        const k = Math.min(DPR(), Math.sqrt(9e6 / (w * h)), 15000 / h), cv = document.createElement('canvas');   // un pixel de l'image = un pixel de l'écran
         cv.width = Math.max(1, Math.ceil(w * k)); cv.height = Math.max(1, Math.ceil(h * k));
         const ctx = cv.getContext('2d'); ctx.scale(k, k);
         await render(ctx, ops, r.left, r.top, k);
@@ -908,7 +931,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           if ((s.gen || 0) !== g0) { s.dirty = true; return; }
         }
         s.v = ++ver; s.w = w; s.h = h; s.holes = holes; s.ok = true; s.sig = sig;
-        s.lw = lw0; s.lh = lh0; s.stale = false; s.ps = w / s.lw;
+        s.iw = cv.width / k; s.ih = cv.height / k; s.lw = lw0; s.lh = lh0; s.stale = false; s.ps = w / s.lw;
         H.plumeGlassImg.postMessage({ id: idOf(e), v: s.v, png: url.slice(url.indexOf(',') + 1), png2: url2 ? url2.slice(url2.indexOf(',') + 1) : '' });
         e.classList.add('ng-on');
         hideMarks(e, true);
@@ -1042,6 +1065,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           th.push([R(cx - tw * k / 2 - r.left), R(cy - tH * k / 2 - r.top + sy), R(tw * k), R(tH * k), hold ? 1 : 0]);
         }
         const tk = [], sg = [];
+        const pb = e.matches('.plume-side') && e.querySelector('.ps-top > .ps-btn'), pr = pb && pb.getBoundingClientRect();
         for (const { t, r: tr } of cd.tracks) {
           const q = t.getBoundingClientRect(); if (q.width < 8 || q.height < 8) continue;
           if (nativeSeg(t)) {
@@ -1058,8 +1082,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         // menu dont le contenu change de taille : l'ancien reste entier jusqu'à ce que le nouveau soit dessiné
         if (pop && s.last && (s.dirty || s.busy) && (Math.abs(lw - s.lw) > .6 || Math.abs(lh - s.lh) > .6)) { out.push({ e, over, d: { ...s.last } }); continue; }
         out.push({ e, over, d: { id: idOf(e), x: R(r.left + ox), y: R(r.top + oy), w: R(r.width), h: R(r.height), r: R(rad),
-          o: Math.round(Math.min(1, o) * 100) / 100, v: s.stale ? -1 : s.v, sy: R(sy), fh: cd.sc && cd.head ? R(cd.head.offsetHeight * sc) : 0, iw: R(s.w * sc / (s.ps || 1)), ih: R(s.h * sc / (s.ps || 1)), holes: sy ? s.holes.map(q => [q[0], q[1] - R(sy), q[2], q[3], q[4]]) : s.holes,
-          z: pop ? 2 : e.matches('.st-side,.outline-side') ? -1 : 0, clip: cut ? [R(l + ox), R(t + oy), R(rr - l), R(bb - t)] : null, th, tk, sg, m: pop ? 1 : e.matches('.plume-side') ? 2 : 0, ax: Math.round(ax * 100) / 100, ay: Math.round(ay * 100) / 100 } });
+          o: Math.round(Math.min(1, o) * 100) / 100, v: s.stale ? -1 : s.v, sy: R(sy), fh: cd.sc && cd.head ? R(cd.head.offsetHeight * sc) : 0, iw: Math.round(s.iw * sc / (s.ps || 1) * 1e4) / 1e4, ih: Math.round(s.ih * sc / (s.ps || 1) * 1e4) / 1e4, holes: sy ? s.holes.map(q => [q[0], q[1] - R(sy), q[2], q[3], q[4]]) : s.holes,
+          z: pop ? 2 : e.matches('.st-side,.outline-side') ? -1 : 0, clip: cut ? [R(l + ox), R(t + oy), R(rr - l), R(bb - t)] : null, th, tk, sg, sb: pr ? [R(pr.left + pr.width / 2 - r.left), R(pr.top + pr.height / 2 - r.top + sy)] : null, m: pop ? 1 : e.matches('.plume-side') ? 2 : 0, ax: Math.round(ax * 100) / 100, ay: Math.round(ay * 100) / 100 } });
         s.last = out[out.length - 1].d;
       }
       // deux bulles de barre qui se chevauchent (rangée qui défile sous la bulle ✦ ⋯) : celle de dessous est coupée

@@ -21,15 +21,7 @@ struct SectionBar: View {
         GeometryReader { geo in
             Group {
                 if model.barTop {
-                    #if os(iOS)
-                    if #available(iOS 26.0, *), !Self.ownBar {
-                        // iPad : la vraie barre d'Apple aussi, fine, avec les noms seuls
-                        AppleSectionBar(model: model, top: true)
-                            .frame(width: min(AppleSectionBar.topWidth + 2 * AppleSectionBar.margin, geo.size.width), height: TopSectionBar.height)
-                    } else { TopSectionBar(model: model) }
-                    #else
                     TopSectionBar(model: model)
-                    #endif
                 } else {
                 #if os(iOS)
                 if #available(iOS 26.0, *), !Self.ownBar {
@@ -67,7 +59,7 @@ struct SectionBar: View {
     }
 
     /// Aperçus automatiques : -plumeOwnBar YES montre la barre de Plume (celle du Mac) sur iPhone
-    private static let ownBar = UserDefaults.standard.bool(forKey: "plumeOwnBar")
+    static let ownBar = UserDefaults.standard.bool(forKey: "plumeOwnBar")
 
     private func rubber(_ d: CGFloat) -> CGFloat { 28 * (1 - exp(-d / 45)) }
 
@@ -234,14 +226,28 @@ struct TopSectionBar: View {
     var body: some View {
         HStack(spacing: 0) {
             Button { model.runJS?("window.__plumeSideShow && window.__plumeSideShow()") } label: {
-                PanelIcon().stroke(Color.primary, style: PanelIcon.stroke)
-                    .frame(width: PanelIcon.size, height: PanelIcon.size)
+                SideSymbol()
                     .frame(width: Self.sideW, height: Self.inner)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Afficher la barre latérale")
+            #if os(iOS)
+            if #available(iOS 26.0, *), !SectionBar.ownBar {
+                AppleWords(model: model, labels: Self.labels, kinds: Self.kinds, widths: Self.widths)
+                    .frame(width: Self.total, height: Self.inner)
+            } else { sections }
+            #else
             sections
+            #endif
+            Button { model.runJS?("window.__plumeFind && window.__plumeFind()") } label: {
+                Image(systemName: "magnifyingglass").font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(Color.primary)
+                    .frame(width: Self.sideW, height: Self.inner)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Rechercher")
         }
         .padding(4)
         .background { Color.clear.modifier(GlassCapsule()) }
@@ -297,7 +303,7 @@ struct TopSectionBar: View {
             ForEach(0..<4, id: \.self) { i in
                 let on = Self.kinds[i] == model.libKind
                 Text(Self.labels[i])
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(size: 18, weight: on ? .semibold : .medium))
                     .lineLimit(1)
                     .fixedSize()
                     .foregroundStyle(colored ? (model.tabColors.indices.contains(i) ? model.tabColors[i] : Color.accentColor) : Color.primary)
@@ -326,36 +332,52 @@ struct RestOrGlassBubble: View {
                     Capsule().fill(Color.primary.opacity(0.14 * k))
                 }
             }
-            TrackEdge(track: track).fill(Color.primary.opacity(0.13)).blur(radius: 0.8).clipShape(Capsule()).opacity(k)
+            TrackPocket(track: track).opacity(k)
         }
     }
 }
 
-/// Bord de la barre vu à travers la bulle touchée. Comme dans la barre d'onglets d'Apple : un trait court et flou,
-/// rentré vers le centre, en haut et en bas, plus étroit que la bulle.
-private struct TrackEdge: Shape {
+/// Le creux de la bulle touchée, d'après la barre d'onglets d'Apple : en haut et en bas, le bord de la barre rentre
+/// dans la bulle ; au-delà on voit le fond de la page, avec un liseré clair et une fine frange de couleur.
+private struct TrackPocket: View {
     let track: CGFloat
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        let dark = scheme == .dark
+        ZStack {
+            Pocket(track: track, closed: true).fill(dark ? Color.black.opacity(0.5) : Color.white.opacity(0.55)).blur(radius: 0.4)
+            Pocket(track: track, closed: false).stroke(Color.red.opacity(0.35), lineWidth: 0.7).offset(y: 0.6).blur(radius: 0.4)
+            Pocket(track: track, closed: false).stroke(Color.blue.opacity(0.4), lineWidth: 0.7).offset(y: -0.6).blur(radius: 0.4)
+            Pocket(track: track, closed: false).stroke(dark ? Color.white.opacity(0.35) : Color.black.opacity(0.16), lineWidth: 0.6)
+        }
+        .clipShape(Capsule())
+    }
+}
+private struct Pocket: Shape {
+    let track: CGFloat
+    let closed: Bool
     func path(in r: CGRect) -> Path {
         var p = Path()
         guard r.height > track + 1 else { return p }
-        let w = r.width * 0.66, h: CGFloat = 2.5, y = min(r.height * 0.1, 7)
-        p.addRoundedRect(in: CGRect(x: r.midX - w / 2, y: r.minY + y, width: w, height: h), cornerSize: CGSize(width: h / 2, height: h / 2))
-        p.addRoundedRect(in: CGRect(x: r.midX - w / 2, y: r.maxY - y - h, width: w, height: h), cornerSize: CGSize(width: h / 2, height: h / 2))
+        let depth = min(r.height * 0.11, 9), half = r.width * 0.33, run = min(half * 0.5, 16)
+        for s in [CGFloat(1), -1] {
+            let edge = s > 0 ? r.minY : r.maxY, y = edge + s * depth
+            // fond plat, coins ronds qui remontent vers le bord de la bulle
+            p.move(to: CGPoint(x: r.midX - half - run, y: edge))
+            p.addCurve(to: CGPoint(x: r.midX - half + run * 0.4, y: y), control1: CGPoint(x: r.midX - half - run * 0.2, y: edge + s * depth * 0.35), control2: CGPoint(x: r.midX - half - run * 0.3, y: y))
+            p.addLine(to: CGPoint(x: r.midX + half - run * 0.4, y: y))
+            p.addCurve(to: CGPoint(x: r.midX + half + run, y: edge), control1: CGPoint(x: r.midX + half + run * 0.3, y: y), control2: CGPoint(x: r.midX + half + run * 0.2, y: edge + s * depth * 0.35))
+            if closed { p.closeSubpath() }
+        }
         return p
     }
 }
 
-/// Le bouton de la barre latérale : le même dessin que dans la barre latérale de la page
-struct PanelIcon: Shape {
-    func path(in r: CGRect) -> Path {
-        let k = min(r.width, r.height) / 24
-        var p = Path(roundedRect: CGRect(x: 3.5 * k, y: 4.5 * k, width: 17 * k, height: 15 * k), cornerRadius: 2 * k, style: .circular)
-        p.move(to: CGPoint(x: 9.5 * k, y: 4.5 * k)); p.addLine(to: CGPoint(x: 9.5 * k, y: 19.5 * k))
-        for y in [8.0, 11] { p.move(to: CGPoint(x: 6 * k, y: y * k)); p.addLine(to: CGPoint(x: 7 * k, y: y * k)) }
-        return p
+/// Le bouton standard d'Apple pour la barre latérale : le même symbole dans la barre du haut et dans la barre latérale
+struct SideSymbol: View {
+    var body: some View {
+        Image(systemName: "sidebar.left").font(.system(size: 19, weight: .medium)).foregroundStyle(Color.primary)
     }
-    static let size: CGFloat = 25
-    static let stroke = StrokeStyle(lineWidth: 1.7 * size / 24, lineCap: .round, lineJoin: .round)
 }
 
 /// Verre Liquid Glass d'Apple en forme de pilule (matériau translucide avant iOS 26 / macOS 26).
@@ -430,9 +452,6 @@ final class Drop {
 @available(iOS 26.0, *)
 private struct AppleSectionBar: UIViewRepresentable {
     @ObservedObject var model: PlumeModel
-    /// Barre fine du haut (iPad) : bouton de la barre latérale, puis les noms sans icône
-    var top = false
-    static let topWidth: CGFloat = 540
     /// Marge de la barre d'Apple dans sa vue, et hauteur du verre
     static let margin: CGFloat = 21
     static let height: CGFloat = 62
@@ -440,20 +459,7 @@ private struct AppleSectionBar: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(model: model) }
 
     func makeUIView(context: Context) -> Host {
-        let host = Host(glassHeight: top ? TopSectionBar.height : 62, centered: top)
-        if top {
-            // les noms sont des images : Apple les centre et la bulle les déforme comme ses icônes
-            let side = UITabBarItem(title: nil, image: Self.panel, tag: Coordinator.sideTag)
-            side.accessibilityLabel = "Afficher la barre latérale"
-            host.bar.items = [side] + Coordinator.kinds.enumerated().map { i, k in
-                let it = UITabBarItem(title: nil, image: Self.word(Coordinator.labels[i]), tag: i)
-                it.accessibilityLabel = Coordinator.labels[i]
-                it.accessibilityIdentifier = "section-" + k
-                return it
-            }
-            host.bar.delegate = context.coordinator
-            return host
-        }
+        let host = Host()
         host.bar.items = Coordinator.kinds.enumerated().map { i, k in
             let it = UITabBarItem(title: Coordinator.labels[i], image: Self.image(i), tag: i)
             it.accessibilityIdentifier = "section-" + k
@@ -467,7 +473,7 @@ private struct AppleSectionBar: UIViewRepresentable {
         let style: UIUserInterfaceStyle = model.isDark ? .dark : .light
         if host.overrideUserInterfaceStyle != style { host.overrideUserInterfaceStyle = style }
         let i = Coordinator.kinds.firstIndex(of: model.libKind) ?? 1
-        if host.bar.selectedItem?.tag != i { host.bar.selectedItem = host.bar.items?.first { $0.tag == i } }
+        if host.bar.selectedItem?.tag != i { host.bar.selectedItem = host.bar.items?[i] }
         let c = UIColor(model.tabColors.indices.contains(i) ? model.tabColors[i] : .accentColor)
         if host.bar.tintColor != c { host.bar.tintColor = c }
         // Sous la bulle, chaque section garde sa propre couleur : entre deux sections, chaque morceau a la sienne
@@ -475,22 +481,11 @@ private struct AppleSectionBar: UIViewRepresentable {
         let colors = Coordinator.kinds.indices.map { UIColor(model.tabColors.indices.contains($0) ? model.tabColors[$0] : .accentColor) }
         guard colors != context.coordinator.colors else { return }
         context.coordinator.colors = colors
-        for (it, c) in zip((host.bar.items ?? []).filter { $0.tag != Coordinator.sideTag }, colors) {
+        for (it, c) in zip(host.bar.items ?? [], colors) {
             it.selectedImage = it.image?.withTintColor(c, renderingMode: .alwaysOriginal)
             it.setTitleTextAttributes([.foregroundColor: c], for: .selected)
         }
     }
-
-    private static func word(_ t: String) -> UIImage {
-        let s = NSAttributedString(string: t, attributes: [.font: UIFont.systemFont(ofSize: 17, weight: .semibold), .foregroundColor: UIColor.black])
-        let z = s.size()
-        return UIGraphicsImageRenderer(size: CGSize(width: ceil(z.width), height: ceil(z.height))).image { _ in s.draw(at: .zero) }.withRenderingMode(.alwaysTemplate)
-    }
-    private static let panel: UIImage = UIGraphicsImageRenderer(size: CGSize(width: PanelIcon.size, height: PanelIcon.size)).image { c in
-        let g = c.cgContext, st = PanelIcon.stroke
-        g.addPath(PanelIcon().path(in: CGRect(x: 0, y: 0, width: PanelIcon.size, height: PanelIcon.size)).cgPath)
-        g.setLineWidth(st.lineWidth); g.setLineCap(.round); g.setLineJoin(.round); g.setStrokeColor(UIColor.black.cgColor); g.strokePath()
-    }.withRenderingMode(.alwaysTemplate)
 
     private static func image(_ i: Int) -> UIImage? {
         switch i {
@@ -512,13 +507,7 @@ private struct AppleSectionBar: UIViewRepresentable {
 
     final class Host: UIView {
         let bar = UITabBar()
-        private let glassHeight: CGFloat   // 62 comme dans les apps d'Apple, moins pour la barre fine du haut
-        private let centered: Bool
-        private var tries = 0
-        init(glassHeight: CGFloat, centered: Bool) {
-            self.glassHeight = glassHeight
-            self.centered = centered
-            barHeight = glassHeight + 21
+        init() {
             super.init(frame: .zero)
             clipsToBounds = false
             // iPad : même présentation que sur iPhone (icône au-dessus du nom)
@@ -533,35 +522,20 @@ private struct AppleSectionBar: UIViewRepresentable {
             place()
             // La marge ajoutée par Apple autour du verre change d'un appareil à l'autre : on la compense une fois
             // (taille sans l'agrandissement du toucher, d'où `bounds`).
-            if let g = platter, abs(g.bounds.height - glassHeight) > 0.5 {
-                barHeight = min(max(barHeight + glassHeight - g.bounds.height, glassHeight), 100)
+            if let g = platter, abs(g.bounds.height - Self.glassHeight) > 0.5 {
+                barHeight = min(max(barHeight + Self.glassHeight - g.bounds.height, 62), 100)
                 place()
             }
             glass = platter?.frame ?? .zero
             if glass.height > 0 { bar.frame.origin.y = bounds.height - glass.maxY }
-            center()
             if UserDefaults.standard.bool(forKey: "plumeBarLog") {
                 func dump(_ v: UIView, _ d: Int) { if d < 4 { NSLog("PLUME-BAR %@%@ %@", String(repeating: "  ", count: d), String(describing: type(of: v)), NSCoder.string(for: v.frame)); v.subviews.forEach { dump($0, d + 1) } } }
                 dump(self, 0)
             }
         }
         private var glass = CGRect.zero
-        private var barHeight: CGFloat
-        /// Sans titre, Apple garde les images à la hauteur prévue au-dessus d'un titre : on les recentre dans le verre
-        private func center() {
-            guard centered, tries < 4, glass.height > 0, let items = bar.items else { return }
-            func find(_ v: UIView) -> UIImageView? {
-                if let i = v as? UIImageView, let s = i.image?.size, items.contains(where: { $0.image?.size == s }) { return i }
-                for x in v.subviews { if let f = find(x) { return f } }
-                return nil
-            }
-            guard let iv = find(bar) else { return }
-            let d = glass.midY - iv.convert(iv.bounds, to: bar).midY
-            guard abs(d) > 0.5 else { return }
-            tries += 1
-            for it in items { it.imageInsets.top += d; it.imageInsets.bottom -= d }
-            setNeedsLayout()
-        }
+        private static let glassHeight: CGFloat = 62   // comme dans les apps d'Apple
+        private var barHeight: CGFloat = 83
         /// Le verre de la barre, parmi les vues d'Apple
         private var platter: UIView? {
             bar.subviews.filter { $0.bounds.height > 40 && $0.bounds.height < barHeight - 4 && $0.bounds.width > 150 }.max { $0.bounds.width < $1.bounds.width }
@@ -578,23 +552,78 @@ private struct AppleSectionBar: UIViewRepresentable {
     }
 
     @MainActor final class Coordinator: NSObject, UITabBarDelegate {
-        static let sideTag = 9
         static let kinds = ["pdf", "docs", "code", "carnets"]
         static let labels = ["PDF", "Documents", "Code", "Carnets"]
         let model: PlumeModel
         var colors: [UIColor] = []
         init(model: PlumeModel) { self.model = model }
         func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
-            if item.tag == Self.sideTag {
-                tabBar.selectedItem = tabBar.items?.first { $0.tag == Self.kinds.firstIndex(of: model.libKind) }
-                model.runJS?("window.__plumeSideShow && window.__plumeSideShow()")
-                return
-            }
             guard Self.kinds.indices.contains(item.tag) else { return }
             let k = Self.kinds[item.tag]
             guard k != model.libKind else { return }
             model.pick(kind: k)
         }
+    }
+}
+
+/// Les noms de la barre du haut (iPad) : le vrai sélecteur d'Apple, avec sa bulle et sa déformation, posé dans la
+/// capsule de verre. La couleur du nom suit la section qui se trouve sous le doigt.
+@available(iOS 26.0, *)
+private struct AppleWords: UIViewRepresentable {
+    @ObservedObject var model: PlumeModel
+    let labels: [String], kinds: [String], widths: [CGFloat]
+
+    final class Control: UISegmentedControl {
+        var colors: [UIColor] = [] { didSet { if colors != oldValue { shown = -1; paint(selectedSegmentIndex) } } }
+        var widths: [CGFloat] = []
+        private var shown = -1
+        func paint(_ i: Int) {
+            guard i != shown, colors.indices.contains(i) else { return }
+            shown = i
+            setTitleTextAttributes([.font: UIFont.systemFont(ofSize: 18, weight: .semibold), .foregroundColor: colors[i]], for: .selected)
+        }
+        private func follow(_ t: Set<UITouch>) {
+            guard let x = t.first?.location(in: self).x else { return }
+            var edge: CGFloat = 0, i = 0
+            for (n, w) in widths.enumerated() { i = n; edge += w; if x < edge { break } }
+            paint(i)
+        }
+        override func touchesMoved(_ t: Set<UITouch>, with e: UIEvent?) { super.touchesMoved(t, with: e); follow(t) }
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            // le fond gris du sélecteur disparaît : la capsule de verre est déjà sa barre
+            for v in subviews where v is UIImageView && v.frame.height >= bounds.height - 1 { v.alpha = 0 }
+        }
+    }
+
+    @MainActor final class Coordinator: NSObject {
+        let model: PlumeModel, kinds: [String]
+        init(_ m: PlumeModel, _ k: [String]) { model = m; kinds = k }
+        @objc func changed(_ c: Control) {
+            c.paint(c.selectedSegmentIndex)
+            let k = kinds[c.selectedSegmentIndex]
+            if k != model.libKind { model.pick(kind: k) }
+        }
+    }
+    func makeCoordinator() -> Coordinator { Coordinator(model, kinds) }
+
+    func makeUIView(context: Context) -> Control {
+        let c = Control(items: labels)
+        c.widths = widths
+        for (i, w) in widths.enumerated() { c.setWidth(w, forSegmentAt: i) }
+        c.backgroundColor = .clear
+        c.setTitleTextAttributes([.font: UIFont.systemFont(ofSize: 18, weight: .medium), .foregroundColor: UIColor.label], for: .normal)
+        c.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
+        return c
+    }
+    func sizeThatFits(_ p: ProposedViewSize, uiView: Control, context: Context) -> CGSize? {
+        CGSize(width: p.width ?? widths.reduce(0, +), height: p.height ?? TopSectionBar.height)
+    }
+    func updateUIView(_ c: Control, context: Context) {
+        let style: UIUserInterfaceStyle = model.isDark ? .dark : .light
+        if c.overrideUserInterfaceStyle != style { c.overrideUserInterfaceStyle = style }
+        c.colors = model.tabColors.map { UIColor($0) }
+        if let i = kinds.firstIndex(of: model.libKind), c.selectedSegmentIndex != i { c.selectedSegmentIndex = i; c.paint(i) }
     }
 }
 #endif
