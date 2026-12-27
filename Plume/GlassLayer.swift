@@ -523,7 +523,7 @@ private struct Placed: ViewModifier {
             .mask(alignment: .topLeading) {
                 if let c = it.clip {
                     // bord coupé en fondu : on voit que la barre continue, sans bout de bouton tranché
-                    let soft: CGFloat = min(0.5, 26 / max(1, c.width))
+                    let soft: CGFloat = min(0.5, 16 / max(1, c.width))
                     let l: CGFloat = c.minX > it.rect.minX + 1 ? soft : 0, r: CGFloat = c.maxX < it.rect.maxX - 1 ? soft : 0
                     LinearGradient(stops: [.init(color: .black.opacity(l > 0 ? 0 : 1), location: 0), .init(color: .black, location: l),
                                            .init(color: .black, location: 1 - r), .init(color: .black.opacity(r > 0 ? 0 : 1), location: 1)],

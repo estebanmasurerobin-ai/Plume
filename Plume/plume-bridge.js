@@ -1007,7 +1007,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         let l = 0, t = 0, rr = innerWidth, bb = innerHeight;
         for (const a of cd.clips) { const q = a.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); rr = Math.min(rr, q.right); bb = Math.min(bb, q.bottom); }
         // barre d'outils qui défile : une bulle presque sortie s'efface au lieu de laisser un bout coupé (l'app coupe les autres en fondu)
-        if (cd.clips.length && e.matches('.tb-group')) { const vis = Math.min(r.right, rr) - Math.max(r.left, l); if (vis < Math.min(40, r.width)) o *= Math.max(.03, Math.min(1, (vis - 28) / 12)); }
+        if (cd.clips.length && e.matches('.tb-group')) { const vis = Math.min(r.right, rr) - Math.max(r.left, l); if (vis < Math.min(24, r.width)) o *= Math.max(.03, Math.min(1, (vis - 12) / 12)); }
         // hors de la zone visible (défilée) : on garde son image, pour qu'elle revienne sans clignoter
         if (o < .02 || rr - l < 2 || bb - t < 2 || r.right <= l || r.left >= rr || r.bottom <= t || r.top >= bb) { if (st.get(e) && st.get(e).ok) seen.add(e); continue; }
         // recouverte par autre chose que des bulles (feuille, fenêtre) ? alors pas de verre
