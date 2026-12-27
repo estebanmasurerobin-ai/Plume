@@ -56,7 +56,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         // reste touchable. Rien de la bulle n'est sous le verre, donc rien ne s'y reflète à l'envers (GlassLayer).
         if #available(iOS 26.0, macOS 26.0, *) {
             cfg.userContentController.addUserScript(
-                WKUserScript(source: "window.__plumeNG = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+                WKUserScript(source: Self.glassFlags, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
         if let url = Bundle.main.url(forResource: "plume-bridge", withExtension: "js"),
            let js = try? String(contentsOf: url, encoding: .utf8) {
@@ -145,6 +145,10 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
                 let bar = open && (body["bar"] as? Bool ?? true)
                 let top = body["top"] as? Bool ?? false
                 if m.barTop != top { m.barTop = top }
+                let y = (body["ty"] as? NSNumber).map { CGFloat($0.doubleValue) } ?? 0
+                if y > 0, m.barY != y { m.barY = y }
+                let side = open && !(body["bar"] as? Bool ?? true)
+                if m.sideOpen != side { m.sideOpen = side }
                 if m.libOpen != bar { m.libOpen = bar }
                 m.pageSays(kind: kind)
                 if let cols = body["cols"] as? [String] {
@@ -162,6 +166,15 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         default:
             break
         }
+    }
+
+    /// Verre d'Apple partout ; sur iPhone et iPad, les choix glissants des menus sont aussi les vrais sélecteurs d'Apple
+    private static var glassFlags: String {
+        #if os(iOS)
+        "window.__plumeNG = true; window.__plumeSeg = true;"
+        #else
+        "window.__plumeNG = true;"
+        #endif
     }
 
     func js(_ source: String) {

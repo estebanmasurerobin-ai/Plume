@@ -23,9 +23,25 @@ struct GlassItem: Identifiable, Equatable {
     let z: Int
     let scroll: CGFloat?      // menu dont le contenu défile : l'image glisse d'autant dans la bulle
     let head: CGFloat         // haut de la bulle qui ne défile pas (titre du plan, bouton de la barre latérale)
-    let menu: Bool            // menu : toujours assez opaque pour qu'on lise ses lignes
+    let kind: Int             // 1 = menu, 2 = barre latérale : l'app anime leur arrivée et leur départ
+    var menu: Bool { kind == 1 }   // menu : toujours assez opaque pour qu'on lise ses lignes
+    let anchor: UnitPoint     // d'où sort le menu (le bouton touché), dans la bulle
+    let segs: [Seg]           // choix glissants d'un menu, tenus par le vrai sélecteur d'Apple
     let tracks: [Track]       // barres des choix glissants posés dans un menu : en verre, sous la bulle
     let thumbs: [Thumb]       // bulles des choix glissants, dessinées par l'app (comme la barre du bas)
+
+    struct Seg: Equatable, Identifiable {
+        let id: String, rect: CGRect, labels: [String], widths: [CGFloat], selected: Int, color: String, font: CGFloat
+        init?(_ d: [String: Any]) {
+            func n(_ k: String) -> CGFloat? { (d[k] as? NSNumber).map { CGFloat($0.doubleValue) } }
+            guard let id = d["k"] as? String, let l = d["l"] as? [String], let x = n("x"), let y = n("y"), let w = n("w"), let h = n("h") else { return nil }
+            self.id = id; rect = CGRect(x: x, y: y, width: w, height: h); labels = l
+            let ws = (d["ws"] as? [NSNumber] ?? []).map { CGFloat($0.doubleValue) }
+            widths = ws.count == l.count ? ws : l.map { _ in 1 }
+            let s = Int(n("s") ?? -1); selected = s < l.count ? s : -1
+            color = d["c"] as? String ?? ""; font = n("f") ?? 16
+        }
+    }
 
     struct Track: Equatable { let rect: CGRect; let radius: CGFloat }
 
@@ -55,7 +71,9 @@ struct GlassItem: Identifiable, Equatable {
         z = Int(n("z") ?? 0)
         scroll = imageSize.height > rect.height + 1 ? CGFloat(n("sy") ?? 0) : nil
         head = CGFloat(n("fh") ?? 0)
-        menu = n("m") == 1
+        kind = Int(n("m") ?? 0)
+        anchor = UnitPoint(x: n("ax") ?? 0.5, y: n("ay") ?? 0)
+        segs = (d["sg"] as? [[String: Any]] ?? []).compactMap(Seg.init)
         tracks = (d["tk"] as? [[NSNumber]] ?? []).compactMap { a in
             a.count >= 5 ? Track(rect: CGRect(x: a[0].doubleValue, y: a[1].doubleValue, width: a[2].doubleValue, height: a[3].doubleValue),
                                  radius: a[4].doubleValue) : nil
@@ -88,7 +106,18 @@ final class GlassStore: ObservableObject {
             let tv = t.map(\.doubleValue)
             if tv != tint { tint = tv }
         }
-        if its != items { items = its }
+        if its != items {
+            // un menu ou la barre latérale arrive, part ou change de taille : une seule animation de l'app, sur l'image finie
+            func moving(_ l: [GlassItem], _ k: Int) -> [Int: CGSize] { Dictionary(l.filter { $0.kind == k }.map { ($0.id, $0.rect.size) }, uniquingKeysWith: { a, _ in a }) }
+            if moving(its, 2).keys != moving(items, 2).keys {
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.9)) { items = its }
+            } else if moving(its, 1) != moving(items, 1) {
+                let closing = moving(its, 1).count < moving(items, 1).count
+                withAnimation(closing ? .easeOut(duration: 0.18) : .spring(response: 0.34, dampingFraction: 0.84)) { items = its }
+            } else {
+                items = its
+            }
+        }
         // images gardées même quand la bulle sort de l'écran (elle revient sans clignoter) ; ménage seulement
         // s'il y en a beaucoup
         if images.count > 160 {
@@ -111,7 +140,7 @@ final class GlassStore: ObservableObject {
         }
         // petite image (boutons, barres) : décodée tout de suite, elle est prête AVANT que la bulle change
         // (jamais l'ancienne image, ex. la couleur de l'onglet précédent, montrée avec la nouvelle bulle)
-        if png.count + png2.count < 400_000 {
+        if png.count + png2.count < 3_000_000 {
             guard let ready = decode(png) else { return }
             if let cur = images[id], cur.v >= v { return }
             images[id] = (v, ready, decode(png2))
@@ -142,8 +171,11 @@ final class GlassStore: ObservableObject {
 /// Il ne prend aucune touche : tout passe à la page, aux mêmes boutons.
 struct GlassLayer: View {
     @ObservedObject var store: GlassStore
+    /// Dit à la page quel choix a été touché dans un sélecteur d'Apple
+    var runJS: (String) -> Void = { _ in }
 
-    private var levels: [Int] { Array(Set(store.items.map(\.z))).sorted() }
+    /// Étages fixes : un menu qui s'ouvre s'ajoute à un étage déjà là, c'est ce qui permet de l'animer
+    private static let levels = [-1, 0, 1, 2, 3, 4]
 
     var body: some View {
         if #available(iOS 26.0, macOS 26.0, *) {
@@ -151,35 +183,147 @@ struct GlassLayer: View {
             // se décalaient vers la gauche sur l'iPhone)
             // Par étage (une bulle posée sur une autre est un étage au-dessus) : d'abord le verre de l'étage,
             // puis PAR-DESSUS les icônes et textes : jamais derrière le verre (sinon gris).
+            // Rien ici ne prend les touches (elles passent à la page), sauf les sélecteurs d'Apple des menus.
             ZStack(alignment: .topLeading) {
-                Color.clear
-                ForEach(levels, id: \.self) { z in
-                    let its = store.items.filter { $0.z == z }
+                Color.clear.allowsHitTesting(false)
+                ForEach(Self.levels, id: \.self) { z in
+                    let its = store.items.filter { min(max($0.z, -1), 4) == z }
                     // (pas de conteneur de verre : il fondait deux bulles voisines en une seule, trop large)
                     ZStack(alignment: .topLeading) {
                         Color.clear
                         ForEach(its) { it in
-                            GlassPiece(item: it, tint: store.tint).equatable()
+                            GlassPiece(item: it, tint: store.tint).equatable().transition(it.entrance)
                         }
                     }
                     .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
+                    .allowsHitTesting(false)
                     ZStack(alignment: .topLeading) {
                         Color.clear
                         ForEach(its) { it in
                             let entry = store.images[it.id]
-                            GlassIcons(item: it, imageVersion: entry?.v ?? 0, image: entry?.img, accent: entry?.accent).equatable()
+                            GlassIcons(item: it, imageVersion: entry?.v ?? 0, image: entry?.img, accent: entry?.accent).equatable().transition(it.entrance)
                         }
                     }
                     .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
+                    .allowsHitTesting(false)
+                    #if os(iOS)
+                    ForEach(its.filter { !$0.segs.isEmpty }) { it in
+                        AppleSegments(item: it, runJS: runJS).transition(it.entrance)
+                    }
+                    #endif
                 }
             }
             .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
             .ignoresSafeArea()
-            .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
     }
 }
+
+/// Ouverture et fermeture jouées par l'app sur l'image déjà finie : un menu sort du bouton touché,
+/// la barre latérale glisse depuis le bord. Les autres bulles apparaissent sans effet.
+private struct Entrance: ViewModifier {
+    let scale: CGFloat
+    let anchor: UnitPoint
+    let origin: CGPoint     // place de la bulle : l'agrandissement se fait autour du point touché
+    let slide: CGFloat
+    let opacity: Double
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(scale, anchor: anchor)
+            .offset(x: origin.x * (1 - scale) + slide, y: origin.y * (1 - scale))
+            .opacity(opacity)
+    }
+}
+
+extension GlassItem {
+    var entrance: AnyTransition {
+        func at(_ s: CGFloat, _ dx: CGFloat, _ o: Double) -> Entrance {
+            Entrance(scale: s, anchor: anchor, origin: rect.origin, slide: dx, opacity: o)
+        }
+        switch kind {
+        case 1: return .modifier(active: at(0.6, 0, 0), identity: at(1, 0, 1))
+        case 2: return .modifier(active: at(1, -(rect.maxX + 24), 0.4), identity: at(1, 0, 1))
+        default: return .identity
+        }
+    }
+}
+
+#if os(iOS)
+/// Les choix glissants d'un menu : le vrai sélecteur d'Apple (UISegmentedControl), avec sa bulle et sa déformation
+@available(iOS 26.0, *)
+private struct AppleSegments: View {
+    let item: GlassItem
+    let runJS: (String) -> Void
+    var body: some View {
+        let sy = item.scroll ?? 0
+        ZStack(alignment: .topLeading) {
+            ForEach(item.segs) { s in
+                let y = s.rect.minY - sy
+                // coupé par le haut ou le bas du menu qui défile : il s'efface avant de dépasser
+                let room = min(y - item.head, item.rect.height - y - s.rect.height)
+                let seen = item.scroll == nil ? 1 : min(1, max(0, (room + 6) / 10))
+                AppleSegment(seg: s, runJS: runJS)
+                    .frame(width: s.rect.width, height: s.rect.height)
+                    .offset(x: s.rect.minX, y: y)
+                    .opacity(seen)
+                    .allowsHitTesting(seen > 0.6)
+            }
+        }
+        .frame(width: item.rect.width, height: item.rect.height, alignment: .topLeading)
+        .opacity(item.version >= 0 ? item.opacity : 0)
+        .offset(x: item.rect.minX, y: item.rect.minY)
+    }
+}
+
+@available(iOS 26.0, *)
+private struct AppleSegment: UIViewRepresentable {
+    let seg: GlassItem.Seg
+    let runJS: (String) -> Void
+
+    @MainActor final class Coordinator: NSObject {
+        var seg: GlassItem.Seg?
+        var runJS: (String) -> Void = { _ in }
+        var until = Date.distantPast     // choix que la page n'a pas encore confirmé
+        @objc func changed(_ c: UISegmentedControl) {
+            guard let s = seg else { return }
+            until = Date().addingTimeInterval(1)
+            runJS("window.__plumeSegPick && window.__plumeSegPick('\(s.id)', \(c.selectedSegmentIndex))")
+        }
+    }
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UISegmentedControl {
+        let c = UISegmentedControl()
+        c.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
+        return c
+    }
+    func sizeThatFits(_ p: ProposedViewSize, uiView: UISegmentedControl, context: Context) -> CGSize? {
+        CGSize(width: p.width ?? seg.rect.width, height: p.height ?? seg.rect.height)
+    }
+    func updateUIView(_ c: UISegmentedControl, context: Context) {
+        let co = context.coordinator, old = co.seg
+        co.runJS = runJS
+        guard old != seg else { return }
+        co.seg = seg
+        if old?.labels != seg.labels {
+            c.removeAllSegments()
+            for (i, l) in seg.labels.enumerated() { c.insertSegment(withTitle: l, at: i, animated: false) }
+        }
+        if old?.widths != seg.widths || old?.labels != seg.labels {
+            // mêmes proportions que dans la page, sur toute la largeur
+            let sum = seg.widths.reduce(0, +)
+            for (i, w) in seg.widths.enumerated() where sum > 0 { c.setWidth(floor(w / sum * (seg.rect.width - 4)), forSegmentAt: i) }
+        }
+        let font = UIFont.systemFont(ofSize: seg.font, weight: .medium)
+        c.setTitleTextAttributes([.font: font, .foregroundColor: UIColor.label], for: .normal)
+        c.setTitleTextAttributes([.font: font, .foregroundColor: PlumeModel.color(css: seg.color).map { UIColor($0) } ?? .tintColor], for: .selected)
+        if c.selectedSegmentIndex != seg.selected, Date() > co.until || old?.labels != seg.labels {
+            c.selectedSegmentIndex = seg.selected < 0 ? UISegmentedControl.noSegment : seg.selected
+        }
+    }
+}
+#endif
 
 /// Le verre d'une bulle. Redessiné seulement si la bulle a changé.
 @available(iOS 26.0, macOS 26.0, *)
@@ -272,6 +416,7 @@ private struct GlassIcons: View, Equatable {
             }
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: item.thumbs.map(\.hold))
+        .animation(.linear(duration: 0.03), value: item.thumbs)   // la page donne 60 positions par seconde : l'écran à 120 Hz reçoit aussi celles d'entre deux
         .offset(y: -(item.scroll ?? 0))
         .frame(width: item.rect.width, height: item.rect.height, alignment: .topLeading)
         .mask(alignment: .topLeading) { Below(top: item.scroll == nil ? nil : item.head) }
