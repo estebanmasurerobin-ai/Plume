@@ -9,7 +9,7 @@ on:
     paths: [Plume/SectionBar.swift, Plume/GlassLayer.swift, Plume/Lens.metal, .github/workflows/bulle.yml]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   bulle:
@@ -87,3 +87,11 @@ jobs:
         with:
           name: bulle-${{ matrix.device }}
           path: shots
+      - name: Publier les captures (branche apercu-bulle)
+        if: always()
+        run: |
+          cd shots
+          sips -s format jpeg -s formatOptions 95 *.png --out . >/dev/null; rm -f *.png
+          git init -q -b "apercu-bulle-${{ matrix.device }}" && git add .
+          git -c user.name=apercu -c user.email=apercu@users.noreply.github.com commit -qm "Bulle ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "apercu-bulle-${{ matrix.device }}"
