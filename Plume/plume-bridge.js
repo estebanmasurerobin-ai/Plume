@@ -231,6 +231,11 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-sc{overflow-y:hidden!important}
 /* champ d'un menu pendant la frappe : fond plein, rien ne se voit à travers */
 html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .pop input:is([type=text],[type=password],[type=search],[type=number],:not([type])):focus{background-color:color-mix(in srgb,var(--fg) 8%,var(--panel))!important}
+/* bibliothèque : rubriques à plier */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library .lib-body .plume-shut.plume-shut:not(#a){display:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .plume-fold{cursor:pointer;width:fit-content;-webkit-user-select:none;user-select:none;outline-offset:4px}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .plume-fold::after{content:"";display:inline-block;width:.62em;height:.62em;margin-left:.42em;vertical-align:.02em;background:var(--accent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3l9 9-9 9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3l9 9-9 9'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .24s cubic-bezier(.22,1,.36,1)}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .plume-fold[aria-expanded="true"]::after{transform:rotate(90deg)}
 /* document court : pas de marge vide à faire défiler */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-short body main.page{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-short #editor{min-height:min(60vh,var(--plume-short))!important}
@@ -582,7 +587,29 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       place(); draw();
       addEventListener('resize', () => { place(); draw(); });
     };
-    window.__plumeLibDrawn = draw;
+    // « Dossiers » d'abord, puis « Récents » ; chaque titre plie ou déplie sa rubrique (même choix dans les 4 sections)
+    const LFOLD = 'plume-lib-fold', foldRead = () => { try { return JSON.parse(localStorage.getItem(LFOLD)) || {}; } catch (e) { return {}; } };
+    const folds = () => {
+      const body = document.getElementById('lib-body'), tools = body && body.querySelector(':scope > .lib-tools'); if (!tools) return;
+      const kids = [...body.children], h = kids.find(e => e.tagName === 'H3' && e.textContent.trim() === 'Dossiers'), grid = h && h.nextElementSibling;
+      if (grid) tools.before(h, grid);
+      const q = document.getElementById('lib-q'), back = document.getElementById('lib-back');
+      if (q && q.value.trim() || back && !back.hidden) return;   // recherche ou dossier ouvert : tout reste visible
+      const shut = foldRead(), files = []; for (let e = tools.nextElementSibling; e && e.tagName !== 'H3'; e = e.nextElementSibling) files.push(e);
+      for (const [key, title, parts] of [['d', h, grid ? [grid] : []], ['f', tools.querySelector('.lib-tt'), files]]) {
+        if (!title || !parts.length) continue;
+        title.classList.add('plume-fold'); title.setAttribute('role', 'button'); title.tabIndex = 0;
+        const set = on => { title.setAttribute('aria-expanded', on); parts.forEach(e => e.classList.toggle('plume-shut', !on)); };
+        set(!shut[key]);
+        title.onclick = () => {
+          const on = title.getAttribute('aria-expanded') !== 'true', v = foldRead(); if (on) delete v[key]; else v[key] = 1;
+          localStorage.setItem(LFOLD, JSON.stringify(v)); set(on);
+          if (on) parts.forEach(e => e.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' }));
+        };
+        title.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); title.click(); } };
+      }
+    };
+    window.__plumeLibDrawn = () => { try { folds(); } catch (e) {} draw(); };
     window.__plumeSideOn = on;
     window.__plumeBarTop = barTop;
     window.__plumeSideShow = () => { window.__plumeShutPop(); setHidden(false); };
