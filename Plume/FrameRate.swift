@@ -65,6 +65,7 @@ final class MenuScroller: UIScrollView, UIScrollViewDelegate, UIGestureRecognize
     private weak var web: WKWebView?
     private var menu: Int?
     private var told: CFTimeInterval = 0
+    private var start = CGPoint.zero   // là où le doigt s'est posé
     /// Pour la mesure
     fileprivate static weak var current: MenuScroller?
 
@@ -104,7 +105,8 @@ final class MenuScroller: UIScrollView, UIScrollViewDelegate, UIGestureRecognize
     // MARK: geste
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive t: UITouch) -> Bool {
         guard g === panGestureRecognizer, let web else { return true }
-        return take(at: t.location(in: web))
+        start = t.location(in: web)
+        return take(at: start)
     }
     override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
         guard g === panGestureRecognizer, let web else { return super.gestureRecognizerShouldBegin(g) }
@@ -118,8 +120,27 @@ final class MenuScroller: UIScrollView, UIScrollViewDelegate, UIGestureRecognize
         return v is UIScrollView && v.isDescendant(of: web)
     }
 
+    /// Doigt parti d'un sélecteur d'Apple : son geste ne bloque pas celui du menu
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith o: UIGestureRecognizer) -> Bool {
+        g === panGestureRecognizer && Self.segments(of: o.view) != nil
+    }
+    private static func segments(of v: UIView?) -> UISegmentedControl? {
+        var x = v
+        while let y = x { if let s = y as? UISegmentedControl { return s }; x = y.superview }
+        return nil
+    }
+    /// Le menu défile : le sélecteur touché lâche le doigt et garde son choix
+    private func releaseSegments() {
+        guard let web, let w = web.window, let s = Self.segments(of: w.hitTest(web.convert(start, to: w), with: nil)) else { return }
+        func drop(_ v: UIView) {
+            for g in v.gestureRecognizers ?? [] where g.isEnabled { g.isEnabled = false; g.isEnabled = true }
+            v.subviews.forEach(drop)
+        }
+        drop(s)
+    }
+
     // MARK: mouvement
-    func scrollViewWillBeginDragging(_ s: UIScrollView) { store.live.driving = menu }
+    func scrollViewWillBeginDragging(_ s: UIScrollView) { store.live.driving = menu; releaseSegments() }
     func scrollViewDidScroll(_ s: UIScrollView) {
         guard let menu else { return }
         guard let it = store.items.first(where: { $0.id == menu }), it.scroll != nil else { self.menu = nil; store.live.driving = nil; return }   // menu fermé en plein élan
@@ -215,6 +236,11 @@ class LensSegments: UISegmentedControl {
     private var link: CADisplayLink?
     private var still = 0, lastCut: CGRect = .null
     private var drawn: [String] = []
+
+    /// Un sélecteur refuse d'habitude les gestes de ses parents : celui du menu qui défile est accepté
+    override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+        g.delegate is MenuScroller || super.gestureRecognizerShouldBegin(g)
+    }
 
     func set(words w: [String], widths ws: [CGFloat], font f: UIFont, tints c: [UIColor]) {
         let rebuilt = w != words
