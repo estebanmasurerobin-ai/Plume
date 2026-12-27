@@ -204,6 +204,14 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="list"] .cn-card > .lib-more{right:8px!important;top:13px!important;bottom:auto!important;transform:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .lib-tools{margin-bottom:26px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .lib-tools ~ :is(.lib-grid,.lib-list,.cn-libgrid,.lib-folders){margin-top:0!important;padding-top:0!important}
+:root:not([data-uicol="one"]) .lib-mix > [data-mk="pdf"]{--accent:var(--c-pdf)}
+:root:not([data-uicol="one"]) .lib-mix > [data-mk="docs"]{--accent:var(--c-docs)}
+:root:not([data-uicol="one"]) .lib-mix > [data-mk="code"]{--accent:var(--c-code)}
+:root:not([data-uicol="one"]) .lib-mix > [data-mk="carnets"]{--accent:var(--c-carnets)}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body h3 + .lib-mix.lib-mix{margin-top:0!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .lib-mix + h3{margin-top:26px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library[data-view="list"] .lib-mix :is(.cn-card-open > span:not(.cn-cover),.lib-t > span){display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library[data-view="list"] .lib-mix > * + *{box-shadow:inset 0 .5px 0 var(--glass-line)}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library:not(.view-in){animation:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.view-in{animation:view-in2 .3s cubic-bezier(.22,1,.36,1) both!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -397,6 +405,37 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       r.classList.toggle('plume-bar-top', barTop());
     };
     const setHidden = h => { keep(HID, h); place(); draw(); dispatchEvent(new Event('resize')); };
+    const KINDS = ['pdf', 'docs', 'code', 'carnets'], inOrder = cur => [cur, ...KINDS.filter(k => k !== cur)];
+    const total = id => KINDS.reduce((n, k) => n + window.__plumeLibNav.count(k, id), 0);
+    // Un dossier ouvert montre tous ses fichiers. Chaque catégorie dessine les siens comme d'habitude ;
+    // on les réunit ensuite, soit par catégorie (celle en cours en premier), soit tous ensemble dans l'ordre du tri.
+    window.__plumeLibDraw = draw0 => {
+      const nav = window.__plumeLibNav, body = document.getElementById('lib-body');
+      if (!nav || document.getElementById('library').hidden) { draw0(); return; }
+      if (!nav.mixed()) draw0();
+      else {
+        const P = nav.prefs(), saved = P.libSort, sort = P.libSortIn || 'kind', cur = nav.kind(), items = {};
+        const take = k => { items[k] = [...body.querySelectorAll('.lib-card[data-id],.lib-row[data-id],.lib-row[data-code],.cn-card[data-cid]')]; };
+        P.libSort = sort === 'kind' ? 'updated' : sort;
+        try { for (const k of inOrder(cur).reverse()) { nav.as(k, draw0); take(k); items[k].forEach(e => { e.dataset.mk = k; }); } } finally { P.libSort = saved; }   // la catégorie en cours en dernier : titre et boutons sont les siens
+        body.querySelectorAll('.lib-none').forEach(e => e.remove());
+        new Set([...items[cur], ...body.querySelectorAll('.lib-empty')].map(e => e.closest('.lib-grid,.lib-list,.cn-libgrid') || e)).forEach(e => e.remove());
+        const list = P.libView === 'list', put = (l, name) => {
+          if (!l.length) return;
+          if (name) { const h = document.createElement('h3'); h.textContent = name; body.appendChild(h); }
+          const box = document.createElement('div'); box.className = (list ? 'lib-list' : 'lib-grid') + ' lib-mix'; box.append(...l); body.appendChild(box);
+        };
+        const full = KINDS.filter(k => items[k].length);
+        if (sort === 'kind') { inOrder(cur).forEach(k => put(items[k], full.length > 1 || full[0] !== cur ? NAMES[k] : '')); body.querySelector('.lib-tt').textContent = 'Par catégorie'; }
+        else {
+          const info = new Map(KINDS.flatMap(k => nav.files(k).map(f => [f.id, { ...f, z: sort === 'size' ? nav.size(k, f.id) : 0 }]))), of = e => info.get(e.dataset.id || e.dataset.code || e.dataset.cid) || {};
+          const cmp = sort === 'title' ? (a, b) => (a.name || '').localeCompare(b.name || '', 'fr', { numeric: true, sensitivity: 'base' }) : sort === 'size' ? (a, b) => b.z - a.z : sort === 'created' ? (a, b) => (b.c || b.u || 0) - (a.c || a.u || 0) : (a, b) => (b.u || 0) - (a.u || 0);
+          put(inOrder(cur).flatMap(k => items[k]).sort((a, b) => cmp(of(a), of(b))));
+        }
+        if (!full.length && !body.querySelector('[data-folder]')) body.insertAdjacentHTML('beforeend', '<p class="lib-none">Ce dossier est vide.</p>');
+      }
+      body.querySelectorAll('.lib-fcard,.lib-frow').forEach(e => { const n = total(e.querySelector('[data-folder]').dataset.folder), s = e.querySelector('.lib-fopen > span:last-child,.lib-t > span'); if (s) s.textContent = `${n} élément${n > 1 ? 's' : ''}`; });
+    };
     const row = (cls, attrs, ico, name, n, depth, chev) => `<div class="ps-row${cls}"${depth ? ` style="padding-left:${depth * 16}px"` : ''}>${chev}<button class="ps-go" ${attrs}>${ico}<span class="ps-n">${esc(name)}</span><span class="ps-c">${n || ''}</span></button></div>`;
     function draw() { pin(); drawSide(); }
     function drawSide() {
@@ -409,17 +448,17 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         const ic = document.querySelector(`.library .lib-kinds [data-kind="${k}"] .tab-ic`), sel = k === kind && !here;
         return row(sel ? ' on' : '', `data-ps-kind="${k}" style="--ps-c:var(--c-${k})"${sel ? ' aria-current="page"' : ''}`, ic ? ic.outerHTML : '', NAMES[k], nav.count(k), 0, '');
       }).join('');
-      const files = nav.files().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'fr', { numeric: true, sensitivity: 'base' }));
-      const leaf = (parent, depth) => files.filter(f => (ids.has(f.folder) ? f.folder : null) === parent)
-        .map(f => row(' ps-file', `data-ps-file="${esc(f.id)}" title="${esc(f.name || 'Sans titre')}"`, FILES[kind], f.name || 'Sans titre', 0, depth, '<i class="ps-chev"></i>')).join('');
+      const files = inOrder(kind).flatMap(k => nav.files(k).map(f => ({ ...f, kind: k })).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'fr', { numeric: true, sensitivity: 'base' })));
+      const leaf = (parent, depth) => files.filter(f => f.folder === parent && (parent || f.kind === kind))
+        .map(f => row(' ps-file', `data-ps-file="${esc(f.id)}" data-ps-in="${f.kind}" title="${esc(f.name || 'Sans titre')}"`, FILES[f.kind], f.name || 'Sans titre', 0, depth, '<i class="ps-chev"></i>')).join('');
       const seen = new Set();
-      // Dans chaque dossier : ses sous-dossiers, puis ses fichiers de la section affichée
+      // Dans chaque dossier : ses sous-dossiers, puis tous ses fichiers (ceux de la section affichée d'abord)
       const tree = (parent, depth) => folders.filter(f => ((ids.has(f.parent) ? f.parent : null) === parent) && !seen.has(f.id))
         .sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true, sensitivity: 'base' }))
         .map(f => {
           seen.add(f.id);
           const kids = folders.some(x => x.parent === f.id) || files.some(x => x.folder === f.id), shut = folded.includes(f.id), sel = f.id === here;
-          return row(sel ? ' on' : '', `data-ps-folder="${esc(f.id)}"${sel ? ' aria-current="page"' : ''}`, FOLDER, f.name, nav.count(kind, f.id), depth,
+          return row(sel ? ' on' : '', `data-ps-folder="${esc(f.id)}"${sel ? ' aria-current="page"' : ''}`, FOLDER, f.name, total(f.id), depth,
             kids ? `<button class="ps-chev${shut ? '' : ' open'}" data-ps-fold="${esc(f.id)}" aria-expanded="${!shut}" aria-label="${shut ? 'Déplier' : 'Replier'} ${esc(f.name)}">${CHEV}</button>` : '<i class="ps-chev"></i>')
             + (kids && !shut ? tree(f.id, depth + 1) + leaf(f.id, depth + 1) : '');
         }).join('');
@@ -448,7 +487,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         if (b.dataset.psFold) { const l = read(FOLD, []), id = b.dataset.psFold; keep(FOLD, l.includes(id) ? l.filter(x => x !== id) : [...l, id]); draw(); return; }
         if (b.dataset.psKind) { if (b.dataset.psKind !== nav.kind()) window.__plumeSection(b.dataset.psKind); else nav.go(null); return; }
         if (b.dataset.psFolder) { nav.go(b.dataset.psFolder); return; }
-        if (b.dataset.psFile) nav.open(b.dataset.psFile);
+        if (b.dataset.psFile) nav.open(b.dataset.psFile, b.dataset.psIn);
       });
       document.getElementById('lib-q').addEventListener('input', () => { document.getElementById('lib-body').scrollTop = 0; });   // résultats depuis le début
       place(); draw();
