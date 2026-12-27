@@ -22,6 +22,7 @@ struct GlassItem: Identifiable, Equatable {
     let clip: CGRect?         // partie visible quand la bulle est coupée (barre qui défile)
     let z: Int
     let scroll: CGFloat?      // menu dont le contenu défile : l'image glisse d'autant dans la bulle
+    let head: CGFloat         // haut de la bulle qui ne défile pas (titre du plan, bouton de la barre latérale)
     let thumbs: [Thumb]       // bulles des choix glissants, dessinées par l'app (comme la barre du bas)
 
     struct Thumb: Equatable {
@@ -49,6 +50,7 @@ struct GlassItem: Identifiable, Equatable {
         } else { clip = nil }
         z = Int(n("z") ?? 0)
         scroll = imageSize.height > rect.height + 1 ? CGFloat(n("sy") ?? 0) : nil
+        head = CGFloat(n("fh") ?? 0)
         thumbs = (d["th"] as? [[NSNumber]] ?? []).compactMap { a in
             a.count >= 5 ? Thumb(rect: CGRect(x: a[0].doubleValue, y: a[1].doubleValue, width: a[2].doubleValue, height: a[3].doubleValue),
                                  hold: a[4].intValue != 0) : nil
@@ -255,6 +257,14 @@ private struct GlassIcons: View, Equatable {
         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: item.thumbs.map(\.hold))
         .offset(y: -(item.scroll ?? 0))
         .frame(width: item.rect.width, height: item.rect.height, alignment: .topLeading)
+        .mask(alignment: .topLeading) { Below(top: item.scroll == nil ? nil : item.head) }
+        .overlay(alignment: .topLeading) {
+            if item.scroll != nil, item.head > 0, item.version >= 0, let im = image {
+                picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
+                    .frame(width: item.rect.width, height: item.head, alignment: .topLeading)
+                    .clipped()
+            }
+        }
         .clipShape(ScrollClip(radius: item.scroll == nil ? nil : item.radius))
         .modifier(Placed(item: item, overflow: item.thumbs.isEmpty ? 40 : 200))
     }
@@ -317,6 +327,15 @@ private struct ThumbDrop: View {
         } else {
             Color.clear
         }
+    }
+}
+
+/// Ce qui défile s'arrête sous le titre fixe de la bulle (nil : rien n'est coupé)
+private struct Below: Shape {
+    let top: CGFloat?
+    func path(in rect: CGRect) -> Path {
+        guard let top, top > 0 else { return Path(rect.insetBy(dx: -300, dy: -300)) }
+        return Path(CGRect(x: rect.minX, y: rect.minY + top, width: rect.width, height: max(0, rect.height - top)))
     }
 }
 

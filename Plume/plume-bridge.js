@@ -83,20 +83,42 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library .ps-open{width:44px;height:44px;background:var(--fill)}
 @media (max-width:600px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .lib-body > .lib-actions{padding-inline:16px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .lib-body .lib-caps{right:16px}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library .lib-head h2{max-width:calc(100% - 158px);min-height:46px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library .lib-head{justify-content:flex-start!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library .lib-head h2{flex:1 1 0!important;min-width:0!important;margin-right:154px!important;min-height:46px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng #lib-title :is(.lib-crumb,.lib-sep){display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library .lib-qw{order:3;flex:1 1 100%;max-width:none;margin:0}}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .plume-side{overflow:hidden auto!important;overscroll-behavior:contain;scrollbar-width:none}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .plume-side::-webkit-scrollbar{display:none}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .plume-side > .ps-list{overflow:visible!important;flex:none!important}
+/* titre sur une seule ligne ; dans un dossier, le nom du dossier ouvert passe avant celui des parents */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng #lib-title{min-width:0!important;flex-wrap:nowrap!important;white-space:nowrap!important;overflow:hidden!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng #lib-title .lib-crumb{flex:0 100 auto!important;min-width:0;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng #lib-title .lib-sep{flex:none}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng #lib-title .lib-here{flex:0 1 auto;min-width:0}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng.plume-side-fits .library .lib-qw{flex:1 1 150px!important;min-width:150px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng.plume-side-fits #lib-title{flex:0 1 auto!important}
+@media (max-width:999px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng #lib-title :is(.lib-crumb,.lib-sep){display:none!important}}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng.plume-side-on #lib-title :is(.lib-crumb,.lib-sep){display:none!important}
+@media (max-width:600px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library .lib-head h2:has(.lib-here){font-size:25px!important}}
 /* plan du document et plan du code : panneaux de verre flottants, qui défilent en entier */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .outline-side{left:8px!important;top:calc(var(--bar-h,0px) + var(--vv-top,0px) + 8px)!important;bottom:max(8px,env(safe-area-inset-bottom,0px))!important;width:276px!important;border-radius:24px!important;overflow:hidden auto!important;overscroll-behavior:contain;scrollbar-width:none}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .st-side{overflow:hidden auto!important;overscroll-behavior:contain;scrollbar-width:none}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng :is(.outline-side,.st-side)::-webkit-scrollbar{display:none}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .outline-side > .ol-body,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .st-side > .st-side-b{overflow:visible!important;flex:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng :is(.outline-side > .ol-head,.plume-side > .ps-top){position:sticky!important;top:0;z-index:2;flex:none}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .ng-paint:is(.outline-side,.plume-side) > :is(.ol-head,.ps-top){position:relative!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng :is(.ol-row,.ol-i,.st-ol-i,.ps-row,.ps-go){transition:none!important}
+@media (max-width:899px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng #studio:has(.CodeMirror-dialog) .st-side{display:none!important}}
 /* ce qui défile avec la page (dossiers, ⋯ des fichiers) : à plat, sans faux verre */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .lib-fcard{background:var(--fill)!important;box-shadow:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng :is(.lib-more,.ng-flat){box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .lib-body .lib-more{background:transparent!important}
+/* un nom de dossier très long n'élargit pas la grille ; choix du dossier : retrait des sous-dossiers visible */
+@media (max-width:600px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library .lib-fgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library :is(.lib-fcard,.lib-fopen){min-width:0}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .pop .mi[data-to] > .mi-ic{margin-left:0!important}
+/* recherche dans le code : sous la barre d'outils, pas dessous */
+@media (min-width:601px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio .CodeMirror-dialog-top{top:calc(var(--sbar-h,70px) - 8px)!important}}
 /* de l'air entre les dossiers et les fichiers */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body :is(.lib-fgrid,.lib-list:has(> .lib-frow)) ~ :is(.lib-grid,.lib-list,.cn-libgrid){margin-top:26px!important}
 /* barre des sections : dessinée par l'app (vrai Liquid Glass), celle de la page est masquée */
@@ -428,6 +450,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         if (b.dataset.psFolder) { nav.go(b.dataset.psFolder); return; }
         if (b.dataset.psFile) nav.open(b.dataset.psFile);
       });
+      document.getElementById('lib-q').addEventListener('input', () => { document.getElementById('lib-body').scrollTop = 0; });   // résultats depuis le début
       place(); draw();
       addEventListener('resize', () => { place(); draw(); });
     };
@@ -721,7 +744,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 
     /* ----- Cache des images par bulle ----- */
     const st = new WeakMap();   // bulle → { v, sig, w, h, holes, busy, dirty, tint }
-    let ver = 1, pressUntil = 0;
+    let ver = 1, pressUntil = 0, innerScroll = -1e9, innerScrolled = null;
     const lhOf = (e, s) => s.sc ? e.scrollHeight : e.offsetHeight;
     const live = new Set();
     const stateOf = e => { let s = st.get(e); if (!s) { s = { v: 0, w: 0, h: 0, holes: [], busy: false, dirty: true, ok: false }; st.set(e, s); } return s; };
@@ -759,6 +782,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const release = e => { e.classList.remove('ng-on', 'ng-txt'); hideMarks(e, false); for (const x of e.querySelectorAll('[data-ngh]')) x.removeAttribute('data-ngh'); const s = st.get(e); if (s) { s.ok = false; s.dirty = true; s.gen = (s.gen || 0) + 1; } };
     const paint = async (e, s, w, h) => {
       s.busy = true; s.dirty = false;
+      const lw0 = e.offsetWidth || w, lh0 = lhOf(e, s) || h;
       const g0 = s.gen || 0;   // relâchée pendant le dessin : l'image d'avant ne doit plus cacher la page
       try {
         // lecture synchrone, contenu montré le temps de lire ses vrais styles (aucun dessin à l'écran entre les deux)
@@ -795,7 +819,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           if ((s.gen || 0) !== g0) { s.dirty = true; return; }
         }
         s.v = ++ver; s.w = w; s.h = h; s.holes = holes; s.ok = true; s.sig = sig;
-        s.lw = e.offsetWidth || w; s.lh = lhOf(e, s) || h; s.stale = false; s.ps = w / s.lw;
+        s.lw = lw0; s.lh = lh0; s.stale = false; s.ps = w / s.lw;
         H.plumeGlassImg.postMessage({ id: idOf(e), v: s.v, png: url.slice(url.indexOf(',') + 1), png2: url2 ? url2.slice(url2.indexOf(',') + 1) : '' });
         e.classList.add('ng-on');
         hideMarks(e, true);
@@ -844,7 +868,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         const sc = /auto|scroll/.test(c.overflowY) && e.scrollHeight > e.clientHeight + 1;
         const thumbs = [...e.querySelectorAll('.lg-thumb')].filter(t => !t.closest('.lgr,.lg-tint'));
         e.classList.remove('ng-flat');
-        cands.push({ e, sc, clips, ops, o, thumbs, rad: parseFloat(c.borderTopLeftRadius) || 0, occ: -99, over: null, hid: false, lx: NaN, ly: NaN });
+        cands.push({ e, sc, head: e.querySelector(':scope > .ol-head,:scope > .ps-top'), clips, ops, o, thumbs, rad: parseFloat(c.borderTopLeftRadius) || 0, occ: -99, over: null, hid: false, lx: NaN, ly: NaN });
       }
     };
     const measure = () => {
@@ -927,7 +951,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         }
         const cut = l > r.left + .5 || t > r.top + .5 || rr < r.right - .5 || bb < r.bottom - .5;
         out.push({ e, over, d: { id: idOf(e), x: R(r.left + ox), y: R(r.top + oy), w: R(r.width), h: R(r.height), r: R(rad),
-          o: Math.round(Math.min(1, o) * 100) / 100, v: s.stale ? -1 : s.v, sy: R(sy), iw: R(s.w * sc / (s.ps || 1)), ih: R(s.h * sc / (s.ps || 1)), holes: sy ? s.holes.map(q => [q[0], q[1] - R(sy), q[2], q[3], q[4]]) : s.holes,
+          o: Math.round(Math.min(1, o) * 100) / 100, v: s.stale ? -1 : s.v, sy: R(sy), fh: cd.sc && cd.head ? R(cd.head.offsetHeight * sc) : 0, iw: R(s.w * sc / (s.ps || 1)), ih: R(s.h * sc / (s.ps || 1)), holes: sy ? s.holes.map(q => [q[0], q[1] - R(sy), q[2], q[3], q[4]]) : s.holes,
           z: e.matches('.st-side,.outline-side') ? -1 : 0, clip: cut ? [R(l + ox), R(t + oy), R(rr - l), R(bb - t)] : null, th } });
       }
       // deux bulles de barre qui se chevauchent (rangée qui défile sous la bulle ✦ ⋯) : celle de dessous est coupée
@@ -1009,11 +1033,13 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       addEventListener('scroll', ev => {
         // une zone sans aucune bulle de verre (feuilles du carnet, bibliothèque, code) défile seule : rien à recalculer
         if (ev.target !== document) { let any = false; for (const e of live) if (ev.target.contains(e) || e.contains(ev.target)) { any = true; break; } if (!any) return; }
-        const b = bubbleOf(ev.target); if (b && b !== ev.target && ev.target !== document) dirty(b); kick(250); postNow(); }, { capture: true, passive: true });
+        const b = bubbleOf(ev.target); if (b && b === ev.target) { innerScrolled = b; innerScroll = performance.now(); } if (b && b !== ev.target && ev.target !== document) dirty(b); kick(250); postNow(); }, { capture: true, passive: true });
       addEventListener('resize', () => { bump(); markAll(); kick(500); });
       if (window.visualViewport) { visualViewport.addEventListener('resize', () => kick(500)); visualViewport.addEventListener('scroll', () => kick(250)); }
       const segAnim = t => t && t.nodeType === 1 && t.closest && t.closest('.lg-thumb,.lg-tint,.lg-ch,.lgr');
-      for (const ev of ['transitionrun', 'transitionend', 'animationstart', 'animationend']) addEventListener(ev, e => { if (segAnim(e.target)) { kick(400); return; } bump(); dirtyFrom(e.target); kick(900); }, true);
+      for (const ev of ['transitionrun', 'transitionend', 'animationstart', 'animationend']) addEventListener(ev, e => { if (segAnim(e.target)) { kick(400); return; }
+        if (performance.now() - innerScroll < 250 && bubbleOf(e.target) === innerScrolled) return;   // lignes survolées pendant que le panneau défile
+        bump(); dirtyFrom(e.target); kick(900); }, true);
       // état appuyé (:active) et survol : pas de mutation, on redessine la bulle touchée
       // (pas au simple survol de la souris : ce serait un dessin à chaque mouvement)
       const press = e => {
