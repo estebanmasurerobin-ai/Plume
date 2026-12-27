@@ -288,6 +288,15 @@ private struct AppleSectionBar: UIViewRepresentable {
         if host.bar.selectedItem?.tag != i { host.bar.selectedItem = host.bar.items?[i] }
         let c = UIColor(model.tabColors.indices.contains(i) ? model.tabColors[i] : .accentColor)
         if host.bar.tintColor != c { host.bar.tintColor = c }
+        // Sous la bulle, chaque section garde sa propre couleur : entre deux sections, chaque morceau a la sienne
+        // (tintColor seul colorerait tout ce qui passe sous la bulle avec la couleur de la section choisie).
+        let colors = Coordinator.kinds.indices.map { UIColor(model.tabColors.indices.contains($0) ? model.tabColors[$0] : .accentColor) }
+        guard colors != context.coordinator.colors else { return }
+        context.coordinator.colors = colors
+        for (it, c) in zip(host.bar.items ?? [], colors) {
+            it.selectedImage = it.image?.withTintColor(c, renderingMode: .alwaysOriginal)
+            it.setTitleTextAttributes([.foregroundColor: c], for: .selected)
+        }
     }
 
     private static func image(_ i: Int) -> UIImage? {
@@ -358,6 +367,7 @@ private struct AppleSectionBar: UIViewRepresentable {
         static let kinds = ["pdf", "docs", "code", "carnets"]
         static let labels = ["PDF", "Documents", "Code", "Carnets"]
         let model: PlumeModel
+        var colors: [UIColor] = []
         init(model: PlumeModel) { self.model = model }
         func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
             guard Self.kinds.indices.contains(item.tag) else { return }
