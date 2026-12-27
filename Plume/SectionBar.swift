@@ -19,9 +19,20 @@ struct SectionBar: View {
 
     var body: some View {
         GeometryReader { geo in
-            bar(width: min(440, geo.size.width - 28))
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                .offset(y: -lift(safe: geo.safeAreaInsets.bottom))
+            Group {
+                #if os(iOS)
+                if #available(iOS 26.0, *), !Self.ownBar {
+                    // iPhone et iPad : la vraie barre d'onglets d'Apple, avec sa bulle
+                    AppleSectionBar(model: model).frame(width: min(440 + 2 * AppleSectionBar.margin, geo.size.width), height: AppleSectionBar.height)
+                } else {
+                    bar(width: min(440, geo.size.width - 28))
+                }
+                #else
+                bar(width: min(440, geo.size.width - 28))
+                #endif
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            .offset(y: -lift(safe: geo.safeAreaInsets.bottom))
         }
         .ignoresSafeArea(.keyboard)
         .opacity(model.libOpen ? 1 : 0)
@@ -41,11 +52,15 @@ struct SectionBar: View {
         return max(26 - safe, 4)
     }
 
+    /// Aperçus automatiques : -plumeOwnBar YES montre la barre de Plume (celle du Mac) sur iPhone
+    private static let ownBar = UserDefaults.standard.bool(forKey: "plumeOwnBar")
+
     private func rubber(_ d: CGFloat) -> CGFloat { 28 * (1 - exp(-d / 45)) }
 
-    /// Bulle touchée : même goutte que partout ailleurs dans Plume (plus large, plus haute)
+    /// Bulle touchée, d'après la barre d'Apple : plus large, et à peine plus haute que la barre (elle dépasse de 4,5 pt)
     static let pressW: CGFloat = 1.28
-    static let pressH: CGFloat = 1.45
+    static let restHeight: CGFloat = 60
+    static let pressHeight: CGFloat = 75
 
     private func bar(width w: CGFloat) -> some View {
         let iw = (w - 10) / 4
@@ -57,35 +72,37 @@ struct SectionBar: View {
         // cible de la bulle (repère de la rangée d'icônes, 56 pt de haut)
         let bw = iw * (active ? Self.pressW : 1)
         let tl = x + iw / 2 - bw / 2
-        let target = Drop.Target(l: tl, r: tl + bw, h: 60 * (active ? Self.pressH : 1), dragging: drag != nil)
+        let target = Drop.Target(l: tl, r: tl + bw, h: active ? Self.pressHeight : Self.restHeight, dragging: drag != nil)
         let _ = settleTick
 
         return TimelineView(.animation(minimumInterval: nil, paused: sim.settled(at: target))) { ctx in
             let d = sim.step(to: target, at: ctx.date)
             let _ = sim.takeJustSettled() ? DispatchQueue.main.async { settleTick &+= 1 } : ()
             let rect = CGRect(x: d.l, y: 28 - d.h / 2, width: max(1, d.r - d.l), height: d.h)
-            GlassGroup {
+            // 0 = au repos (pastille discrète), 1 = touchée (verre clair)
+            let k = min(1, max(0, (d.h - Self.restHeight) / (Self.pressHeight - Self.restHeight)))
+            ZStack(alignment: .topLeading) {
+                Color.clear.frame(width: w, height: 66).modifier(GlassCapsule())
                 ZStack(alignment: .topLeading) {
                     // Bulle : goutte qui suit le doigt avec deux bords à ressort (le bord avant part vite, le bord
                     // arrière suit) : elle s'étire en glissant puis se reforme, comme partout ailleurs dans Plume.
-                    bubble(active: active)
+                    bubble(k)
                         .frame(width: rect.width, height: rect.height)
                         .offset(x: rect.minX, y: rect.minY)
                     // Icônes et noms normaux, jamais sous la bulle (pas de doublon)
                     row(iw: iw, colored: false)
                         .mask(alignment: .topLeading) { HideBubble(rect: rect).fill(style: FillStyle(eoFill: true)) }
-                    // Version colorée, seulement dans la bulle, déformée sur les côtés à ses bords
-                    row(iw: iw, colored: true)
-                        .modifier(LensEdges(l: rect.minX, r: rect.maxX, band: min(22, iw * 0.24)))
+                    // Version colorée, seulement dans la bulle, déformée par la sous-bulle invisible près du bord
+                    row(iw: iw, colored: true, grow: 1 + 0.05 * k)
+                        .modifier(BubbleLens(bubbles: [.init(rect: rect, strength: k)]))
                         .mask(alignment: .topLeading) { Capsule().frame(width: rect.width, height: rect.height).offset(x: rect.minX, y: rect.minY) }
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
                 .frame(width: w - 10, height: 56, alignment: .topLeading)
                 .padding(5)
-                .frame(width: w, height: 66)
-                .modifier(GlassCapsule())
             }
+            .frame(width: w, height: 66)
         }
         .contentShape(Capsule())
         .gesture(
@@ -116,25 +133,26 @@ struct SectionBar: View {
         .accessibilityLabel("Sections")
     }
 
-    @ViewBuilder private func bubble(active: Bool) -> some View {
-        if active {
-            if #available(iOS 26.0, macOS 26.0, *) {
-                Capsule()
-                    .fill(Color.primary.opacity(0.06))
-                    .glassEffect(.clear.interactive(), in: Capsule())
-            } else {
-                Capsule().fill(Color.primary.opacity(0.14))
+    /// Au repos : pastille grise. Touchée : verre clair d'Apple, posé sur la barre (il en réfracte le bord).
+    @ViewBuilder private func bubble(_ k: CGFloat) -> some View {
+        ZStack {
+            Capsule().fill(Color.primary.opacity(0.10 * (1 - k)))
+            if k > 0.01 {
+                if #available(iOS 26.0, macOS 26.0, *) {
+                    Color.clear.glassEffect(.clear, in: Capsule()).opacity(k)
+                } else {
+                    Capsule().fill(Color.primary.opacity(0.14 * k))
+                }
             }
-        } else {
-            Capsule().fill(Color.primary.opacity(0.10))
         }
     }
 
-    private func row(iw: CGFloat, colored: Bool) -> some View {
+    private func row(iw: CGFloat, colored: Bool, grow: CGFloat = 1) -> some View {
         HStack(spacing: 0) {
             ForEach(0..<4, id: \.self) { i in
                 item(i, on: Self.kinds[i] == model.libKind,
                      color: colored ? (model.tabColors.indices.contains(i) ? model.tabColors[i] : Color.accentColor) : Color.primary)
+                    .scaleEffect(grow)
                     .frame(width: iw, height: 56)
             }
         }
@@ -184,18 +202,6 @@ private struct GlassCapsule: ViewModifier {
             content
                 .background(.ultraThinMaterial, in: Capsule())
                 .shadow(color: .black.opacity(0.18), radius: 14, y: 8)
-        }
-    }
-}
-
-/// Regroupe les verres pour qu'ils se fondent entre eux comme chez Apple.
-private struct GlassGroup<Content: View>: View {
-    @ViewBuilder var content: Content
-    var body: some View {
-        if #available(iOS 26.0, macOS 26.0, *) {
-            GlassEffectContainer(spacing: 0) { content }
-        } else {
-            content
         }
     }
 }
@@ -252,3 +258,89 @@ final class Drop {
         return (l, r, h)
     }
 }
+
+#if os(iOS)
+/// La vraie barre d'onglets d'Apple (UITabBar, iOS 26) : verre, bulle, déformation et animations du système.
+/// Un appui ou un glissé change la section de la page, comme la barre dessinée par Plume.
+@available(iOS 26.0, *)
+private struct AppleSectionBar: UIViewRepresentable {
+    @ObservedObject var model: PlumeModel
+    /// Marge de la barre d'Apple dans sa vue, et hauteur du verre
+    static let margin: CGFloat = 21
+    static let height: CGFloat = 62
+
+    func makeCoordinator() -> Coordinator { Coordinator(model: model) }
+
+    func makeUIView(context: Context) -> Host {
+        let host = Host()
+        host.bar.items = Coordinator.kinds.enumerated().map { i, k in
+            let it = UITabBarItem(title: Coordinator.labels[i], image: Self.image(i), tag: i)
+            it.accessibilityIdentifier = "section-" + k
+            return it
+        }
+        host.bar.delegate = context.coordinator
+        return host
+    }
+
+    func updateUIView(_ host: Host, context: Context) {
+        let style: UIUserInterfaceStyle = model.isDark ? .dark : .light
+        if host.overrideUserInterfaceStyle != style { host.overrideUserInterfaceStyle = style }
+        let i = Coordinator.kinds.firstIndex(of: model.libKind) ?? 1
+        if host.bar.selectedItem?.tag != i { host.bar.selectedItem = host.bar.items?[i] }
+        let c = UIColor(model.tabColors.indices.contains(i) ? model.tabColors[i] : .accentColor)
+        if host.bar.tintColor != c { host.bar.tintColor = c }
+    }
+
+    private static func image(_ i: Int) -> UIImage? {
+        switch i {
+        case 0:
+            // document avec « PDF » découpé dedans
+            guard let doc = UIImage(systemName: "doc.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 22)) else { return nil }
+            return UIGraphicsImageRenderer(size: doc.size).image { _ in
+                doc.withTintColor(.black).draw(at: .zero)
+                let t = NSAttributedString(string: "PDF", attributes: [.font: UIFont.systemFont(ofSize: 6.5, weight: .heavy)])
+                let sz = t.size()
+                UIGraphicsGetCurrentContext()?.setBlendMode(.destinationOut)
+                t.draw(at: CGPoint(x: (doc.size.width - sz.width) / 2, y: (doc.size.height - sz.height) / 2 + 3.5))
+            }.withRenderingMode(.alwaysTemplate)
+        case 1: return UIImage(systemName: "doc.text.fill")
+        case 2: return UIImage(systemName: "chevron.left.forwardslash.chevron.right")
+        default: return UIImage(systemName: "book.closed.fill")
+        }
+    }
+
+    final class Host: UIView {
+        let bar = UITabBar()
+        init() {
+            super.init(frame: .zero)
+            clipsToBounds = false
+            // iPad : même présentation que sur iPhone (icône au-dessus du nom)
+            bar.traitOverrides.horizontalSizeClass = .compact
+            addSubview(bar)
+        }
+        required init?(coder: NSCoder) { fatalError() }
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            bar.frame = bounds
+        }
+        /// Les bords vides, à côté de la barre, laissent passer les touches vers la page
+        override func point(inside p: CGPoint, with event: UIEvent?) -> Bool {
+            bounds.insetBy(dx: AppleSectionBar.margin, dy: 0).contains(p)
+        }
+    }
+
+    @MainActor final class Coordinator: NSObject, UITabBarDelegate {
+        static let kinds = ["pdf", "docs", "code", "carnets"]
+        static let labels = ["PDF", "Documents", "Code", "Carnets"]
+        let model: PlumeModel
+        init(model: PlumeModel) { self.model = model }
+        func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
+            guard Self.kinds.indices.contains(item.tag) else { return }
+            let k = Self.kinds[item.tag]
+            guard k != model.libKind else { return }
+            model.libKind = k
+            model.runJS?("window.__plumeSection && window.__plumeSection('\(k)')")
+        }
+    }
+}
+#endif

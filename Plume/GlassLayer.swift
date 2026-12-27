@@ -242,7 +242,7 @@ private struct GlassIcons: View, Equatable {
                     // 4. Centre de la bulle : net, en couleur
                     if let ac = accent {
                         picture(ac).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
-                            .modifier(LensMany(walls: walls, band: 20))
+                            .modifier(BubbleLens(bubbles: item.thumbs.map { .init(rect: Self.bubbleRect($0), strength: $0.hold ? 1 : 0) }))
                             .mask(alignment: .topLeading) { ThumbMask(thumbs: item.thumbs, inside: true).fill() }
                     }
                 }
@@ -264,14 +264,6 @@ private struct GlassIcons: View, Equatable {
         guard t.hold else { return t.rect }
         let w = t.rect.width * growW, h = t.rect.height * growH
         return CGRect(x: t.rect.midX - w / 2, y: t.rect.midY - h / 2, width: w, height: h)
-    }
-
-    /// Parois des bulles (gauche, droite, haut, bas) pour la déformation latérale de leurs bords
-    private var walls: [Float] {
-        item.thumbs.flatMap { t -> [Float] in
-            let r = Self.bubbleRect(t)
-            return [Float(r.minX), Float(r.maxX), Float(r.minY - 4), Float(r.maxY + 4)]
-        }
     }
 
     private func picture(_ im: PlatformImage) -> Image {
@@ -370,30 +362,22 @@ struct GlassRing: Shape {
     }
 }
 
-/// Bord de bulle déformant (Liquid Glass) : ce qui passe près d'une paroi de la bulle est serré vers elle,
-/// uniquement sur les côtés (jamais en hauteur). Shader Lens.metal.
-struct LensEdges: ViewModifier, Animatable {
-    var l: CGFloat
-    var r: CGFloat
-    var band: CGFloat = 22
-    var animatableData: AnimatablePair<CGFloat, CGFloat> {
-        get { .init(l, r) }
-        set { l = newValue.first; r = newValue.second }
-    }
-    func body(content: Content) -> some View {
-        content.modifier(LensMany(walls: [Float(l), Float(r), -10_000, 10_000], band: band))
-    }
-}
+/// Sous-bulle invisible : la lentille qui déforme icônes et lettres près du bord des bulles (shader Lens.metal).
+/// Elle n'a ni couleur ni contour ; le centre reste net. `strength` 0 = au repos, 1 = bulle touchée.
+struct BubbleLens: ViewModifier {
+    struct Bubble { var rect: CGRect; var strength: CGFloat }
+    var bubbles: [Bubble]
+    private static let pad: CGFloat = 24   // la bulle dépasse de la rangée : la déformation aussi
 
-/// Même déformation pour plusieurs bulles : walls = [gauche, droite, haut, bas] × n
-struct LensMany: ViewModifier {
-    var walls: [Float]
-    var band: CGFloat = 22
     func body(content: Content) -> some View {
-        if walls.count >= 4 {
-            content.distortionEffect(
-                ShaderLibrary.plumeLens(.floatArray(walls), .float(Float(band))),
-                maxSampleOffset: CGSize(width: band, height: 0))
+        if bubbles.contains(where: { $0.strength > 0.01 }) {
+            let b = bubbles.flatMap { b in
+                [Float(b.rect.minX + Self.pad), Float(b.rect.minY + Self.pad), Float(b.rect.width), Float(b.rect.height), Float(min(1, max(0, b.strength)))]
+            }
+            content
+                .padding(Self.pad)
+                .layerEffect(ShaderLibrary.plumeBubble(.floatArray(b)), maxSampleOffset: CGSize(width: 20, height: 20))
+                .padding(-Self.pad)
         } else {
             content
         }

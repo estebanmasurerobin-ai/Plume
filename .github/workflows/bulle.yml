@@ -1,0 +1,86 @@
+name: Bulle
+
+# Touche et glisse la bulle de la barre des sections dans un simulateur, avec des captures pendant le geste
+# (barre d'Apple sur iPhone et iPad, puis barre dessinée par Plume, celle du Mac).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bulle:
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone, iPad]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simulateur
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('${{ matrix.device }}')];p=[x for x in c if 'Pro' in x['name'] and 'Max' not in x['name']];print((p or c)[-1]['udid'])")
+          echo "UDID=$UDID" >> $GITHUB_ENV
+          xcrun simctl boot "$UDID"
+          command -v xcodegen || brew install xcodegen
+          xcrun simctl bootstatus "$UDID" -b
+      - name: Compiler
+        run: |
+          xcodebuild -project Plume.xcodeproj -scheme Plume -sdk iphonesimulator -destination "id=$UDID" \
+            -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build | tail -40
+          test ${PIPESTATUS[0]} = 0
+          xcrun simctl install "$UDID" dd/Build/Products/Debug-iphonesimulator/Plume.app
+      - name: Gestes
+        run: |
+          mkdir -p t/A t/U shots
+          echo 'import SwiftUI
+          @main struct A: App { var body: some Scene { WindowGroup { Text("A") } } }' > t/A/A.swift
+          cat > t/U/U.swift <<'S'
+          import XCTest
+          final class U: XCTestCase {
+            func run(_ own: Bool, _ name: String) {
+              let app = XCUIApplication(bundleIdentifier: "fr.plume.ecriture")
+              app.launchArguments = ["-plumeOwnBar", own ? "YES" : "NO"]
+              app.launch(); sleep(14)
+              let s = app.windows.firstMatch.frame
+              let w = min(s.width - 28, 440), x0 = s.midX - w / 2, y = s.height - (s.width < 500 ? 52 : 62)
+              func at(_ i: CGFloat) -> XCUICoordinate { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x0 + w * (i + 0.5) / 4, dy: y)) }
+              print("PLUME-DEBUT \(name)")
+              at(1).press(forDuration: 1.2, thenDragTo: at(1.5), withVelocity: 60, thenHoldForDuration: 1.6)
+              sleep(1)
+              at(1).press(forDuration: 0.6, thenDragTo: at(2.25), withVelocity: 60, thenHoldForDuration: 1.6)
+              sleep(2)
+              at(3).tap(); sleep(2)
+              print(app.debugDescription.prefix(6000))
+            }
+            func testApple() { run(false, "apple") }
+            func testPlume() { run(true, "plume") }
+          }
+          S
+          cat > t/project.yml <<'S'
+          name: T
+          options: { bundleIdPrefix: t.t, deploymentTarget: { iOS: "26.0" } }
+          targets:
+            A: { type: application, platform: iOS, sources: [A], settings: { GENERATE_INFOPLIST_FILE: YES } }
+            U: { type: bundle.ui-testing, platform: iOS, sources: [U], dependencies: [{ target: A }], settings: { GENERATE_INFOPLIST_FILE: YES } }
+          schemes:
+            T: { build: { targets: { A: all, U: [test] } }, test: { targets: [U] } }
+          S
+          (cd t && xcodegen generate)
+          xcodebuild -project t/T.xcodeproj -scheme T -destination "id=$UDID" -derivedDataPath dt CODE_SIGNING_ALLOWED=NO build-for-testing | tail -15
+          xcrun simctl ui "$UDID" appearance dark
+          for n in Apple Plume; do
+            xcodebuild -project t/T.xcodeproj -scheme T -destination "id=$UDID" -derivedDataPath dt CODE_SIGNING_ALLOWED=NO test-without-building -only-testing:U/U/test$n > $n.log 2>&1 &
+            P=$!
+            until grep -q PLUME-DEBUT $n.log || ! kill -0 $P 2>/dev/null; do sleep 0.3; done
+            i=10; while kill -0 $P 2>/dev/null && [ $i -lt 50 ]; do xcrun simctl io "$UDID" screenshot "shots/$n-$i.png" 2>/dev/null; i=$((i+1)); done
+            wait $P || true
+            tail -120 $n.log
+            cp $n.log shots/
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bulle-${{ matrix.device }}
+          path: shots
