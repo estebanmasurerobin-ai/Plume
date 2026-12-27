@@ -323,7 +323,7 @@ private struct AppleSectionBar: UIViewRepresentable {
             super.layoutSubviews()
             // La vue de la barre est plus haute que son verre (Apple y dessine aussi le bord et la bulle soulevée ;
             // trop basse, elle tasse les icônes sur les noms) : on la place pour que le verre touche le bas.
-            let h: CGFloat = 96
+            let h: CGFloat = 83   // verre de 62 pt, comme dans les apps d'Apple
             if bar.bounds.size != CGSize(width: bounds.width, height: h) {
                 bar.frame = CGRect(x: 0, y: bounds.height - h, width: bounds.width, height: h)
                 bar.layoutIfNeeded()
