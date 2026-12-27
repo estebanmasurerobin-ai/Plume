@@ -35,6 +35,8 @@ jobs:
           test ${PIPESTATUS[0]} = 0
           xcrun simctl install "$UDID" dd/Build/Products/Debug-iphonesimulator/Plume.app
       - name: Gestes
+        env:
+          TESTS: ${{ matrix.device == 'iPhone' && 'Apple Plume' || 'Apple' }}
         run: |
           mkdir -p t/A t/U shots
           echo 'import SwiftUI
@@ -73,15 +75,16 @@ jobs:
           (cd t && xcodegen generate)
           xcodebuild -project t/T.xcodeproj -scheme T -destination "id=$UDID" -derivedDataPath dt CODE_SIGNING_ALLOWED=NO build-for-testing | tail -15
           xcrun simctl ui "$UDID" appearance dark
-          for n in Apple Plume; do
-            xcodebuild -project t/T.xcodeproj -scheme T -destination "id=$UDID" -derivedDataPath dt CODE_SIGNING_ALLOWED=NO test-without-building -only-testing:U/U/test$n > $n.log 2>&1 &
+          for n in $TESTS; do
+            xcodebuild -project t/T.xcodeproj -scheme T -destination "id=$UDID" -derivedDataPath dt CODE_SIGNING_ALLOWED=NO test-without-building -only-testing:U/U/test$n > shots/$n.log 2>&1 &
             P=$!
-            until grep -q PLUME-DEBUT $n.log || ! kill -0 $P 2>/dev/null; do sleep 0.3; done
-            i=10; while kill -0 $P 2>/dev/null && [ $i -lt 50 ]; do xcrun simctl io "$UDID" screenshot "shots/$n-$i.png" 2>/dev/null; i=$((i+1)); done
+            sleep 8
+            xcrun simctl io "$UDID" recordVideo --codec h264 --force shots/$n.mp4 & V=$!
             wait $P || true
-            tail -120 $n.log
-            cp $n.log shots/
+            kill -INT $V; wait $V || true
+            tail -60 shots/$n.log
           done
+          ls -la shots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -91,7 +94,6 @@ jobs:
         if: always()
         run: |
           cd shots
-          sips -s format jpeg -s formatOptions 95 *.png --out . >/dev/null; rm -f *.png
           git init -q -b "apercu-bulle-${{ matrix.device }}" && git add .
           git -c user.name=apercu -c user.email=apercu@users.noreply.github.com commit -qm "Bulle ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "apercu-bulle-${{ matrix.device }}"
