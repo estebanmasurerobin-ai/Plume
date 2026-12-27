@@ -2339,6 +2339,7 @@ html.carnet-on .pop,html.carnet-on .toast,html.carnet-on #toast{z-index:120!impo
 #carnet-print{display:none}
 @media (prefers-reduced-motion: reduce){ .cn-side{animation:none} }
 .look-sync{padding:2px 12px 8px;font-size:12.5px;line-height:1.35;color:var(--muted,#8e8e93);max-width:260px}
+.look-note::before{content:none!important}   /* la pastille ne concerne que la synchronisation */
 :root[data-sync="ok"] .look-sync::before{content:"● ";color:#34c759}
 :root[data-sync="sync"] .look-sync::before,:root[data-sync="start"] .look-sync::before,:root[data-sync="wait"] .look-sync::before{content:"● ";color:#ff9f0a}
 :root[data-sync="error"] .look-sync::before{content:"● ";color:#ff3b30}
@@ -3273,7 +3274,7 @@ html,body{overscroll-behavior:none}
 .lib-page.has-cv,.cn-cover.has-cv{position:relative}
 .cv{display:flex;align-items:center;justify-content:center;width:100%;height:100%;box-sizing:border-box;border-radius:inherit;overflow:hidden;position:relative}
 .cv-img img{width:100%;height:100%;object-fit:cover;display:block}
-.cv-none{background:var(--bg)}
+.cv-motif{background-size:cover;background-position:center}
 .cv-title{padding:14%;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--sec,var(--accent)) 16%,var(--bg)),color-mix(in srgb,var(--sec,var(--accent)) 34%,var(--bg)))}
 .cv-title b{font-family:var(--doc-font,Georgia,serif);font-size:clamp(17px,2.2vw,26px);line-height:1.12;font-weight:700;color:var(--fg);display:block;max-height:none;overflow:hidden;overflow-wrap:normal;word-break:normal;hyphens:none;white-space:normal;letter-spacing:-.01em}
 .cv-k-docs{--sec:#FF9500}.cv-k-pdf{--sec:#FF3B30}.cv-k-code{--sec:#34C759}.cv-k-carnets{--sec:#5AC8FA}
@@ -8736,30 +8737,54 @@ let libKind = store.get('plume-lib-kind') || 'docs';
 let libSel = null; // ensemble des éléments choisis quand on est en mode « Sélectionner »
 function renderLibrary(){ if (library.hidden) { libSel = null; libSelPaint(); return; } library.dataset.view = prefs.libView === 'list' ? 'list' : 'grid'; renderLibrary0(); try { applyCovers(); } catch(e) {} libSelPaint(); }
 // ---------- Couvertures : Aperçu (par défaut), Aucune, Titre en grand, Image, ou un style de carnet ----------
-// Réglage par élément dans « plume-cover:<id> » (synchronisé comme le reste) : { t: 'none'|'title'|'image'|'style', s, img }.
+// Réglage par élément dans « plume-cover:<id> » (synchronisé comme le reste) : { t: 'motif'|'title'|'image'|'style', s, img } (l'ancien « none », tout blanc, s'affiche en Motif).
 const CV_ICO = 'M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 6 3.5zM8 3.5v17M11 8.5h5';
 const CV_STYLES = [
   ['cuir', 'Cuir'], ['lin', 'Lin'], ['kraft', 'Kraft'], ['marbre', 'Marbre'], ['minuit', 'Minuit'], ['sauge', 'Sauge'],
   ['terracotta', 'Terracotta'], ['pois', 'Pois'], ['rayures', 'Rayures'], ['aurore', 'Aurore'], ['ardoise', 'Ardoise'], ['papier', 'Papier']];
 // Couverture par défaut de chaque section (Réglages) : s'applique à tout élément qui n'a pas sa propre couverture
 const coverDefs = () => { try { return JSON.parse(store.get('plume-cover-def') || '{}') || {}; } catch(e) { return {}; } };
-const coverDef = kind => { const v = coverDefs()[kind]; return v === 'title' || v === 'none' ? { t: v } : null; };
-const coverOf = (id, kind) => { let v = null; try { v = JSON.parse(store.get('plume-cover:' + id) || 'null'); } catch(e) {} if (v && v.t === 'auto') return null; return v && v.t ? v : (kind ? coverDef(kind) : null); };
+const coverDef = kind => { const v = coverDefs()[kind]; return v === 'title' ? { t: v } : v === 'motif' || v === 'none' ? { t: 'motif' } : null; };
+const coverOf = (id, kind) => { let v = null; try { v = JSON.parse(store.get('plume-cover:' + id) || 'null'); } catch(e) {} if (v && v.t === 'auto') return null; if (v && v.t === 'none') v = { t: 'motif' }; return v && v.t ? v : (kind ? coverDef(kind) : null); };
 const setCover = (id, v, kind) => { if ((!v || v.t === 'auto') && kind && coverDef(kind)) { store.set('plume-cover:' + id, JSON.stringify({ t: 'auto' })); return; } if (!v || v.t === 'auto') { try { localStorage.removeItem('plume-cover:' + id); } catch(e) {} } else if (!store.set('plume-cover:' + id, JSON.stringify(v))) toast('Mémoire pleine : couverture non enregistrée.'); };
-function coverHTML(v, title, kind){
+function coverHTML(v, title, kind, id){
   const t = esc(title || 'Sans titre');
   if (v.t === 'image' && v.img) return `<span class="cv cv-img"><img alt="" src="${esc(v.img)}"></span>`;
   if (v.t === 'title') return `<span class="cv cv-title cv-k-${kind}"><b>${t}</b></span>`;
   if (v.t === 'style') return `<span class="cv cv-st cv-${esc(v.s || 'cuir')}"><span class="cv-lab"><b>${t}</b></span></span>`;
-  return `<span class="cv cv-none cv-k-${kind}"></span>`;
+  return `<span class="cv cv-motif" style="background-image:url(&quot;${motif(id || title || '', kind)}&quot;)"></span>`;
+}
+// Motif : un dessin par fichier, toujours le même pour un fichier donné, dans les teintes de sa section
+const MOTIFS = new Map();
+function motif(id, kind){
+  const key = kind + id; if (MOTIFS.has(key)) return MOTIFS.get(key);
+  let h = 2166136261; for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const rnd = () => { h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+  rnd(); rnd();
+  const [hue, l0] = { docs: [32, 56], pdf: [4, 58], code: [138, 46], carnets: [200, 62] }[kind] || [210, 58];
+  const n = (a, b) => +(a + rnd() * (b - a)).toFixed(1), tint = (dh, l, a = 1) => `hsla(${Math.round(hue + dh)},85%,${Math.round(l)}%,${a})`;
+  const dh = n(-10, 10), W = 174, H = 225, light = a => `rgba(255,255,255,${a})`, dark = tint(dh - 14, l0 - 24, .5);
+  const wave = (y, amp, k, ph) => { let d = `M0 ${H}V${y}`; for (let x = 0; x <= W; x += 6) d += `L${x} ${(y + Math.sin(x / W * Math.PI * k + ph) * amp).toFixed(1)}`; return d + `V${H}Z`; };
+  const draw = [
+    () => [0, 1, 2, 3].map(i => `<path d="${wave(80 + i * 36 + n(-8, 8), n(8, 18), n(1.4, 2.8), n(0, 6))}" fill="${i % 2 ? light(.2) : tint(dh - 10, l0 - 8 - i * 5, .55)}"/>`).join(''),
+    () => { const x = n(20, 154), y = n(40, 185); return [150, 122, 95, 69, 44, 20].map((q, i) => `<circle cx="${x}" cy="${y}" r="${q}" fill="${i % 2 ? light(.2) : tint(dh - 12, l0 - 10, .35)}"/>`).join(''); },
+    () => `<circle cx="${n(50, 130)}" cy="${n(55, 85)}" r="${n(20, 32)}" fill="${light(.85)}"/>` + [0, 1, 2].map(i => { const x = n(-10, 120), y = 105 + i * 30; return `<path d="M${x - 90} ${H}L${x + 30} ${y}L${x + 150} ${H}ZM-10 ${H}V${y + 60}L${W + 10} ${y + 45}V${H}Z" fill="${tint(dh - 8 - i * 6, l0 - 8 - i * 9, .75)}"/>`; }).join(''),
+    () => { let o = ''; for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) { const q = Math.floor(rnd() * 4), X = x * 45 - 3, Y = y * 45, c = [light(.32), dark, light(.16), tint(dh + 14, l0 + 14, .8)][Math.floor(rnd() * 4)]; o += `<path transform="translate(${X} ${Y}) rotate(${q * 90} 22.5 22.5)" d="M0 0H45A45 45 0 0 1 0 45Z" fill="${c}"/>`; } return o; },
+    () => { const a = n(25, 65); let o = ''; for (let i = -4; i < 9; i++) o += `<rect x="${i * 34}" y="-150" width="${n(6, 24)}" height="560" fill="${i % 3 ? light(+(.1 + rnd() * .2).toFixed(2)) : dark}"/>`; return `<g transform="rotate(${a} 87 112)">${o}</g>`; },
+    () => [0, 1, 2, 3, 4].map(i => `<circle cx="${n(0, W)}" cy="${n(0, H)}" r="${n(26, 74)}" fill="${[light(.24), dark, tint(dh + 18, l0 + 12, .7)][i % 3]}"/>`).join(''),
+    () => { let o = ''; const f = n(.6, 2.2); for (let y = 0; y < 13; y++) for (let x = 0; x < 10; x++) o += `<circle cx="${x * 18 + 6}" cy="${y * 18 + 5}" r="${(4.2 + 3.6 * Math.sin((x * f + y) / 2.4)).toFixed(1)}" fill="${light(.42)}"/>`; return o; },
+    () => { let o = ''; const y0 = n(20, 60), am = n(10, 22), k = n(1.2, 2.6), ph = n(0, 6); for (let i = 0; i < 12; i++) { let d = ''; for (let x = 0; x <= W; x += 6) d += `${x ? 'L' : 'M'}${x} ${(y0 - 40 + i * 20 + Math.sin(x / W * Math.PI * k + ph + i * .18) * am).toFixed(1)}`; o += `<path d="${d}" fill="none" stroke="${light(i % 3 ? .34 : .75)}" stroke-width="${i % 3 ? 2 : 4}" stroke-linecap="round"/>`; } return o; }
+  ][Math.floor(rnd() * 8)]();
+  const u = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * 2}" height="${H * 2}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x2="${n(.2, 1)}" y2="1"><stop stop-color="${tint(dh + 10, l0 + 10)}"/><stop offset="1" stop-color="${tint(dh - 8, l0 - 8)}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g)"/>${draw}</svg>`).replace(/[()']/g, c => '%' + c.charCodeAt(0).toString(16));
+  MOTIFS.set(key, u); return u;
 }
 function applyCovers(){
   libBody.querySelectorAll('.lib-card[data-id]').forEach(c => { const v = coverOf(c.dataset.id, 'docs'), pg = c.querySelector('.lib-page'); if (!v || !pg) return;
-    const d = docs.find(x => x.id === c.dataset.id); pg.classList.add('has-cv'); pg.innerHTML = coverHTML(v, d?.title, 'docs'); });
-  libBody.querySelectorAll('.cn-card[data-cid]').forEach(c => { const m = (typeof cnList === 'function' ? cnList() : []).find(x => x.id === c.dataset.cid), v = coverOf(c.dataset.cid, m?.kind === 'pdf' ? 'pdf' : 'carnets'), cv = c.querySelector('.cn-cover'); if (!v || !cv) return; cv.classList.add('has-cv'); cv.innerHTML = coverHTML(v, m?.name, m?.kind === 'pdf' ? 'pdf' : 'carnets'); });
+    const d = docs.find(x => x.id === c.dataset.id); pg.classList.add('has-cv'); pg.innerHTML = coverHTML(v, d?.title, 'docs', c.dataset.id); });
+  libBody.querySelectorAll('.cn-card[data-cid]').forEach(c => { const m = (typeof cnList === 'function' ? cnList() : []).find(x => x.id === c.dataset.cid), v = coverOf(c.dataset.cid, m?.kind === 'pdf' ? 'pdf' : 'carnets'), cv = c.querySelector('.cn-cover'); if (!v || !cv) return; cv.classList.add('has-cv'); cv.innerHTML = coverHTML(v, m?.name, m?.kind === 'pdf' ? 'pdf' : 'carnets', c.dataset.cid); });
   libBody.querySelectorAll('.lib-row[data-code]').forEach(c => { const v = coverOf(c.dataset.code, 'code'); c.querySelector('.cv-code')?.remove(); if (!v) return;
     const f = codeList().find(x => x.id === c.dataset.code), o = c.querySelector('.lib-row-main'); if (!o) return;
-    o.insertAdjacentHTML('afterbegin', `<span class="cv-code">${coverHTML(v, (f?.name || '').replace(/\.[a-z0-9]+$/i, ''), 'code')}</span>`); c.classList.add('has-cv'); });
+    o.insertAdjacentHTML('afterbegin', `<span class="cv-code">${coverHTML(v, (f?.name || '').replace(/\.[a-z0-9]+$/i, ''), 'code', c.dataset.code)}</span>`); c.classList.add('has-cv'); });
   requestAnimationFrame(() => fitCoverTitles(libBody));
 }
 { let fT = 0, fW = innerWidth; addEventListener('resize', () => { if (innerWidth === fW) return; fW = innerWidth; clearTimeout(fT); fT = setTimeout(() => { if (typeof libBody !== 'undefined' && libBody) fitCoverTitles(libBody); }, 150); }); }
@@ -8786,11 +8811,11 @@ function coverMenu(btn, id, kind, title){
   closePop();
   const v = coverOf(id, kind) || { t: 'auto' }, on = k => v.t === k ? ' aria-checked="true"' : ' aria-checked="false"';
   const auto = kind === 'code' ? 'Icône (par défaut)' : 'Aperçu (par défaut)';
-  openPop(btn, `<div class="mh">Couverture</div>
+  openPop(btn, `<div class="mh">Vignette</div>
     <button class="mi cv-mi" role="menuitemradio" data-cv="auto"${on('auto')}>${auto}</button>
     <button class="mi cv-mi" role="menuitemradio" data-cv="title"${on('title')}>Titre</button>
+    <button class="mi cv-mi" role="menuitemradio" data-cv="motif"${on('motif')}>Couverture</button>
     <button class="mi cv-mi" role="menuitemradio" data-cv="image"${on('image')}>Image</button>
-    <button class="mi cv-mi" role="menuitemradio" data-cv="none"${on('none')}>Aucune</button>
     <div class="mh">${kind === 'carnets' ? 'Couvertures de carnet' : 'Styles de couverture'}</div>
     <div class="cv-grid">${CV_STYLES.map(([k, n]) => `<button class="cv-sw${v.t === 'style' && v.s === k ? ' on' : ''}" data-cs="${k}" title="${n}" aria-label="${n}"><span class="cv cv-st cv-${k}"><span class="cv-lab"><b>Aa</b></span></span><small>${n}</small></button>`).join('')}</div>`, p => p.onclick = async e => {
       const s = e.target.closest('[data-cs]'), c = e.target.closest('[data-cv]');
@@ -9037,7 +9062,7 @@ applyAccent();
 function lookMenu(btn){
   const cur = store.get('plume-accent') || 'bleu';
   openPop(btn, `<div class="mh">Mode</div><div class="chips" data-look="theme">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, n]) => `<button class="mi" data-v="${k}" aria-checked="${k === theme}">${n}</button>`).join('')}</div>
-    <div class="mh">Couleurs</div><div class="look-sync">Chaque section a sa couleur : PDF en rouge, Documents en orange, Code en vert, Carnets en bleu clair.</div>
+    <div class="mh">Couleurs</div><div class="look-sync look-note">Chaque section a sa couleur : PDF en rouge, Documents en orange, Code en vert, Carnets en bleu clair.</div>
     <div class="mh">Synchronisation</div><div class="look-sync">${esc(window.plumeSync ? plumeSync.label() : '')}</div>`, p => p.onclick = e => {
     const t = e.target.closest('[data-look] [data-v]'); if (t) { t.parentElement.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-checked', x === t)); setTheme(t.dataset.v); return; }
     const a = e.target.closest('[data-acc]'); if (a) { p.querySelectorAll('[data-acc]').forEach(x => x.setAttribute('aria-checked', x === a)); store.set('plume-accent', a.dataset.acc); applyAccent(); }
@@ -9217,11 +9242,11 @@ function appSettings(btn){ libSettings(btn, true); }
 window.plumeAppSettings = appSettings;
 function aiCfgHTML(){
   const pv = aiProvider(), ok = aiState === 'ok';
-  if (pv === 'chatgpt') return `<div class="look-sync">${oaKey() ? 'Clé enregistrée sur cet appareil.' : 'Colle ta clé API OpenAI (platform.openai.com). Elle reste sur cet appareil.'}</div>
+  if (pv === 'chatgpt') return `<div class="look-sync look-note">${oaKey() ? 'Clé enregistrée sur cet appareil.' : 'Colle ta clé API OpenAI (platform.openai.com). Elle reste sur cet appareil.'}</div>
     <input type="password" class="ai-key" placeholder="${oaKey() ? '••••••••  (remplacer la clé)' : 'sk-'}" autocomplete="off" aria-label="Clé API OpenAI">
     <input type="text" class="ai-model" value="${esc(oaModel())}" placeholder="Modèle (ex. gpt-5)" autocomplete="off" aria-label="Modèle ChatGPT">`;
-  if (pv === 'apple') return `<div class="look-sync">${ok ? 'Apple Intelligence est prête.' : "Fonctionne dans l'app Plume installée (Mac, iPad, iPhone avec Apple Intelligence). Ici, l'IA reste indisponible tant que tu ne changes pas."}</div>`;
-  return `<div class="look-sync">${ok ? 'Claude est prêt.' : aiState === 'loading' ? 'Connexion à Claude' : 'Claude fonctionne quand Plume est ouvert dans Claude.'}</div>`;
+  if (pv === 'apple') return `<div class="look-sync look-note">${ok ? 'Apple Intelligence est prête.' : "Fonctionne dans l'app Plume installée (Mac, iPad, iPhone avec Apple Intelligence). Ici, l'IA reste indisponible tant que tu ne changes pas."}</div>`;
+  return `<div class="look-sync look-note">${ok ? 'Claude est prêt.' : aiState === 'loading' ? 'Connexion à Claude' : 'Claude fonctionne quand Plume est ouvert dans Claude.'}</div>`;
 }
 document.addEventListener('change', e => { const t = e.target; if (!t.closest?.('.ai-cfg')) return;
   if (t.classList.contains('ai-key') && t.value.trim()) { try { localStorage.setItem('plume-openai-key', t.value.trim()); } catch(_) {} t.value = ''; refreshAI(); const c = t.closest('.ai-cfg'); c.innerHTML = aiCfgHTML(); toast('Clé ChatGPT enregistrée sur cet appareil.'); }
@@ -9231,7 +9256,7 @@ function libSettings(btn, onlyApp){
   const CK = '<svg class="mi-ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   openPop(btn, `<div class="lib-set">${onlyApp ? '<div class="mh">Réglages</div>' : `
     <div class="mh">Trier par</div>${LIB_SORTS.map(([k]) => `<button class="mi" data-s="${k}" aria-checked="${cur === k}">${CK}<span>${sortLabel(k)}</span></button>`).join('')}
-    <div class="mh">Couverture par défaut</div><div class="chips" data-set="coverdef">${[['auto', libKind === 'code' ? 'Icône' : 'Aperçu'], ['title', 'Titre'], ['none', 'Aucune']].map(([k, n]) => `<button class="mi" data-v="${k}" aria-checked="${k === (coverDefs()[libKind] || 'auto')}">${n}</button>`).join('')}</div>
+    <div class="mh">Vignettes</div><div class="chips" data-set="coverdef">${[['auto', libKind === 'code' ? 'Icône' : 'Aperçu'], ['title', 'Titre'], ['motif', 'Couverture']].map(([k, n]) => `<button class="mi" data-v="${k}" aria-checked="${k === (coverDef(libKind)?.t || 'auto')}">${n}</button>`).join('')}</div>
     <div class="mh">Affichage</div><div class="chips" data-set="view"><button class="mi" data-v="grid" aria-checked="${view === 'grid'}">Grille</button><button class="mi" data-v="list" aria-checked="${view === 'list'}">Liste</button></div>`}
     <div class="mh">Intelligence artificielle</div><div class="chips" data-set="ai" data-ainame>${Object.entries(AI_PROVIDERS).map(([k, n]) => `<button class="mi" data-v="${k}" aria-checked="${k === aiProvider()}">${k === 'apple' ? 'Apple' : n}</button>`).join('')}</div>
     <div class="ai-cfg" data-ainame>${aiCfgHTML()}</div>
@@ -12172,9 +12197,9 @@ const carnet = (() => {
     const norm = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     openPop(btn, `<div class="mh">Rechercher</div><input type="search" class="cn-fq" placeholder="Mot, phrase" autocomplete="off" style="margin:4px 10px 8px;width:calc(100% - 20px);font:16px var(--ui-font);padding:9px 12px;border-radius:12px;border:0;background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg)"><div class="cn-fr"></div>`, p => {
       const q = p.querySelector('.cn-fq'), box = p.querySelector('.cn-fr');
-      const show = () => { const v = norm(q.value.trim()); if (!v) { box.innerHTML = `<div class="look-sync">${cur && cur.kind === 'pdf' ? 'Cherche dans le texte du PDF et tes zones de texte.' : 'Cherche dans les zones de texte du carnet (l\'écriture à la main n\'est pas lue).'}</div>`; return; }
+      const show = () => { const v = norm(q.value.trim()); if (!v) { box.innerHTML = `<div class="look-sync look-note">${cur && cur.kind === 'pdf' ? 'Cherche dans le texte du PDF et tes zones de texte.' : 'Cherche dans les zones de texte du carnet (l\'écriture à la main n\'est pas lue).'}</div>`; return; }
         const hits = []; texts.forEach((t, i) => { const n = norm(t), k = n.indexOf(v); if (k >= 0) { const c = (n.split(v).length - 1); hits.push(`<button class="mi" data-fp="${i}"><span>Page ${i + 1}<small style="display:block;opacity:.65;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:240px">${esc(t.slice(Math.max(0, k - 30), k + v.length + 40))}</small></span><span class="hint">${c}</span></button>`); } });
-        box.innerHTML = hits.length ? hits.join('') : '<div class="look-sync">Aucun résultat.</div>'; };
+        box.innerHTML = hits.length ? hits.join('') : '<div class="look-sync look-note">Aucun résultat.</div>'; };
       q.oninput = show; show(); setTimeout(() => q.focus(), 60);
       box.onclick = e => { const b = e.target.closest('[data-fp]'); if (!b) return; const i = +b.dataset.fp, pe = pageEls[i]; closePop(); if (!pe) return; pe.scrollIntoView({ behavior: 'smooth', block: 'start' }); pe.animate([{ boxShadow: '0 0 0 0 transparent' }, { boxShadow: '0 0 0 4px var(--accent)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 1400, easing: 'ease-in-out' }); };
     });
@@ -12278,7 +12303,7 @@ const carnet = (() => {
   }
   function newMenu(btn, after, made){
     let paper = 'seyes', pc = '#ffffff', mode = 'pages';
-    openPop(btn, `<div class="mh">Nouveau carnet</div>${chipsHTML('mode', mode, [['pages', 'Page par page'], ['infini', 'Page infinie'], ['board', 'Tableau blanc']])}${paperHTML(paper, pc)}<div class="cn-gbtns"><button class="mi cn-ok" data-n="ok">Créer</button></div>`, p => p.onclick = e => {
+    openPop(btn, `<div class="mh">Nouveau carnet</div>${chipsHTML('mode', mode, [['pages', 'Page'], ['infini', 'Infini'], ['board', 'Tableau']])}${paperHTML(paper, pc)}<div class="cn-gbtns"><button class="mi cn-ok" data-n="ok">Créer</button></div>`, p => p.onclick = e => {
       const ch = e.target.closest('[data-ck] [data-v]'); if (ch) { mode = ch.dataset.v; ch.parentElement.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-checked', x === ch)); if (mode === 'board' && !['blanc', 'carreaux', 'points'].includes(paper)) { paper = 'carreaux'; p.querySelectorAll('[data-paper]').forEach(x => x.setAttribute('aria-checked', x.dataset.paper === paper)); } return; }
       const a = e.target.closest('[data-paper]'); if (a) { paper = a.dataset.paper; p.querySelectorAll('[data-paper]').forEach(x => x.setAttribute('aria-checked', x === a)); return; }
       const b = e.target.closest('[data-pc]'); if (b) { pc = b.dataset.pc; p.querySelectorAll('[data-pc]').forEach(x => x.setAttribute('aria-checked', x === b)); p.querySelectorAll('.cn-paper img').forEach((im, k) => im.src = paperPreview(PAPERS[k][0], pc)); return; }
@@ -12523,14 +12548,14 @@ function renderCarnetLib(q){
       <button class="lib-act" data-cn="pdf"><span class="lib-ico">${ICO(IC.open)}</span><span>Ouvrir depuis Fichiers<small>un PDF à lire et annoter</small></span></button>
       <button class="lib-act" data-scan="pdf"><span class="lib-ico">${ICO('M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10')}</span><span>Scanner<small>photos de pages → PDF à annoter</small></span></button>
       <button class="lib-act" data-a="folder"><span class="lib-ico">${ICO(IC.folder)}</span><span>Nouveau dossier<small>pour ranger tes fichiers</small></span></button></div>` : `<div class="lib-actions">
-      <button class="lib-act" data-cn="new"><span class="lib-ico">${ICO(IC.newtab)}</span><span>Nouveau carnet<small>pages, page infinie ou tableau blanc</small></span></button>
+      <button class="lib-act" data-cn="new"><span class="lib-ico">${ICO(IC.newtab)}</span><span>Nouveau carnet<small>page, infini ou tableau</small></span></button>
       <button class="lib-act" data-cn="pdfc"><span class="lib-ico">${ICO(IC.open)}</span><span>Ouvrir depuis Fichiers<small>un PDF à écrire dessus, comme un carnet</small></span></button>
       <button class="lib-act" data-scan="carnet"><span class="lib-ico">${ICO('M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10')}</span><span>Scanner<small>photos de pages → carnet à annoter</small></span></button>
       <button class="lib-act" data-a="folder"><span class="lib-ico">${ICO(IC.folder)}</span><span>Nouveau dossier<small>pour ranger tes fichiers</small></span></button></div>`}
     ${libTools()}
     ${kindFolders(q, fid => cnList().filter(c => (c.kind === 'pdf') === isPdf && (c.folder || null) === fid).length)}
     ${l.length || !q ? `<h3>${q ? 'Résultats' : isPdf ? 'PDF' : 'Carnets'}</h3>` : ''}
-    <div class="cn-libgrid">${l.map(c => `<div class="cn-card${c.id === store.get(isPdf ? 'plume-cn-last-pdf' : 'plume-cn-last-cn') ? ' on' : ''}" data-cid="${esc(c.id)}"><button class="cn-card-open" data-copen="${esc(c.id)}"><span class="cn-cover"><img alt="" data-thumb="${esc(c.id)}"></span><b>${esc(c.name)}</b><span>${c.pages || 1} page${(c.pages || 1) > 1 ? 's' : ''} · ${prefs.libSort === 'size' ? fmtSize(sz(c)) : isPdf ? 'PDF' : c.mode === 'board' ? 'tableau blanc' : c.mode === 'infini' ? 'page infinie' : c.mode === 'long' ? 'page longue' : esc(pname(c.paper))} · ${esc(libDate(c.updated))}</span></button><button class="lib-more" data-cmore="${esc(c.id)}" aria-label="Actions">${DOTS}</button></div>`).join('') || `<p class="lib-empty">${q ? 'Aucun carnet trouvé.' : libFolder ? (isPdf ? 'Aucun PDF dans ce dossier.' : 'Aucun carnet dans ce dossier.') : isPdf ? 'Aucun PDF pour l\'instant. Ouvre un PDF pour le lire et l\'annoter au stylet.' : 'Aucun carnet pour l\'instant. Crée-en un pour écrire au Pencil.'}</p>`}</div>`;
+    <div class="cn-libgrid">${l.map(c => `<div class="cn-card${c.id === store.get(isPdf ? 'plume-cn-last-pdf' : 'plume-cn-last-cn') ? ' on' : ''}" data-cid="${esc(c.id)}"><button class="cn-card-open" data-copen="${esc(c.id)}"><span class="cn-cover"><img alt="" data-thumb="${esc(c.id)}"></span><b>${esc(c.name)}</b><span>${c.pages || 1} page${(c.pages || 1) > 1 ? 's' : ''} · ${prefs.libSort === 'size' ? fmtSize(sz(c)) : isPdf ? 'PDF' : c.mode === 'board' ? 'tableau' : c.mode === 'infini' ? 'infini' : c.mode === 'long' ? 'page longue' : esc(pname(c.paper))} · ${esc(libDate(c.updated))}</span></button><button class="lib-more" data-cmore="${esc(c.id)}" aria-label="Actions">${DOTS}</button></div>`).join('') || `<p class="lib-empty">${q ? 'Aucun carnet trouvé.' : libFolder ? (isPdf ? 'Aucun PDF dans ce dossier.' : 'Aucun carnet dans ce dossier.') : isPdf ? 'Aucun PDF pour l\'instant. Ouvre un PDF pour le lire et l\'annoter au stylet.' : 'Aucun carnet pour l\'instant. Crée-en un pour écrire au Pencil.'}</p>`}</div>`;
   libBody.querySelectorAll('[data-thumb]').forEach(im => carnet.thumbOf(im.dataset.thumb).then(u => { if (u) im.src = u; else im.remove(); }));
 }
 libBody.addEventListener('click', e => {

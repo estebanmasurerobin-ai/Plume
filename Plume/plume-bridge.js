@@ -229,6 +229,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .lib-tools{margin-bottom:26px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .lib-tools ~ :is(.lib-grid,.lib-list,.cn-libgrid,.lib-folders){margin-top:0!important;padding-top:0!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-sc{overflow-y:hidden!important}
+/* champ d'un menu pendant la frappe : fond plein, rien ne se voit à travers */
+html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .pop input:is([type=text],[type=password],[type=search],[type=number],:not([type])):focus{background-color:color-mix(in srgb,var(--fg) 8%,var(--panel))!important}
 /* document court : pas de marge vide à faire défiler */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-short body main.page{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-short #editor{min-height:min(60vh,var(--plume-short))!important}
@@ -630,7 +632,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const SKIP = '.lgr,.lg-tint-in,.lib-ghost';
     // bulles qui flottent au-dessus des autres (menus, fenêtres, messages) : celle qu'elles cachent garde son verre, dessous
     const FLOAT = '.pop,.toast,.selbar,.cpanel,.mathpanel,.wl-pop,.ai-dock,.style-pill,.paint-pill,.kp,.findbar,.tablebar,.cn-selbar,.dict-pill';
-    const FORM = 'input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select,[contenteditable=""],[contenteditable="true"],.CodeMirror';
+    const FORM = 'input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]),textarea,select,[contenteditable=""],[contenteditable="true"],.CodeMirror';
     const ids = new WeakMap(); let nid = 1, sent = '', until = 0, raf = 0;
     // boutons de la bibliothèque refaits à chaque affichage : même place = même bulle (son verre reste, sans clignoter)
     const keyed = new Map();
@@ -763,7 +765,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       shutAt = p && !p.hidden && document.body.classList.contains('lib-open') && t.closest && !t.closest('#pop,[aria-expanded="true"]:not(.ps-chev),.pop-scrim') ? performance.now() : 0;
     }, true);
     addEventListener('click', e => { if (shutAt && e.isTrusted) { shutAt = 0; const p = document.getElementById('pop'); if (e.target.closest && e.target.closest('#pop')) return; e.preventDefault(); e.stopImmediatePropagation(); if (p && !p.hidden) document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); } }, true);
-    const idleQ = el => el.id === 'lib-q' && document.activeElement !== el;   // recherche au repos : son texte est sur le verre
+    // champ au repos (recherche, champs des menus) : l'app le dessine sur le verre ; la page ne le montre que pendant la frappe
+    const idleQ = el => document.activeElement !== el && (el.id === 'lib-q' || el.matches('.pop input') && /^(text|password|search|number|url|email|)$/.test(el.type));
     const readEl = (ops, el, alpha, holes, isRoot, ox, oy) => {
       const c = getComputedStyle(el);
       if (c.display === 'none') return;
@@ -773,12 +776,28 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       if (el.tagName === 'svg' && el.parentElement && el.parentElement.matches('.ps-top > .ps-btn')) return;   // bouton standard d'Apple, dessiné par l'app
       const r = el.getBoundingClientRect();
       if (!isRoot && idleQ(el)) {
-        const v = el.value || el.placeholder, col = el.value ? c.color : getComputedStyle(el.parentElement).color;
+        const v = (el.type === 'password' ? '•'.repeat(el.value.length) : el.value) || el.placeholder, col = el.value ? c.color : getComputedStyle(el.parentElement).color;
+        if (el.id !== 'lib-q') {
+          if (!transparent(c.backgroundColor)) ops.push({ t: 'fill', c: c.backgroundColor, x: r.left, y: r.top, w: r.width, h: r.height, r: radiusOf(c, r.width, r.height) });
+          const bw = parseFloat(c.borderTopWidth) || 0; if (bw > 0 && c.borderTopStyle !== 'none' && !transparent(c.borderTopColor)) ops.push({ t: 'stroke', c: c.borderTopColor, lw: bw, x: r.left, y: r.top, w: r.width, h: r.height, r: radiusOf(c, r.width, r.height) });
+        }
+        const ghost = !el.value && el.id !== 'lib-q'; if (ghost) ops.push({ t: 'save', a: .5 });
         ops.push({ t: 'text', font: `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`, size: parseFloat(c.fontSize) || 16, color: col, ls: '0px', up: false, ul: null, s: v, max: r.width - (parseFloat(c.paddingLeft) || 0) - (parseFloat(c.paddingRight) || 0), x: r.left + (parseFloat(c.paddingLeft) || 0), y: r.top, h: r.height, w: r.width });
+        if (ghost) ops.push({ t: 'restore' });
         return;
       }
       if (!isRoot && el.matches(FORM)) {   // champ de texte : la page le dessine, trou dans le verre
         if (r.width > 0 && r.height > 0) holes.push([R(r.left - ox), R(r.top - oy), R(r.width), R(r.height), R(radiusOf(c, r.width, r.height))]);
+        return;
+      }
+      // réglette : dessinée comme le reste du menu (un trou dans le verre laissait voir le document derrière)
+      if (!isRoot && el.type === 'range') {
+        if (!(r.width > 40)) return;
+        const mn = +el.min || 0, mx = el.max === '' ? 100 : +el.max, k = Math.max(0, Math.min(1, (el.value - mn) / (mx - mn || 1)));
+        const cy = r.top + r.height / 2, tx = r.left + (r.width - 38) * k, root = getComputedStyle(document.documentElement), accent = c.accentColor && c.accentColor !== 'auto' ? c.accentColor : root.getPropertyValue('--accent').trim();
+        ops.push({ t: 'save', a: alpha * (el.disabled ? .4 : 1) * .14 }, { t: 'fill', c: c.color, x: r.left, y: cy - 3, w: r.width, h: 6, r: 3 }, { t: 'restore' });
+        ops.push({ t: 'fill', c: accent, x: r.left, y: cy - 3, w: tx - r.left + 19, h: 6, r: 3 });
+        ops.push({ t: 'ring', bs: 'rgba(0, 0, 0, 0.2) 0px 2px 8px 0px', x: tx, y: cy - 12, w: 38, h: 24, r: 12 }, { t: 'fill', c: '#fff', x: tx, y: cy - 12, w: 38, h: 24, r: 12 });
         return;
       }
       // élément en cours d'apparition (animation d'ouverture de menu…) : on le dessine déjà fini, jamais à moitié
@@ -836,6 +855,10 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         ops.push({ t: 'restore' }); return;
       }
       if (!isRoot && (c.overflowX !== 'visible' || c.overflowY !== 'visible')) ops.push({ t: 'clip', x, y, w, h, r: rad });
+      if (vis && el.matches('.look-sync')) {   // pastille de la synchronisation
+        const p = getComputedStyle(el, '::before');
+        if (p.content !== 'none' && p.content !== 'normal') ops.push({ t: 'text', font: `${p.fontWeight} ${p.fontSize} ${p.fontFamily}`, size: parseFloat(p.fontSize) || 12, color: p.color, ls: '0px', s: '●', x: r.left + (parseFloat(c.paddingLeft) || 0), y: r.top + (parseFloat(c.paddingTop) || 0), w: 12, h: parseFloat(c.lineHeight) || 17 });
+      }
       const cutTxt = c.overflowX !== 'visible' && c.whiteSpace === 'nowrap' && !isRoot && el.scrollWidth > el.clientWidth + 1 && el.childElementCount === 0;   // texte trop long : arrêté après la dernière lettre entière, sans points
       for (const ch of el.childNodes) {
         if (ch.nodeType === 3) { if (vis) { const n0 = ops.length; textOps(ops, ch, c); if (cutTxt && ops.length === n0 + 1) ops[n0].max = r.right - (parseFloat(c.paddingRight) || 0) - ops[n0].x; } }
@@ -1791,6 +1814,19 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       if (!dt.files.length) return;
       i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true }));
     };
+  }
+
+  /* ---------- iPhone / iPad : « survol » seulement avec une souris. Au doigt, il restait collé en gris sur la ligne
+     touchée, et Safari gardait le premier toucher pour lui au lieu d'appuyer sur le bouton ---------- */
+  if (!isMac) {
+    const fix = rs => { for (const r of rs) {
+      if (r.selectorText && r.selectorText.includes(':hover')) r.selectorText = r.selectorText.replace(/:hover/g, ':hover:where(.plume-mouse *)');
+      if (r.cssRules && r.cssRules.length) fix(r.cssRules);
+    } };
+    const seen = new WeakSet(), all = () => { for (const s of document.styleSheets) if (!seen.has(s)) { try { fix(s.cssRules); seen.add(s); } catch (e) {} } };
+    const go = () => { all(); new MutationObserver(all).observe(document.head, { childList: true }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    addEventListener('pointerover', e => { const m = e.pointerType === 'mouse', c = document.documentElement.classList; if (c.contains('plume-mouse') !== m) c.toggle('plume-mouse', m); }, true);
   }
 
   /* ---------- Document court : tout tient à l'écran, rien ne défile (la marge du bas ne sert qu'aux longs textes) ---------- */
