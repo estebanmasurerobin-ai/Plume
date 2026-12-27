@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: [Plume/SectionBar.swift, Plume/GlassLayer.swift, Plume/Lens.metal, .github/workflows/bulle.yml]
+    paths: [Plume/plume-bridge.js, Plume/SectionBar.swift, Plume/GlassLayer.swift, Plume/Lens.metal, .github/workflows/bulle.yml]
 
 permissions:
   contents: write
@@ -51,6 +51,16 @@ jobs:
               let s = app.windows.firstMatch.frame
               let w = min(s.width - 28, 440), x0 = s.midX - w / 2, y = s.height - (s.width < 500 ? 52 : 62)
               func at(_ i: CGFloat) -> XCUICoordinate { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x0 + w * (i + 0.5) / 4, dy: y)) }
+              // iPad : barre latérale de la bibliothèque, chaque section, puis on la masque (la barre du bas revient)
+              let hide = app.buttons["Masquer la barre latérale"]
+              if hide.exists {
+                for n in ["PDF", "Code", "Carnets", "Documents"] {
+                  let b = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", n)).firstMatch
+                  XCTAssertTrue(b.exists, n); b.tap(); sleep(2)
+                }
+                hide.tap(); sleep(2)
+                XCTAssertTrue(app.buttons["Afficher la barre latérale"].exists)
+              } else { XCTAssertTrue(s.width < 700, "pas de barre latérale sur iPad") }
               print("PLUME-DEBUT \(name)")
               at(1).press(forDuration: 1.2, thenDragTo: at(1.5), withVelocity: 60, thenHoldForDuration: 1.6)
               sleep(1)
