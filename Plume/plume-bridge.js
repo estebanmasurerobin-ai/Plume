@@ -18,6 +18,50 @@ html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):
 html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-on:not(.ng-paint) [data-ngh]{opacity:0!important;transition:none!important}
 html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-on.ng-txt:not(.ng-paint){color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
 html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-paint,html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-paint *,html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-paint *::before,html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-paint *::after{transition:none!important}
+/* iPad et Mac : barre latérale de la bibliothèque */
+.plume-side,.ps-open{display:none}
+html.plume-app{--ps-w:0px}
+html.plume-side-on{--ps-w:264px}
+@media (max-width:999px){html.plume-side-on{--ps-w:248px}}
+html.plume-side-on .plume-side{display:flex;flex-direction:column;position:absolute;z-index:7;left:8px;top:max(8px,env(safe-area-inset-top,0px));bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 8px));width:calc(var(--ps-w) - 8px);box-sizing:border-box;border-radius:24px;background:color-mix(in srgb,var(--fg) 6%,var(--bg));box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--fg) 14%,transparent);overflow:hidden;-webkit-user-select:none;user-select:none}
+.ps-top{display:flex;justify-content:flex-end;padding:8px 10px 4px;flex:none}
+.ps-btn{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:transparent;color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0}
+.ps-btn:active{background:color-mix(in srgb,var(--fg) 12%,transparent)}
+.ps-btn svg,.ps-chev svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ps-list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 12px}
+.ps-list h3{margin:18px 12px 6px;font:600 13px/1.3 var(--ui-font);color:var(--ui)}
+.ps-row{display:flex;align-items:center;position:relative;border-radius:999px;margin:1px 0}
+.ps-row.on{background:color-mix(in srgb,var(--fg) 11%,transparent)}
+.ps-go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:42px;padding:0 14px 0 12px;border:0;border-radius:999px;background:transparent;color:var(--fg);font:500 16px/1.2 var(--ui-font);text-align:left;cursor:pointer}
+.ps-row:not(.on) .ps-go:active{background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.ps-row.on .ps-go{font-weight:600}
+.ps-go svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ps-go[data-ps-kind] svg{color:var(--ps-c)}
+:root[data-uicol="one"] .ps-go[data-ps-kind] svg{color:var(--accent)}
+.ps-go svg.tab-f{fill:currentColor;stroke:none}
+.ps-go svg.tab-s{stroke:currentColor;stroke-width:2.3}
+.ps-go svg .tab-kt{fill:var(--bg);stroke:none}
+.ps-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps-c{flex:none;color:var(--ui);font:500 14px/1 var(--ui-font);font-variant-numeric:tabular-nums}
+.ps-chev{width:26px;height:42px;margin-right:-8px;flex:none;border:0;background:transparent;color:var(--ui);display:grid;place-items:center;padding:0;cursor:pointer}
+.ps-chev svg{width:13px;height:13px;stroke-width:2.6;transition:transform .2s}
+.ps-chev.open svg{transform:rotate(90deg)}
+.library.lib-selecting .plume-side{opacity:.45;pointer-events:none}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library > .lib-head{left:var(--ps-w)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library > .lib-body{margin-left:var(--ps-w)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on .library > .lib-body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on .library.lib-selecting > .lib-body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 110px)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on .library .lib-selbar{left:calc(50% + var(--ps-w) / 2)!important;max-width:calc(100vw - var(--ps-w) - 32px)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library .ps-open{display:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-fits:not(.plume-side-on) .library .ps-open{display:grid!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on #lib-title{flex:0 1 auto!important;min-width:0!important;flex-wrap:nowrap!important;white-space:nowrap!important;overflow:hidden!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on #lib-title :is(.lib-crumb,.lib-sep){flex:none}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on #lib-title .lib-here{min-width:0}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on #lib-q{flex:1 1 150px!important;width:0!important;min-width:150px!important}
+@media (max-width:999px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on .lib-head h2{font-size:28px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on #lib-title :is(.lib-crumb,.lib-sep){display:none!important}}
+/* de l'air entre les dossiers et les fichiers */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body :is(.lib-fgrid,.lib-list:has(> .lib-frow)) ~ :is(.lib-grid,.lib-list,.cn-libgrid){margin-top:26px!important}
 /* barre des sections : dessinée par l'app (vrai Liquid Glass), celle de la page est masquée */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library .lib-kinds.tabbar-ios{display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lib-caps,.tb-group):active{transform:none!important;scale:none!important}
@@ -236,7 +280,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       const cs = getComputedStyle(document.documentElement);
       const one = document.documentElement.dataset.uicol === 'one';
       const cols = ORD.map(x => rgb(one ? cs.getPropertyValue('--accent') || '#007aff' : cs.getPropertyValue('--c-' + x) || '#007aff'));
-      const st = JSON.stringify({ open, kind: k || 'docs', prev: i > 0, next: i >= 0 && i < ORD.length - 1, cols });
+      const st = JSON.stringify({ open, bar: !(window.__plumeSideOn && window.__plumeSideOn()), kind: k || 'docs', prev: i > 0, next: i >= 0 && i < ORD.length - 1, cols });
       if (st !== sent) { sent = st; H.plumeLib.postMessage(JSON.parse(st)); }
     };
     const soon = () => { if (!raf) raf = requestAnimationFrame(tell); };
@@ -253,6 +297,79 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     };
     document.body ? watch() : document.addEventListener('DOMContentLoaded', watch);
   }
+  /* ---------- iPad et Mac : barre latérale de la bibliothèque (sections et dossiers à gauche, fichiers à droite).
+     Sur iPhone, et sur iPad ou Mac quand on la masque ou que la fenêtre est étroite : la barre des sections en bas.
+     Les dossiers sont communs aux quatre sections ; la page donne leur liste (window.__plumeLibNav, voir
+     PlumeSchemeHandler) et prévient à chaque changement (window.__plumeLibDrawn). ---------- */
+  {
+    const HID = 'plume-side-hidden', FOLD = 'plume-side-folded';
+    const NAMES = { pdf: 'PDF', docs: 'Documents', code: 'Code', carnets: 'Carnets' };
+    const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+    const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+    const PANEL = svg('M5.5 4.5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM9.5 4.5v15M6 8h1M6 11h1');
+    const FOLDER = svg('M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4l2 2.5h8A1.5 1.5 0 0 1 20.5 9.5V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z');
+    const CHEV = svg('M9.5 6l6 6-6 6');
+    let side = null, open = null, drawn = '';
+    // assez de place : iPad (droit ou couché) et fenêtre de Mac, pas un iPhone tenu de côté
+    const fits = () => innerWidth >= 740 && innerHeight >= 500;
+    const on = () => fits() && !read(HID, false);
+    const place = () => {
+      const r = document.documentElement;
+      r.classList.toggle('plume-side-fits', fits()); r.classList.toggle('plume-side-on', on());
+    };
+    const setHidden = h => { keep(HID, h); place(); draw(); dispatchEvent(new Event('resize')); };
+    const row = (cls, attrs, ico, name, n, depth, chev) => `<div class="ps-row${cls}"${depth ? ` style="padding-left:${depth * 16}px"` : ''}>${chev}<button class="ps-go" ${attrs}>${ico}<span class="ps-n">${esc(name)}</span><span class="ps-c">${n || ''}</span></button></div>`;
+    function draw() {
+      const nav = window.__plumeLibNav, lib = document.getElementById('library');
+      if (!nav || !lib || !side) return;
+      if (lib.hidden || !on()) return;
+      const kind = nav.kind(), here = nav.folder(), folders = nav.folders(), folded = read(FOLD, []);
+      const ids = new Set(folders.map(f => f.id));
+      const sections = ['pdf', 'docs', 'code', 'carnets'].map(k => {
+        const ic = document.querySelector(`.library .lib-kinds [data-kind="${k}"] .tab-ic`), sel = k === kind && !here;
+        return row(sel ? ' on' : '', `data-ps-kind="${k}" style="--ps-c:var(--c-${k})"${sel ? ' aria-current="page"' : ''}`, ic ? ic.outerHTML : '', NAMES[k], nav.count(k), 0, '');
+      }).join('');
+      const seen = new Set();
+      const tree = (parent, depth) => folders.filter(f => ((ids.has(f.parent) ? f.parent : null) === parent) && !seen.has(f.id))
+        .sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true, sensitivity: 'base' }))
+        .map(f => {
+          seen.add(f.id);
+          const kids = folders.some(x => x.parent === f.id), shut = folded.includes(f.id), sel = f.id === here;
+          return row(sel ? ' on' : '', `data-ps-folder="${esc(f.id)}"${sel ? ' aria-current="page"' : ''}`, FOLDER, f.name, nav.count(kind, f.id), depth,
+            kids ? `<button class="ps-chev${shut ? '' : ' open'}" data-ps-fold="${esc(f.id)}" aria-expanded="${!shut}" aria-label="${shut ? 'Déplier' : 'Replier'} ${esc(f.name)}">${CHEV}</button>` : '<i class="ps-chev"></i>')
+            + (kids && !shut ? tree(f.id, depth + 1) : '');
+        }).join('');
+      const dirs = tree(null, 0);
+      const html = `${sections}${dirs ? `<h3>Dossiers</h3>${dirs}` : ''}`;
+      if (html === drawn) return;
+      drawn = html; side.querySelector('.ps-list').innerHTML = html;
+    }
+    const build = () => {
+      const lib = document.getElementById('library'), head = lib && lib.querySelector('.lib-head');
+      if (!lib || !head || side) return;
+      side = document.createElement('nav'); side.className = 'plume-side'; side.setAttribute('aria-label', 'Sections et dossiers');
+      side.innerHTML = `<div class="ps-top"><button class="ps-btn" title="Masquer la barre latérale" aria-label="Masquer la barre latérale">${PANEL}</button></div><div class="ps-list"></div>`;
+      lib.appendChild(side);
+      open = document.createElement('button'); open.className = 'ps-btn ps-open'; open.title = 'Afficher la barre latérale'; open.setAttribute('aria-label', open.title); open.innerHTML = PANEL;
+      head.prepend(open);
+      open.addEventListener('click', () => setHidden(false));
+      side.addEventListener('click', e => {
+        const nav = window.__plumeLibNav, b = e.target.closest('button'); if (!b || !nav) return;
+        if (b.classList.contains('ps-btn')) { setHidden(true); return; }
+        if (b.dataset.psFold) { const l = read(FOLD, []), id = b.dataset.psFold; keep(FOLD, l.includes(id) ? l.filter(x => x !== id) : [...l, id]); draw(); return; }
+        if (b.dataset.psKind) { if (b.dataset.psKind !== nav.kind()) window.__plumeSection(b.dataset.psKind); else nav.go(null); return; }
+        if (b.dataset.psFolder) nav.go(b.dataset.psFolder);
+      });
+      place(); draw();
+      addEventListener('resize', () => { place(); draw(); });
+    };
+    window.__plumeLibDrawn = draw;
+    window.__plumeSideOn = on;
+    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', build) : build();
+  }
+
   /* ---------- Vrai Liquid Glass d'Apple sur TOUTES les bulles (barres, menus, boutons ronds…) — iOS 26 / macOS 26.
      L'app dessine elle-même chaque bulle : le verre d'Apple, puis PAR-DESSUS les icônes et les textes de la bulle.
      La page dessine ici chaque bulle (icônes, textes, état appuyé/choisi) dans une image transparente et l'envoie à

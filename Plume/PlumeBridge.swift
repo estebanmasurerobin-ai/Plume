@@ -141,7 +141,9 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
             if let m = model {
                 let open = body["open"] as? Bool ?? false
                 let kind = body["kind"] as? String ?? m.libKind
-                if m.libOpen != open { m.libOpen = open }
+                // iPad et Mac : la barre latérale de la page remplace la barre du bas
+                let bar = open && (body["bar"] as? Bool ?? true)
+                if m.libOpen != bar { m.libOpen = bar }
                 m.pageSays(kind: kind)
                 if let cols = body["cols"] as? [String] {
                     let cs = cols.compactMap { PlumeModel.color(css: $0) }
