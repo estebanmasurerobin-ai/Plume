@@ -46,6 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.10** (27 déc. 2026) — Vérification complète : titre des dossiers sur une ligne (les réglages restent accessibles sur iPhone), grille des dossiers à noms longs, recherche depuis le début, recherche du code sous la barre d'outils, plan plus fluide au trackpad avec son titre fixe.
 - **1.9** (27 déc. 2026) — Verre partout : boutons de l'accueil, recherche, barre latérale, plans et grands menus qui défilent utilisent aussi le verre d'Apple. Les boutons de l'accueil restent épinglés sous le titre ; ce qui défile avec la page (dossiers, ⋯ des fichiers) reste à plat.
 - **1.8** (27 déc. 2026) — Barre latérale : les fichiers apparaissent aussi, sous leurs dossiers et sous-dossiers ; un appui ouvre le fichier. Sur iPad, quand la barre latérale est masquée, la barre des sections en verre passe en haut, au centre.
 - **1.7** (27 déc. 2026) — iPad et Mac : barre latérale dans la bibliothèque, avec les sections et les dossiers à gauche et les fichiers à droite. Un bouton la masque ; la barre du bas revient alors. L'iPhone garde sa barre du bas.
