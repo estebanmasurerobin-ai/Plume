@@ -21,6 +21,7 @@ struct GlassItem: Identifiable, Equatable {
     let holeRadii: [CGFloat]
     let clip: CGRect?         // partie visible quand la bulle est coupée (barre qui défile)
     let z: Int
+    let scroll: CGFloat?      // menu dont le contenu défile : l'image glisse d'autant dans la bulle
     let thumbs: [Thumb]       // bulles des choix glissants, dessinées par l'app (comme la barre du bas)
 
     struct Thumb: Equatable {
@@ -47,6 +48,7 @@ struct GlassItem: Identifiable, Equatable {
             clip = CGRect(x: c[0].doubleValue, y: c[1].doubleValue, width: c[2].doubleValue, height: c[3].doubleValue)
         } else { clip = nil }
         z = Int(n("z") ?? 0)
+        scroll = imageSize.height > rect.height + 1 ? CGFloat(n("sy") ?? 0) : nil
         thumbs = (d["th"] as? [[NSNumber]] ?? []).compactMap { a in
             a.count >= 5 ? Thumb(rect: CGRect(x: a[0].doubleValue, y: a[1].doubleValue, width: a[2].doubleValue, height: a[3].doubleValue),
                                  hold: a[4].intValue != 0) : nil
@@ -104,7 +106,7 @@ final class GlassStore: ObservableObject {
             images[id] = (v, ready, decode(png2))
             return
         }
-        Self.decodeQueue.async {
+        Self.decodeQueue.async { [weak self] in
             func decode(_ b64: String) -> PlatformImage? {
                 guard !b64.isEmpty, let data = Data(base64Encoded: b64), let img = PlatformImage(data: data) else { return nil }
                 #if os(iOS)
@@ -225,7 +227,7 @@ private struct GlassIcons: View, Equatable {
     var body: some View {
         let sz = item.imageSize
         ZStack(alignment: .topLeading) {
-            if let im = image {
+            if let im = image, item.version >= 0 {
                 if item.thumbs.isEmpty {
                     picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height)
                 } else {
@@ -251,7 +253,9 @@ private struct GlassIcons: View, Equatable {
             }
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: item.thumbs.map(\.hold))
+        .offset(y: -(item.scroll ?? 0))
         .frame(width: item.rect.width, height: item.rect.height, alignment: .topLeading)
+        .clipShape(ScrollClip(radius: item.scroll == nil ? nil : item.radius))
         .modifier(Placed(item: item, overflow: item.thumbs.isEmpty ? 40 : 200))
     }
 
@@ -313,6 +317,15 @@ private struct ThumbDrop: View {
         } else {
             Color.clear
         }
+    }
+}
+
+/// Contenu qui défile dans une bulle : coupé à la forme de la bulle ; sinon rien n'est coupé
+private struct ScrollClip: Shape {
+    let radius: CGFloat?
+    func path(in rect: CGRect) -> Path {
+        guard let radius else { return Path(rect.insetBy(dx: -300, dy: -300)) }
+        return Path(roundedRect: rect, cornerRadius: min(radius, rect.width / 2, rect.height / 2), style: .continuous)
     }
 }
 
