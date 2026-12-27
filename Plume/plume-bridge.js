@@ -41,6 +41,9 @@ html.plume-side-on .plume-side{display:flex;flex-direction:column;position:absol
 .ps-go svg.tab-f{fill:currentColor;stroke:none}
 .ps-go svg.tab-s{stroke:currentColor;stroke-width:2.3}
 .ps-go svg .tab-kt{fill:var(--bg);stroke:none}
+.ps-file .ps-go{height:36px;font-size:15px;font-weight:400}
+.ps-file .ps-go svg{width:20px;height:20px;margin:0 2px;stroke:var(--ui)}
+.ps-file .ps-chev{height:36px}
 .ps-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ps-c{flex:none;color:var(--ui);font:500 14px/1 var(--ui-font);font-variant-numeric:tabular-nums}
 .ps-chev{width:26px;height:42px;margin-right:-8px;flex:none;border:0;background:transparent;color:var(--ui);display:grid;place-items:center;padding:0;cursor:pointer}
@@ -60,6 +63,11 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on #lib-q{flex:1 1 150px!important;width:0!important;min-width:150px!important}
 @media (max-width:999px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on .lib-head h2{font-size:28px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on #lib-title :is(.lib-crumb,.lib-sep){display:none!important}}
+/* iPad, barre latérale masquée : une ligne en haut pour la barre des sections de l'app (62 pt), avec le bouton à gauche */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-bar-top .library > .lib-head{padding-top:calc(env(safe-area-inset-top,0px) + 82px)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-bar-top .library .ps-open{position:absolute;left:18px;top:calc(env(safe-area-inset-top,0px) + 21px)}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-bar-top .library > .lib-body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-bar-top .library.lib-selecting > .lib-body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 110px)!important}
 /* de l'air entre les dossiers et les fichiers */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body :is(.lib-fgrid,.lib-list:has(> .lib-frow)) ~ :is(.lib-grid,.lib-list,.cn-libgrid){margin-top:26px!important}
 /* barre des sections : dessinée par l'app (vrai Liquid Glass), celle de la page est masquée */
@@ -265,10 +273,11 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const rgb0 = v => { if (!probe) { probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe); } probe.style.color = ''; probe.style.color = v.trim(); return getComputedStyle(probe).color; };
     const typing = () => { const a = document.activeElement; return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
     // Un menu ou une feuille recouvre l'endroit de la barre ? Alors l'app la cache (sinon elle passerait par-dessus).
+    const atTop = () => !!(window.__plumeBarTop && window.__plumeBarTop());
     const covered = lib => {
-      const pop = document.getElementById('pop');
-      if (pop && !pop.hidden && pop.offsetWidth) { const r = pop.getBoundingClientRect(); if (r.bottom > innerHeight - 110) return true; }
-      const el = document.elementFromPoint(innerWidth / 2, innerHeight - 60);
+      const pop = document.getElementById('pop'), top = atTop(), y = lib.querySelector('.lib-head').getBoundingClientRect().top + 60;
+      if (pop && !pop.hidden && pop.offsetWidth) { const r = pop.getBoundingClientRect(); if (top ? r.top < y + 40 && r.left < innerWidth / 2 + 200 && r.right > innerWidth / 2 - 200 : r.bottom > innerHeight - 110) return true; }
+      const el = document.elementFromPoint(innerWidth / 2, top ? y : innerHeight - 60);
       return !!el && !lib.contains(el) && !el.classList.contains('pop-scrim');
     };
     const tell = () => {
@@ -280,7 +289,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       const cs = getComputedStyle(document.documentElement);
       const one = document.documentElement.dataset.uicol === 'one';
       const cols = ORD.map(x => rgb(one ? cs.getPropertyValue('--accent') || '#007aff' : cs.getPropertyValue('--c-' + x) || '#007aff'));
-      const st = JSON.stringify({ open, bar: !(window.__plumeSideOn && window.__plumeSideOn()), kind: k || 'docs', prev: i > 0, next: i >= 0 && i < ORD.length - 1, cols });
+      const st = JSON.stringify({ open, bar: !(window.__plumeSideOn && window.__plumeSideOn()), top: atTop(), kind: k || 'docs', prev: i > 0, next: i >= 0 && i < ORD.length - 1, cols });
       if (st !== sent) { sent = st; H.plumeLib.postMessage(JSON.parse(st)); }
     };
     const soon = () => { if (!raf) raf = requestAnimationFrame(tell); };
@@ -310,14 +319,19 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
     const PANEL = svg('M5.5 4.5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM9.5 4.5v15M6 8h1M6 11h1');
     const FOLDER = svg('M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4l2 2.5h8A1.5 1.5 0 0 1 20.5 9.5V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z');
+    const PAGE = 'M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 6.5 20V4A.5.5 0 0 1 7 3.5zM14 3.5V8h4';
+    const FILES = { pdf: svg(PAGE), docs: svg(PAGE + 'M9 12h6M9 15.5h6'), code: svg('M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5'), carnets: svg('M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5zM9 3.5v17') };
     const CHEV = svg('M9.5 6l6 6-6 6');
     let side = null, open = null, drawn = '';
     // assez de place : iPad (droit ou couché) et fenêtre de Mac, pas un iPhone tenu de côté
     const fits = () => innerWidth >= 740 && innerHeight >= 500;
     const on = () => fits() && !read(HID, false);
+    // iPad, barre latérale masquée : la barre des sections (verre d'Apple) passe en haut, au centre
+    const barTop = () => !isMac && fits() && !on();
     const place = () => {
       const r = document.documentElement;
       r.classList.toggle('plume-side-fits', fits()); r.classList.toggle('plume-side-on', on());
+      r.classList.toggle('plume-bar-top', barTop());
     };
     const setHidden = h => { keep(HID, h); place(); draw(); dispatchEvent(new Event('resize')); };
     const row = (cls, attrs, ico, name, n, depth, chev) => `<div class="ps-row${cls}"${depth ? ` style="padding-left:${depth * 16}px"` : ''}>${chev}<button class="ps-go" ${attrs}>${ico}<span class="ps-n">${esc(name)}</span><span class="ps-c">${n || ''}</span></button></div>`;
@@ -331,18 +345,22 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         const ic = document.querySelector(`.library .lib-kinds [data-kind="${k}"] .tab-ic`), sel = k === kind && !here;
         return row(sel ? ' on' : '', `data-ps-kind="${k}" style="--ps-c:var(--c-${k})"${sel ? ' aria-current="page"' : ''}`, ic ? ic.outerHTML : '', NAMES[k], nav.count(k), 0, '');
       }).join('');
+      const files = nav.files().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'fr', { numeric: true, sensitivity: 'base' }));
+      const leaf = (parent, depth) => files.filter(f => (ids.has(f.folder) ? f.folder : null) === parent)
+        .map(f => row(' ps-file', `data-ps-file="${esc(f.id)}" title="${esc(f.name || 'Sans titre')}"`, FILES[kind], f.name || 'Sans titre', 0, depth, '<i class="ps-chev"></i>')).join('');
       const seen = new Set();
+      // Dans chaque dossier : ses sous-dossiers, puis ses fichiers de la section affichée
       const tree = (parent, depth) => folders.filter(f => ((ids.has(f.parent) ? f.parent : null) === parent) && !seen.has(f.id))
         .sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true, sensitivity: 'base' }))
         .map(f => {
           seen.add(f.id);
-          const kids = folders.some(x => x.parent === f.id), shut = folded.includes(f.id), sel = f.id === here;
+          const kids = folders.some(x => x.parent === f.id) || files.some(x => x.folder === f.id), shut = folded.includes(f.id), sel = f.id === here;
           return row(sel ? ' on' : '', `data-ps-folder="${esc(f.id)}"${sel ? ' aria-current="page"' : ''}`, FOLDER, f.name, nav.count(kind, f.id), depth,
             kids ? `<button class="ps-chev${shut ? '' : ' open'}" data-ps-fold="${esc(f.id)}" aria-expanded="${!shut}" aria-label="${shut ? 'Déplier' : 'Replier'} ${esc(f.name)}">${CHEV}</button>` : '<i class="ps-chev"></i>')
-            + (kids && !shut ? tree(f.id, depth + 1) : '');
+            + (kids && !shut ? tree(f.id, depth + 1) + leaf(f.id, depth + 1) : '');
         }).join('');
-      const dirs = tree(null, 0);
-      const html = `${sections}${dirs ? `<h3>Dossiers</h3>${dirs}` : ''}`;
+      const dirs = tree(null, 0), loose = leaf(null, 0);
+      const html = `${sections}${dirs ? `<h3>Dossiers</h3>${dirs}` : ''}${loose ? `<h3>${dirs ? 'Sans dossier' : 'Fichiers'}</h3>${loose}` : ''}`;
       if (html === drawn) return;
       drawn = html; side.querySelector('.ps-list').innerHTML = html;
     }
@@ -360,13 +378,15 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         if (b.classList.contains('ps-btn')) { setHidden(true); return; }
         if (b.dataset.psFold) { const l = read(FOLD, []), id = b.dataset.psFold; keep(FOLD, l.includes(id) ? l.filter(x => x !== id) : [...l, id]); draw(); return; }
         if (b.dataset.psKind) { if (b.dataset.psKind !== nav.kind()) window.__plumeSection(b.dataset.psKind); else nav.go(null); return; }
-        if (b.dataset.psFolder) nav.go(b.dataset.psFolder);
+        if (b.dataset.psFolder) { nav.go(b.dataset.psFolder); return; }
+        if (b.dataset.psFile) nav.open(b.dataset.psFile);
       });
       place(); draw();
       addEventListener('resize', () => { place(); draw(); });
     };
     window.__plumeLibDrawn = draw;
     window.__plumeSideOn = on;
+    window.__plumeBarTop = barTop;
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', build) : build();
   }
 
