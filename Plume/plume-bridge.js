@@ -437,7 +437,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       const change = () => { keep(HID, h); place(); draw(); dispatchEvent(new Event('resize')); };
       const lib = document.getElementById('library');
       if (!window.__plumeNG || !lib || lib.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) { change(); return; }
-      const els = [...lib.querySelectorAll('#lib-title,.lib-body > h3,.lib-body .lib-tt,.lib-body .lib-card,.lib-body .lib-row,.lib-body .cn-card,.lib-body .lib-fcard,.lib-body .lib-frow')].filter(e => !e.closest('.lgr'));
+      const els = [...lib.querySelectorAll('#lib-title,.lib-body > h3,.lib-body .lib-none,.lib-body .lib-empty,.lib-body .lib-tt,.lib-body .lib-card,.lib-body .lib-row,.lib-body .cn-card,.lib-body .lib-fcard,.lib-body .lib-frow')].filter(e => !e.closest('.lgr'));
       const seen = r => r.width > 0 && r.bottom > -40 && r.top < innerHeight + 40, a = els.map(e => e.getBoundingClientRect());
       const hold = window.__plumeHold ? window.__plumeHold(h ? null : side) : Promise.resolve();
       change();
@@ -447,7 +447,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         const s = /^H/.test(e.tagName) || e.matches('.lib-tt') ? 1 : p.width / q.width, dx = p.left - q.left, dy = p.top - q.top;
         if (Math.abs(dx) + Math.abs(dy) < .5 && Math.abs(s - 1) < .002) return;
         // une carte qui change de rangée apparaît à sa place : elle ne traverse pas les autres
-        const jump = Math.abs(dx) > q.width * .5 && Math.abs(dy) > q.height * .5;
+        const jump = e.matches('.lib-card,.lib-row,.cn-card,.lib-fcard,.lib-frow') && Math.abs(dx) > q.width * .5 && Math.abs(dy) > q.height * .5;
         const an = e.animate(jump ? [{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1 }]
           : [{ transformOrigin: '0 0', transform: `translate(${dx}px,${dy}px) scale(${s})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 440, easing: 'cubic-bezier(.22,.9,.28,1)', fill: 'backwards' });
         an.pause(); anims.push(an);
@@ -892,6 +892,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       if (txt !== e.classList.contains('ng-txt')) e.classList.toggle('ng-txt', txt);
     };
     const release = e => { e.classList.remove('ng-on', 'ng-txt'); hideMarks(e, false); for (const x of e.querySelectorAll('[data-ngh]')) x.removeAttribute('data-ngh'); const s = st.get(e); if (s) { s.ok = false; s.dirty = true; s.gen = (s.gen || 0) + 1; } };
+    const done = new Map();   // derniers menus dessinés : contenu → images
     const paint = async (e, s, w, h) => {
       s.busy = true; s.dirty = false;
       const lw0 = e.offsetWidth || w, lh0 = lhOf(e, s) || h;
@@ -913,7 +914,9 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         if (s.dirty) return;   // changé pendant le dessin : on recommence
         // encodage PNG hors du fil principal (toBlob) : la page ne se fige pas pendant qu'un menu s'ouvre
         const toB64 = c => new Promise(res => c.toBlob(bl => { if (!bl) return res(null); const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(null); fr.readAsDataURL(bl); }, 'image/png'));
-        const url = await toB64(cv);
+        // même menu déjà dessiné : son image est prête, il s'ouvre tout de suite
+        const isPop = e.matches('.pop'), hit = isPop && done.get(sig + k);
+        const url = hit ? hit[0] : await toB64(cv);
         if (!url) throw new Error('encode');
         if ((s.gen || 0) !== g0) { s.dirty = true; return; }
         // choix glissants : même image en couleur d'accent, que l'app montre seulement dans la bulle
@@ -927,9 +930,10 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           const x2 = c2.getContext('2d'); x2.scale(k, k);
           await render(x2, ops.filter(o => !/^(fill|grad|stroke|ring)$/.test(o.t)), r.left, r.top, k);
           x2.setTransform(1, 0, 0, 1, 0, 0); x2.globalCompositeOperation = 'source-in'; x2.fillStyle = ac; x2.fillRect(0, 0, c2.width, c2.height);
-          url2 = await toB64(c2);
+          url2 = hit && hit[1] || await toB64(c2);
           if ((s.gen || 0) !== g0) { s.dirty = true; return; }
         }
+        if (isPop) { done.delete(sig + k); done.set(sig + k, [url, url2]); if (done.size > 12) done.delete(done.keys().next().value); }
         s.v = ++ver; s.w = w; s.h = h; s.holes = holes; s.ok = true; s.sig = sig;
         s.iw = cv.width / k; s.ih = cv.height / k; s.lw = lw0; s.lh = lh0; s.stale = false; s.ps = w / s.lw;
         H.plumeGlassImg.postMessage({ id: idOf(e), v: s.v, png: url.slice(url.indexOf(',') + 1), png2: url2 ? url2.slice(url2.indexOf(',') + 1) : '' });
@@ -1002,6 +1006,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         for (const a of cd.ops) o *= +getComputedStyle(a).opacity;
         let l = 0, t = 0, rr = innerWidth, bb = innerHeight;
         for (const a of cd.clips) { const q = a.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); rr = Math.min(rr, q.right); bb = Math.min(bb, q.bottom); }
+        // barre d'outils qui défile : une bulle presque sortie s'efface au lieu de laisser un bout coupé
+        if (cd.clips.length && e.matches('.tb-group')) { const vis = Math.min(r.right, rr) - Math.max(r.left, l); if (vis < Math.min(44, r.width)) o *= Math.max(.03, Math.min(1, (vis - 16) / 28)); }
         // hors de la zone visible (défilée) : on garde son image, pour qu'elle revienne sans clignoter
         if (o < .02 || rr - l < 2 || bb - t < 2 || r.right <= l || r.left >= rr || r.bottom <= t || r.top >= bb) { if (st.get(e) && st.get(e).ok) seen.add(e); continue; }
         // recouverte par autre chose que des bulles (feuille, fenêtre) ? alors pas de verre

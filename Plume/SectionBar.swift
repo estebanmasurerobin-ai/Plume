@@ -40,6 +40,9 @@ struct SectionBar: View {
         }
         .ignoresSafeArea(.keyboard)
         .opacity(model.libOpen ? 1 : 0)
+        // la barre latérale prend sa place : la barre s'efface d'un coup, et ne revient qu'une fois la place libre
+        .opacity(model.sideOpen ? 0 : 1)
+        .animation(model.sideOpen ? .easeOut(duration: 0.08) : .easeOut(duration: 0.16).delay(0.2), value: model.sideOpen)
         // la barre du haut part vers la barre latérale quand celle-ci s'ouvre, et en revient
         .offset(x: model.sideOpen ? -170 : 0, y: model.libOpen || model.sideOpen ? 0 : model.barTop ? -14 : 14)
         .allowsHitTesting(model.libOpen)

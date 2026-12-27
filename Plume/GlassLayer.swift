@@ -224,17 +224,21 @@ struct GlassLayer: View {
 
 /// Ouverture et fermeture jouées par l'app sur l'image déjà finie : un menu sort du bouton touché,
 /// la barre latérale glisse depuis le bord. Les autres bulles apparaissent sans effet.
-private struct Entrance: ViewModifier {
-    let scale: CGFloat
+private struct Entrance: ViewModifier, Animatable {
+    var scale: CGFloat
     let anchor: UnitPoint
     let origin: CGPoint     // place de la bulle : l'agrandissement se fait autour du point touché
-    let slide: CGFloat
-    let opacity: Double
+    var slide: CGFloat
+    var opacity: Double
+    var animatableData: AnimatablePair<CGFloat, AnimatablePair<CGFloat, Double>> {
+        get { .init(scale, .init(slide, opacity)) }
+        set { scale = newValue.first; slide = newValue.second.first; opacity = newValue.second.second }
+    }
     func body(content: Content) -> some View {
         content
             .scaleEffect(scale, anchor: anchor)
             .offset(x: origin.x * (1 - scale) + slide, y: origin.y * (1 - scale))
-            .opacity(opacity)
+            .opacity(min(1, max(0, opacity * 3)))   // vite lisible : le menu n'arrive pas pâle
     }
 }
 

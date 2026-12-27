@@ -6297,7 +6297,7 @@ function syncBarHeight(){
   else { R.setProperty('--bar-h', h + 'px'); R.setProperty('--bar-hb', '0px'); }
 }
 barBottom.addEventListener?.('change', () => { syncBarHeight(); placeSoon?.(); });
-new ResizeObserver(syncBarHeight).observe(barEl);
+new ResizeObserver(syncBarHeight).observe(barEl, { box: 'border-box' }); // marge de l'heure comprise : sinon la flèche se pose sur le bouton ⋯
 function placeBar(){
   // On ne recale la barre que lorsque le clavier occupe vraiment l'écran : pendant l'effet
   // d'élastique en bout de document, Safari fait aussi varier offsetTop, et la barre suivait.
