@@ -1,0 +1,210 @@
+import QuartzCore
+import SwiftUI
+import WebKit
+#if os(iOS)
+import UIKit.UIGestureRecognizerSubclass
+#endif
+
+/// 120 images par seconde, stables, sur les écrans qui le permettent (iPhone Pro, iPad Pro).
+/// Sans demande explicite, iOS choisit lui-même une cadence plus basse pour beaucoup d'animations. Tant que quelque
+/// chose bouge ou qu'un doigt est posé, l'app demande la cadence maximale ; au repos elle ne demande rien (batterie).
+@MainActor
+final class FrameRate: NSObject {
+    static let shared = FrameRate()
+
+    #if os(iOS)
+    private var link: CADisplayLink?
+    private var until: CFTimeInterval = 0
+    /// Mesure en cours : instants de chaque image
+    fileprivate var ticks: [CFTimeInterval]?
+
+    func boost(_ seconds: Double = 0.8) {
+        until = max(until, CACurrentMediaTime() + seconds)
+        if link == nil {
+            let l = CADisplayLink(target: self, selector: #selector(tick(_:)))
+            let top = Float(UIScreen.main.maximumFramesPerSecond)
+            l.preferredFrameRateRange = CAFrameRateRange(minimum: min(80, top), maximum: top, preferred: top)
+            l.add(to: .main, forMode: .common)
+            link = l
+        }
+        link?.isPaused = false
+    }
+
+    @objc private func tick(_ l: CADisplayLink) {
+        ticks?.append(l.timestamp)
+        if l.timestamp > until, ticks == nil { l.isPaused = true }
+    }
+    #else
+    func boost(_ seconds: Double = 0.8) {}
+    #endif
+}
+
+#if os(iOS)
+/// Voit passer les doigts et le Pencil sans jamais rien prendre : la cadence maximale est demandée dès le toucher.
+final class TouchWatcher: UIGestureRecognizer, UIGestureRecognizerDelegate {
+    init() {
+        super.init(target: nil, action: nil)
+        cancelsTouchesInView = false
+        delaysTouchesBegan = false
+        delaysTouchesEnded = false
+        delegate = self
+    }
+    override func touchesBegan(_ t: Set<UITouch>, with e: UIEvent) { FrameRate.shared.boost(1.2) }
+    override func touchesMoved(_ t: Set<UITouch>, with e: UIEvent) { FrameRate.shared.boost(1.2) }
+    override func touchesEnded(_ t: Set<UITouch>, with e: UIEvent) { FrameRate.shared.boost(2.5); state = .failed }   // élan du défilement
+    override func touchesCancelled(_ t: Set<UITouch>, with e: UIEvent) { FrameRate.shared.boost(2.5); state = .failed }
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith o: UIGestureRecognizer) -> Bool { true }
+}
+
+/// Mesure sur un vrai appareil : lancer l'app avec « -plumeMesure 1 ». Elle change de section, ouvre les réglages et la
+/// barre latérale et fait défiler la bibliothèque, sans ouvrir ni modifier aucun fichier, puis écrit la cadence obtenue.
+@MainActor
+enum FrameMeter {
+    static func runIfAsked(_ web: WKWebView) {
+        guard UserDefaults.standard.bool(forKey: "plumeMesure") else { return }
+        Task { await run(web) }
+    }
+
+    private static func run(_ web: WKWebView) async {
+        let steps: [(String, String)] = [
+            ("section PDF", "__plumeSection('pdf')"), ("section Documents", "__plumeSection('docs')"),
+            ("section Code", "__plumeSection('code')"), ("section Carnets", "__plumeSection('carnets')"),
+            ("section Documents", "__plumeSection('docs')"),
+            ("ouvrir Réglages", "document.querySelector('.lib-gear')?.click()"),
+            ("fermer Réglages", "__plumeShutPop()"),
+            ("ouvrir Réglages, 2e fois", "document.querySelector('.lib-gear')?.click()"),
+            ("fermer Réglages", "__plumeShutPop()"),
+            ("défiler", "document.getElementById('lib-body').scrollTo({top: 1200, behavior: 'smooth'})"),
+            ("remonter", "document.getElementById('lib-body').scrollTo({top: 0, behavior: 'smooth'})"),
+            ("ouvrir la barre latérale", "innerWidth >= 740 && __plumeSideShow()"),
+            ("fermer la barre latérale", "document.querySelector('.plume-side .ps-top .ps-btn')?.offsetWidth && document.querySelector('.plume-side .ps-top .ps-btn').click()"),
+        ]
+        try? await Task.sleep(for: .seconds(6))
+        let low = ProcessInfo.processInfo.isLowPowerModeEnabled
+        var out = "MESURE écran \(UIScreen.main.maximumFramesPerSecond) Hz, mode économie d'énergie \(low ? "activé" : "désactivé")\n"
+        for (name, js) in steps {
+            FrameRate.shared.ticks = []
+            FrameRate.shared.boost(1.5)
+            _ = try? await web.evaluateJavaScript("window.__m=[];window.__mOn=1;(function f(t){__m.push(t);if(__mOn)requestAnimationFrame(f)})(performance.now());\(js);0")
+            try? await Task.sleep(for: .seconds(1))
+            let page = (try? await web.evaluateJavaScript("window.__mOn=0;__m.slice(1)")) as? [Double] ?? []
+            let app = (FrameRate.shared.ticks ?? []).map { $0 * 1000 }
+            FrameRate.shared.ticks = nil
+            out += "\(name) | app \(line(app)) | page \(line(page))\n"
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+        print(out)
+        if let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
+            try? out.write(to: dir.appendingPathComponent("mesure.txt"), atomically: true, encoding: .utf8)
+        }
+    }
+
+    private static func line(_ t: [Double]) -> String {
+        guard t.count > 2, let a = t.first, let b = t.last, b > a else { return "rien" }
+        let gaps = zip(t.dropFirst(), t).map { $0 - $1 }
+        let step = 1000 / Double(UIScreen.main.maximumFramesPerSecond)
+        let late = gaps.filter { $0 > step * 1.5 }.count
+        return String(format: "%.0f images/s, pire écart %.1f ms, %d écarts trop longs sur %d", Double(gaps.count) * 1000 / (b - a), gaps.max() ?? 0, late, gaps.count)
+    }
+}
+
+/// Le vrai sélecteur d'Apple, avec la couleur coupée au bord exact de la bulle : chaque mot est une image, redessinée
+/// pendant que la bulle passe dessus (dedans : la couleur du mot ; dehors : la couleur du texte).
+@available(iOS 26.0, *)
+class LensSegments: UISegmentedControl {
+    private var words: [String] = [], tints: [UIColor] = [], widths: [CGFloat] = [], font = UIFont.systemFont(ofSize: 16)
+    private var link: CADisplayLink?
+    private var still = 0, lastCut: CGRect = .null
+    private var drawn: [String] = []
+
+    func set(words w: [String], widths ws: [CGFloat], font f: UIFont, tints c: [UIColor]) {
+        let rebuilt = w != words
+        if rebuilt {
+            words = w; drawn = Array(repeating: "", count: w.count)
+            removeAllSegments()
+            for i in w.indices { insertSegment(with: UIImage(), at: i, animated: false) }
+        }
+        if rebuilt || ws != widths { widths = ws; for (i, x) in ws.enumerated() { setWidth(x, forSegmentAt: i) } }
+        if rebuilt || f != font || c != tints { font = f; tints = c; drawn = drawn.map { _ in "" } }
+        redraw()
+    }
+
+    /// Place de chaque segment (largeurs fixées par nous, réparties sur toute la barre)
+    private func frameOf(_ i: Int) -> CGRect {
+        let sum = widths.reduce(0, +); guard sum > 0 else { return .zero }
+        let k = bounds.width / sum
+        return CGRect(x: widths[..<i].reduce(0, +) * k, y: 0, width: widths[i] * k, height: bounds.height)
+    }
+
+    /// La bulle d'Apple, où qu'elle en soit de son mouvement ; sinon la place du mot choisi
+    private func bubble() -> CGRect {
+        func find(_ v: UIView) -> UIView? {
+            for s in v.subviews.reversed() {
+                if !s.isHidden, s.alpha > 0.01, s.bounds.width > 20, String(describing: type(of: s)).contains("Lens") { return s }
+                if let f = find(s) { return f }
+            }
+            return nil
+        }
+        if let v = find(self), let sup = v.superview {
+            let l = v.layer.presentation() ?? v.layer
+            return sup.convert(l.frame, to: self)
+        }
+        return selectedSegmentIndex >= 0 && selectedSegmentIndex < widths.count ? frameOf(selectedSegmentIndex) : .null
+    }
+
+    func redraw() {
+        guard bounds.width > 0, !words.isEmpty else { return }
+        let cut = bubble(), px = max(1, traitCollection.displayScale)
+        lastCut = cut
+        for i in words.indices {
+            let size = (words[i] as NSString).size(withAttributes: [.font: font]), f = frameOf(i)
+            let box = CGSize(width: ceil(size.width), height: ceil(size.height))
+            let x0 = f.midX - box.width / 2
+            let a = cut.isNull ? 0 : min(max(cut.minX - x0, 0), box.width), b = cut.isNull ? 0 : min(max(cut.maxX - x0, 0), box.width)
+            let ra = (a * px).rounded() / px, rb = max(ra, (b * px).rounded() / px)
+            let key = "\(ra)|\(rb)|\(traitCollection.userInterfaceStyle.rawValue)|\(px)"
+            guard drawn[i] != key else { continue }
+            drawn[i] = key
+            let normal = UIColor.label.resolvedColor(with: traitCollection), tint = tints.indices.contains(i) ? tints[i] : tintColor!
+            let fmt = UIGraphicsImageRendererFormat(); fmt.scale = px
+            let word = words[i] as NSString, ft = font
+            let img = UIGraphicsImageRenderer(size: box, format: fmt).image { c in
+                func put(_ from: CGFloat, _ to: CGFloat, _ col: UIColor) {
+                    guard to > from else { return }
+                    c.cgContext.saveGState(); c.cgContext.clip(to: CGRect(x: from, y: 0, width: to - from, height: box.height))
+                    word.draw(at: .zero, withAttributes: [.font: ft, .foregroundColor: col]); c.cgContext.restoreGState()
+                }
+                put(0, ra, normal); put(ra, rb, tint); put(rb, box.width, normal)
+            }.withRenderingMode(.alwaysOriginal)
+            img.accessibilityLabel = words[i]
+            setImage(img, forSegmentAt: i)
+        }
+    }
+
+    /// Suit la bulle à chaque image de l'écran, du toucher jusqu'à ce qu'elle soit posée
+    func follow() {
+        still = 0
+        FrameRate.shared.boost(1.5)
+        if link == nil {
+            let l = CADisplayLink(target: self, selector: #selector(step))
+            let top = Float(UIScreen.main.maximumFramesPerSecond)
+            l.preferredFrameRateRange = CAFrameRateRange(minimum: min(80, top), maximum: top, preferred: top)
+            l.add(to: .main, forMode: .common)
+            link = l
+        }
+        link?.isPaused = false
+    }
+    @objc private func step() {
+        let was = lastCut
+        redraw()
+        still = was == lastCut && !isTracking ? still + 1 : 0
+        if still > 40 { link?.isPaused = true }
+    }
+    override func touchesBegan(_ t: Set<UITouch>, with e: UIEvent?) { super.touchesBegan(t, with: e); follow() }
+    override func touchesMoved(_ t: Set<UITouch>, with e: UIEvent?) { super.touchesMoved(t, with: e); follow() }
+    override func touchesEnded(_ t: Set<UITouch>, with e: UIEvent?) { super.touchesEnded(t, with: e); follow() }
+    override func touchesCancelled(_ t: Set<UITouch>, with e: UIEvent?) { super.touchesCancelled(t, with: e); follow() }
+    override func layoutSubviews() { super.layoutSubviews(); if link?.isPaused ?? true { redraw() } }
+    override func willMove(toWindow w: UIWindow?) { super.willMove(toWindow: w); if w == nil { link?.invalidate(); link = nil } }
+}
+#endif

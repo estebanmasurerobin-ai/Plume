@@ -3504,7 +3504,7 @@ html,body{overscroll-behavior:none}
   <textarea id="tex-input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="\frac{a}{b} + \sqrt{x^2 + 1}"></textarea>
   <div class="preview" id="tex-preview"><span class="muted">L'aperçu s'affiche ici.</span></div>
   <div class="mp-row">
-    <label><input type="checkbox" id="tex-display"> Centrée sur sa propre ligne</label>
+    <label><input type="checkbox" class="switch sm" id="tex-display"> Centrée sur sa propre ligne</label>
     <span class="grow"></span>
     <button class="btn danger" id="tex-delete" hidden>Supprimer</button>
     <button class="btn" id="tex-cancel">Annuler</button>
@@ -8786,7 +8786,7 @@ function coverMenu(btn, id, kind, title){
   const auto = kind === 'code' ? 'Icône (par défaut)' : 'Aperçu (par défaut)';
   openPop(btn, `<div class="mh">Couverture</div>
     <button class="mi cv-mi" role="menuitemradio" data-cv="auto"${on('auto')}>${auto}</button>
-    <button class="mi cv-mi" role="menuitemradio" data-cv="title"${on('title')}>Titre en grand</button>
+    <button class="mi cv-mi" role="menuitemradio" data-cv="title"${on('title')}>Titre</button>
     <button class="mi cv-mi" role="menuitemradio" data-cv="image"${on('image')}>Image…</button>
     <button class="mi cv-mi" role="menuitemradio" data-cv="none"${on('none')}>Aucune</button>
     <div class="mh">${kind === 'carnets' ? 'Couvertures de carnet' : 'Styles de couverture'}</div>
@@ -9065,7 +9065,8 @@ document.querySelector('.lib-kinds')?.addEventListener('click', e => {
 function libSlide(fn){
   fn(); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const d = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vtd')) || 1;
-  [...libBody.children].forEach((el, k) => el.animate([{ opacity: 0, transform: `translateX(${(26 * d).toFixed(0)}px)` }, { opacity: 1, transform: 'none' }], { duration: 460, delay: Math.min(k, 3) * 28, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+  const pinned = document.documentElement.classList.contains('plume-ng');
+  [...libBody.children].map(el => pinned && el.matches('.lib-tools') ? el.querySelector('.lib-tt') : el).filter(el => el && !(pinned && el.matches('.lib-actions'))).forEach((el, k) => el.animate([{ opacity: 0, transform: `translateX(${(26 * d).toFixed(0)}px)` }, { opacity: 1, transform: 'none' }], { duration: 460, delay: Math.min(k, 3) * 28, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
   $('#lib-title')?.animate([{ opacity: 0, transform: `translateX(${(12 * d).toFixed(0)}px)` }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
 }
 function libMorph(fn, kind){
@@ -9205,7 +9206,7 @@ document.addEventListener('click', e => {
   mo.observe(document.getElementById('pop'), { childList: true, subtree: true }); mo.observe(document.body, { childList: true }); })();
 // Carnets/PDF et Code : la barre flotte AU-DESSUS du contenu (comme dans Documents), le contenu défile dessous :
 // la transparence choisie se voit enfin. Hauteur de la barre → variable CSS, suivie en continu.
-(() => { const hook = root => { const bar = root.querySelector(':scope > .cn-bar:not(.cn-dock), :scope > .st-bar'); if (!bar || bar._ro) return; bar._ro = new ResizeObserver(() => root.style.setProperty('--sbar-h', bar.offsetHeight + 'px')); bar._ro.observe(bar); root.style.setProperty('--sbar-h', bar.offsetHeight + 'px'); };
+(() => { const hook = root => { const bar = root.querySelector(':scope > .cn-bar:not(.cn-dock), :scope > .st-bar'); if (!bar || bar._ro) return; bar._ro = new ResizeObserver(() => root.style.setProperty('--sbar-h', bar.offsetHeight + 'px')); bar._ro.observe(bar, { box: 'border-box' }); root.style.setProperty('--sbar-h', bar.offsetHeight + 'px'); };
   new MutationObserver(() => ['#carnet', '#studio'].forEach(id => { const r = document.querySelector(id); if (r) hook(r); })).observe(document.body, { childList: true }); })();
 // même personnalisation dans toutes les sections : Mode + Transparence (Documents et Code ont déjà le Mode dans leur menu)
 window.plumeLookUI = () => `<div class="mh">Apparence</div><div class="chips" data-themeg>${[['auto','Auto'],['light','Clair'],['dark','Sombre']].map(([k, n]) => `<button class="mi" data-v="${k}" aria-checked="${k === theme}">${n}</button>`).join('')}</div>` + barUI();
@@ -9228,7 +9229,7 @@ function libSettings(btn, onlyApp){
   const CK = '<svg class="mi-ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   openPop(btn, `<div class="lib-set">${onlyApp ? '<div class="mh">Réglages</div>' : `
     <div class="mh">Trier par</div>${LIB_SORTS.map(([k]) => `<button class="mi" data-s="${k}" aria-checked="${cur === k}">${CK}<span>${sortLabel(k)}</span></button>`).join('')}
-    <div class="mh">Couverture par défaut</div><div class="chips" data-set="coverdef">${[['auto', libKind === 'code' ? 'Icône' : 'Aperçu'], ['title', 'Titre en grand'], ['none', 'Aucune']].map(([k, n]) => `<button class="mi" data-v="${k}" aria-checked="${k === (coverDefs()[libKind] || 'auto')}">${n}</button>`).join('')}</div>
+    <div class="mh">Couverture par défaut</div><div class="chips" data-set="coverdef">${[['auto', libKind === 'code' ? 'Icône' : 'Aperçu'], ['title', 'Titre'], ['none', 'Aucune']].map(([k, n]) => `<button class="mi" data-v="${k}" aria-checked="${k === (coverDefs()[libKind] || 'auto')}">${n}</button>`).join('')}</div>
     <div class="mh">Affichage</div><div class="chips" data-set="view"><button class="mi" data-v="grid" aria-checked="${view === 'grid'}">Grille</button><button class="mi" data-v="list" aria-checked="${view === 'list'}">Liste</button></div>`}
     <div class="mh">Intelligence artificielle</div><div class="chips" data-set="ai" data-ainame>${Object.entries(AI_PROVIDERS).map(([k, n]) => `<button class="mi" data-v="${k}" aria-checked="${k === aiProvider()}">${k === 'apple' ? 'Apple' : n}</button>`).join('')}</div>
     <div class="ai-cfg" data-ainame>${aiCfgHTML()}</div>
@@ -13359,6 +13360,7 @@ if 'matplotlib.pyplot' in sys.modules:
       if (cm) { cm.refresh(); cm.focus(); return; }
       const host = el.querySelector('.st-ed'); host.innerHTML = '';
       cm = CodeMirror(host, {
+        phrases: { 'Search:': 'Rechercher :', '(Use /re/ syntax for regexp search)': '', 'Replace:': 'Remplacer :', 'Replace all:': 'Tout remplacer :', 'With:': 'Par :', 'Replace?': 'Remplacer ?', 'Yes': 'Oui', 'No': 'Non', 'All': 'Tout', 'Stop': 'Arrêter', 'Jump to line:': 'Aller à la ligne :', '(Use line:column or scroll% syntax)': '' },
         value: '', mode: null, inputStyle: 'textarea', lineNumbers: true, tabSize: cp.tab, indentUnit: cp.tab, lineWrapping: !!cp.wrap,
         autoCloseBrackets: cp.brackets, matchBrackets: true, styleActiveLine: true, viewportMargin: 50,
         keyMap: 'sublime', foldGutter: true, gutters: ['CodeMirror-linenumbers', 'CodeMirror-foldgutter'],

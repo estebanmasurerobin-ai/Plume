@@ -102,6 +102,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         let pencil = UIPencilInteraction()
         pencil.delegate = self
         webView.addInteraction(pencil)
+        webView.addGestureRecognizer(TouchWatcher())
         #else
         webView.setValue(false, forKey: "drawsBackground")
         #endif
@@ -302,6 +303,9 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
 
     /// Aperçus automatiques (simulateur, GitHub) : -plumePreviewJS "<js>" au lancement est exécuté 4 s après le chargement.
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        #if os(iOS)
+        FrameMeter.runIfAsked(webView)
+        #endif
         guard let js = UserDefaults.standard.string(forKey: "plumePreviewJS"), !js.isEmpty else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak webView] in
             webView?.evaluateJavaScript(js, completionHandler: nil)
@@ -309,6 +313,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        model?.glass.reset()   // la page repart de zéro : ses nouvelles images ne doivent pas être prises pour des anciennes
         webView.reload()
     }
 

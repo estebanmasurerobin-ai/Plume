@@ -100,7 +100,18 @@ final class GlassStore: ObservableObject {
     /// Image des icônes et textes de chaque bulle (id → version, image)
     @Published var images: [Int: (v: Int, img: PlatformImage, accent: PlatformImage?)] = [:]
 
+    private var decoding = 0, waiting: String?, generation = 0
+
+    /// Page rechargée : on oublie toutes ses bulles
+    func reset() {
+        generation += 1; decoding = 0; waiting = nil
+        images = [:]; items = []
+    }
+
     func update(_ json: String) {
+        FrameRate.shared.boost()
+        // une grande image se prépare : la bulle arrive avec elle, jamais avant
+        if decoding > 0 { waiting = json; return }
         guard let d = json.data(using: .utf8),
               let obj = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return }
         let its = (obj["items"] as? [[String: Any]] ?? []).compactMap(GlassItem.init)
@@ -142,12 +153,14 @@ final class GlassStore: ObservableObject {
         }
         // petite image (boutons, barres) : décodée tout de suite, elle est prête AVANT que la bulle change
         // (jamais l'ancienne image, ex. la couleur de l'onglet précédent, montrée avec la nouvelle bulle)
-        if png.count + png2.count < 3_000_000 {
+        if png.count + png2.count < 60_000 {
             guard let ready = decode(png) else { return }
             if let cur = images[id], cur.v >= v { return }
             images[id] = (v, ready, decode(png2))
             return
         }
+        decoding += 1
+        let gen = generation
         Self.decodeQueue.async { [weak self] in
             func decode(_ b64: String) -> PlatformImage? {
                 guard !b64.isEmpty, let data = Data(base64Encoded: b64), let img = PlatformImage(data: data) else { return nil }
@@ -157,12 +170,12 @@ final class GlassStore: ObservableObject {
                 return img
                 #endif
             }
-            guard let ready = decode(png) else { return }
-            let accent = decode(png2)
+            let ready = decode(png), accent = decode(png2)
             DispatchQueue.main.async { [weak self] in
-                guard let self else { return }
-                if let cur = self.images[id], cur.v >= v { return }
-                self.images[id] = (v, ready, accent)
+                guard let self, self.generation == gen else { return }
+                self.decoding -= 1
+                if let ready, (self.images[id]?.v ?? 0) < v { self.images[id] = (v, ready, accent) }
+                if self.decoding == 0, let j = self.waiting { self.waiting = nil; self.update(j) }
             }
         }
     }
@@ -299,33 +312,26 @@ private struct AppleSegment: UIViewRepresentable {
     }
     func makeCoordinator() -> Coordinator { Coordinator() }
 
-    func makeUIView(context: Context) -> UISegmentedControl {
-        let c = UISegmentedControl()
+    func makeUIView(context: Context) -> LensSegments {
+        let c = LensSegments()
         c.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
         return c
     }
-    func sizeThatFits(_ p: ProposedViewSize, uiView: UISegmentedControl, context: Context) -> CGSize? {
+    func sizeThatFits(_ p: ProposedViewSize, uiView: LensSegments, context: Context) -> CGSize? {
         CGSize(width: p.width ?? seg.rect.width, height: p.height ?? seg.rect.height)
     }
-    func updateUIView(_ c: UISegmentedControl, context: Context) {
+    func updateUIView(_ c: LensSegments, context: Context) {
         let co = context.coordinator, old = co.seg
         co.runJS = runJS
         guard old != seg else { return }
         co.seg = seg
-        if old?.labels != seg.labels {
-            c.removeAllSegments()
-            for (i, l) in seg.labels.enumerated() { c.insertSegment(withTitle: l, at: i, animated: false) }
-        }
-        if old?.widths != seg.widths || old?.labels != seg.labels {
-            // mêmes proportions que dans la page, sur toute la largeur
-            let sum = seg.widths.reduce(0, +)
-            for (i, w) in seg.widths.enumerated() where sum > 0 { c.setWidth(floor(w / sum * (seg.rect.width - 4)), forSegmentAt: i) }
-        }
-        let font = UIFont.systemFont(ofSize: seg.font, weight: .medium)
-        c.setTitleTextAttributes([.font: font, .foregroundColor: UIColor.label], for: .normal)
-        c.setTitleTextAttributes([.font: font, .foregroundColor: PlumeModel.color(css: seg.color).map { UIColor($0) } ?? .tintColor], for: .selected)
+        // mêmes proportions que dans la page, sur toute la largeur
+        let sum = max(1, seg.widths.reduce(0, +)), tint = PlumeModel.color(css: seg.color).map { UIColor($0) } ?? .tintColor
+        c.set(words: seg.labels, widths: seg.widths.map { floor($0 / sum * (seg.rect.width - 4)) },
+              font: .systemFont(ofSize: seg.font, weight: .medium), tints: seg.labels.map { _ in tint })
         if c.selectedSegmentIndex != seg.selected, Date() > co.until || old?.labels != seg.labels {
             c.selectedSegmentIndex = seg.selected < 0 ? UISegmentedControl.noSegment : seg.selected
+            c.follow()
         }
     }
 }

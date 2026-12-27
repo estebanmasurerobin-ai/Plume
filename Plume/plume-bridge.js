@@ -119,6 +119,12 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 @media (max-width:999px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng #lib-title :is(.lib-crumb,.lib-sep){display:none!important}}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng.plume-side-on #lib-title :is(.lib-crumb,.lib-sep){display:none!important}
 @media (max-width:600px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library .lib-head h2:has(.lib-here){font-size:25px!important}}
+/* une bulle est une image : ce qu'elle contient change d'un coup (couleur de section, bouton choisi), sans fondu dessiné à moitié */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .ng-on :not(.lg-thumb,.lg-tint,.lg-tint *,.lgr,.lgr *),html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library :is(.lib-act,.lib-caps,.plume-side,.lib-qw) :not(.lg-thumb){transition:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .lib-gear svg{transform:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .pop .hr:has(+ .hr){display:none!important}
+/* Code, barre masquée : le texte reste sous l'heure */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio.sec-barless > .st-main{padding-top:var(--app-sat,env(safe-area-inset-top,0px))!important}
 /* plan du document et plan du code : panneaux de verre flottants, qui défilent en entier */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .outline-side{left:8px!important;top:calc(var(--bar-h,0px) + var(--vv-top,0px) + 8px)!important;bottom:max(8px,env(safe-area-inset-bottom,0px))!important;width:276px!important;border-radius:24px!important;overflow:hidden auto!important;overscroll-behavior:contain;scrollbar-width:none}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .st-side{overflow:hidden auto!important;overscroll-behavior:contain;scrollbar-width:none}
@@ -378,7 +384,9 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       return Math.round(window.__plumeBarOne && window.__plumeBarOne() && t && t.offsetHeight ? t.offsetTop + t.offsetHeight / 2 : Math.max(29, parseFloat(getComputedStyle(h).paddingTop) - 39));
     };
     const soon = () => { if (!raf) raf = requestAnimationFrame(tell); };
+    window.__plumeShutPop = () => { const p = document.getElementById('pop'); if (p && !p.hidden) document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); };
     window.__plumeSection = k => {
+      window.__plumeShutPop();
       const t = [...document.querySelectorAll(`.library .lib-kinds [data-kind="${k}"]`)].find(e => !e.closest('.lgr') && !e.closest('.lg-tint-in'));
       if (t && t.getAttribute('aria-checked') !== 'true') t.click();
       soon();
@@ -423,22 +431,26 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       set('--lib-ah', acts ? acts.offsetHeight : 0);
       if (t && t.offsetHeight) set('--lib-ct', t.offsetTop + t.offsetHeight / 2);
       const q = document.getElementById('lib-q'), w = q && q.parentElement;
+      if (q && barTop() && document.activeElement !== q) document.documentElement.classList.toggle('plume-q-open', !!q.value);   // un filtre actif se voit toujours
       if (w && w.classList.contains('lib-qw')) { const v = q.value + '|' + q.placeholder; if (w.getAttribute('value') !== v) w.setAttribute('value', v); }
       if (window.__plumeGlassAdopt) window.__plumeGlassAdopt();
     };
     const place = () => {
       const r = document.documentElement;
+      const q0 = document.getElementById('lib-q'); if (barTop() && q0 && q0.value) r.classList.add('plume-q-open');
       r.classList.toggle('plume-side-fits', fits()); r.classList.toggle('plume-side-on', on());
       r.classList.toggle('plume-bar-top', barTop()); r.classList.toggle('plume-bar-one', barOne());
     };
     // Ouvrir ou fermer la barre latérale : la page se range une seule fois, puis chaque carte glisse de son ancienne place
     // à la nouvelle ; l'app fait glisser le verre dans le même temps (la barre latérale est dessinée avant de bouger).
+    let sliding = [];
     const setHidden = h => {
       const change = () => { keep(HID, h); place(); draw(); dispatchEvent(new Event('resize')); };
       const lib = document.getElementById('library');
       if (!window.__plumeNG || !lib || lib.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) { change(); return; }
       const els = [...lib.querySelectorAll('#lib-title,.lib-body > h3,.lib-body .lib-none,.lib-body .lib-empty,.lib-body .lib-tt,.lib-body .lib-card,.lib-body .lib-row,.lib-body .cn-card,.lib-body .lib-fcard,.lib-body .lib-frow')].filter(e => !e.closest('.lgr'));
       const seen = r => r.width > 0 && r.bottom > -40 && r.top < innerHeight + 40, a = els.map(e => e.getBoundingClientRect());
+      sliding.forEach(x => x.cancel()); sliding = [];   // rebascule pendant le glissement : on repart de ce qui est à l'écran
       const hold = window.__plumeHold ? window.__plumeHold(h ? null : side) : Promise.resolve();
       change();
       const b = els.map(e => e.getBoundingClientRect()), anims = [];
@@ -450,7 +462,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         const jump = e.matches('.lib-card,.lib-row,.cn-card,.lib-fcard,.lib-frow') && Math.abs(dx) > q.width * .5 && Math.abs(dy) > q.height * .5;
         const an = e.animate(jump ? [{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1 }]
           : [{ transformOrigin: '0 0', transform: `translate(${dx}px,${dy}px) scale(${s})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 440, easing: 'cubic-bezier(.22,.9,.28,1)', fill: 'backwards' });
-        an.pause(); anims.push(an);
+        an.pause(); anims.push(an); sliding.push(an);
       });
       hold.then(() => anims.forEach(x => x.play()));
     };
@@ -545,9 +557,9 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     window.__plumeLibDrawn = draw;
     window.__plumeSideOn = on;
     window.__plumeBarTop = barTop;
-    window.__plumeSideShow = () => setHidden(false);
+    window.__plumeSideShow = () => { window.__plumeShutPop(); setHidden(false); };
     const qOpen = v => document.documentElement.classList.toggle('plume-q-open', v);
-    window.__plumeFind = () => { const q = document.getElementById('lib-q'); if (!q) return; qOpen(true); q.focus(); };
+    window.__plumeFind = () => { const q = document.getElementById('lib-q'); if (!q) return; window.__plumeShutPop(); qOpen(true); q.focus(); };
     addEventListener('focusout', e => { if (e.target.id === 'lib-q') setTimeout(() => { const q = document.getElementById('lib-q'); if (q && !q.value && document.activeElement !== q) qOpen(false); }, 150); });
     window.__plumeSideFits = fits;
     window.__plumeBarOne = barOne;
@@ -646,7 +658,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const radiusOf = (c, w, h) => Math.min(parseFloat(c.borderTopLeftRadius) || 0, w / 2, h / 2);
     const rrect = (ctx, x, y, w, h, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, Math.max(0, r)); else ctx.rect(x, y, w, h); };
     const parseGrad = (ctx, bgi, x, y, w, h) => {
-      const m = /linear-gradient\((.*)\)\s*$/.exec(bgi); if (!m) return null;
+      const m = /linear-gradient\((.*)\)\s*$/.exec(bgi.replace(/(,\s*none)+\s*$/, '')); if (!m) return null;
       const parts = m[1].split(/,(?![^(]*\))/).map(s => s.trim());
       let ang = 180;
       if (/deg$/.test(parts[0])) ang = parseFloat(parts.shift());
@@ -700,7 +712,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       const base = { t: 'text', font: `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`, size: parseFloat(c.fontSize) || 14,
         color: c.webkitTextFillColor && !transparent(c.webkitTextFillColor) ? c.webkitTextFillColor : c.color,
         ls: c.letterSpacing === 'normal' ? '0px' : c.letterSpacing, up: c.textTransform === 'uppercase',
-        ul: /underline/.test(c.textDecorationLine) ? [parseFloat(c.textDecorationThickness) || 1, parseFloat(c.textUnderlineOffset) || 2, c.textDecorationColor] : null };
+        ul: /underline/.test(c.textDecorationLine) ? [parseFloat(c.textDecorationThickness) || 1, parseFloat(c.textUnderlineOffset) || 2, c.textDecorationColor, c.textDecorationStyle] : null,
+        st: /line-through/.test(c.textDecorationLine) ? c.textDecorationColor : null };
       if (rects.length === 1) { const r = rects[0]; ops.push({ ...base, s: txt.replace(/\s+/g, ' '), x: r.left, y: r.top, h: r.height, w: r.width }); return; }
       const re = /\S+/g; let m;
       while ((m = re.exec(txt))) {
@@ -712,7 +725,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const segOpts = t => [...t.children].filter(b => b.matches('.mi') && !b.closest('.lgr'));
     const nativeSeg = t => {
       if (!window.__plumeSeg || !t.closest('.pop') || t.classList.contains('lg-scroll')) return false;
-      const o = segOpts(t); return o.length > 1 && o.every(b => b.textContent.trim() && !b.querySelector('svg,img,canvas'));
+      const o = segOpts(t); return o.length > 1 && o.every(b => b.textContent.trim() && !b.querySelector('svg,img,canvas,[data-h]'));
     };
     const segById = new Map();
     window.__plumeSegPick = (key, i) => { const t = segById.get(key), b = t && t.isConnected && segOpts(t)[i]; if (b && b.getAttribute('aria-checked') !== 'true') b.click(); };
@@ -720,9 +733,9 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     let shutAt = 0;
     addEventListener('pointerdown', e => {
       const p = document.getElementById('pop'), t = e.target;
-      shutAt = p && !p.hidden && document.body.classList.contains('lib-open') && t.closest && !t.closest('#pop,[aria-expanded="true"],.pop-scrim') ? performance.now() : 0;
+      shutAt = p && !p.hidden && document.body.classList.contains('lib-open') && t.closest && !t.closest('#pop,[aria-expanded="true"]:not(.ps-chev),.pop-scrim') ? performance.now() : 0;
     }, true);
-    addEventListener('click', e => { if (shutAt && e.isTrusted && performance.now() - shutAt < 900) { shutAt = 0; const p = document.getElementById('pop'); if (e.target.closest && e.target.closest('#pop')) return; e.preventDefault(); e.stopImmediatePropagation(); if (p && !p.hidden) document.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); } }, true);
+    addEventListener('click', e => { if (shutAt && e.isTrusted) { shutAt = 0; const p = document.getElementById('pop'); if (e.target.closest && e.target.closest('#pop')) return; e.preventDefault(); e.stopImmediatePropagation(); if (p && !p.hidden) document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); } }, true);
     const idleQ = el => el.id === 'lib-q' && document.activeElement !== el;   // recherche au repos : son texte est sur le verre
     const readEl = (ops, el, alpha, holes, isRoot, ox, oy) => {
       const c = getComputedStyle(el);
@@ -734,7 +747,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       const r = el.getBoundingClientRect();
       if (!isRoot && idleQ(el)) {
         const v = el.value || el.placeholder, col = el.value ? c.color : getComputedStyle(el.parentElement).color;
-        ops.push({ t: 'text', font: `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`, size: parseFloat(c.fontSize) || 16, color: col, ls: '0px', up: false, ul: null, s: v, x: r.left + (parseFloat(c.paddingLeft) || 0), y: r.top, h: r.height, w: r.width });
+        ops.push({ t: 'text', font: `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`, size: parseFloat(c.fontSize) || 16, color: col, ls: '0px', up: false, ul: null, s: v, max: r.width - (parseFloat(c.paddingLeft) || 0) - (parseFloat(c.paddingRight) || 0), x: r.left + (parseFloat(c.paddingLeft) || 0), y: r.top, h: r.height, w: r.width });
         return;
       }
       if (!isRoot && el.matches(FORM)) {   // champ de texte : la page le dessine, trou dans le verre
@@ -770,7 +783,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           if (p.content === 'none' || p.display === 'none' || p.position !== 'absolute') continue;
           const pw = parseFloat(p.width), ph = parseFloat(p.height), pl = parseFloat(p.left), pt = parseFloat(p.top), pa = +p.opacity;
           if (!(pw > 0 && ph > 0) || isNaN(pl) || isNaN(pt) || pa < .01) continue;
-          const px = x + (parseFloat(c.borderLeftWidth) || 0) + pl, py = y + (parseFloat(c.borderTopWidth) || 0) + pt, pr = radiusOf(p, pw, ph);
+          const pm0 = p.transform && p.transform !== 'none' ? new DOMMatrix(p.transform) : null;   // rond des interrupteurs, glissé à droite quand c'est allumé
+          const px = x + (parseFloat(c.borderLeftWidth) || 0) + pl + (pm0 ? pm0.e : 0), py = y + (parseFloat(c.borderTopWidth) || 0) + pt + (pm0 ? pm0.f : 0), pr = radiusOf(p, pw, ph);
           ops.push({ t: 'save', a: pa });
           const pm = /url\(["']?(.*?)["']?\)/.exec(p.webkitMaskImage || p.maskImage || '');
           if (pm) { if (!transparent(p.backgroundColor)) ops.push({ t: 'mask', src: pm[1], x: px, y: py, w: pw, h: ph, fill: p.backgroundColor, grad: null }); }
@@ -847,7 +861,15 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
             let str = o.up ? o.s.toUpperCase() : o.s;
             if (o.max > 0 && ctx.measureText(str).width > o.max) { while (str.length > 1 && ctx.measureText(str + '…').width > o.max) str = str.slice(0, -1); str = str.trimEnd() + '…'; }
             ctx.fillText(str, x, by);
-            if (o.ul) { if (o.ul[2]) ctx.fillStyle = o.ul[2]; ctx.fillRect(x, by + o.ul[1], o.w, o.ul[0]); }
+            if (o.ul) {
+              const [lw, off, col, sty] = o.ul, ly = by + off + lw / 2; ctx.save();
+              ctx.strokeStyle = col || o.color; ctx.lineWidth = lw; ctx.beginPath();
+              if (sty === 'wavy') { const a = Math.max(1.4, lw), p = a * 4; ctx.moveTo(x, ly + a); for (let q = 0; q < o.w; q += p) { ctx.quadraticCurveTo(x + q + p / 4, ly - a, x + q + p / 2, ly + a); ctx.quadraticCurveTo(x + q + p * .75, ly + a * 3, x + q + p, ly + a); } }
+              else { if (sty === 'dotted') { ctx.lineCap = 'round'; ctx.setLineDash([.01, lw * 2.2]); } else if (sty === 'dashed') ctx.setLineDash([lw * 3, lw * 2]);
+                ctx.moveTo(x, ly); ctx.lineTo(x + o.w, ly); if (sty === 'double') { ctx.moveTo(x, ly + lw * 2); ctx.lineTo(x + o.w, ly + lw * 2); } }
+              ctx.stroke(); ctx.restore();
+            }
+            if (o.st) { ctx.fillStyle = o.st; ctx.fillRect(x, by - o.size * .3, o.w, Math.max(1, o.size / 14)); }
             break;
           }
         }
@@ -963,7 +985,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         if (e.closest(SKIP)) continue;
         if (e.parentElement && e.parentElement.closest(GSEL)) continue; // pas de bulle dans la bulle
         const c = getComputedStyle(e); if (c.display === 'none' || c.visibility === 'hidden') continue;
-        const clips = [], ops = []; const key = keyOf(e); let o = 1, gone = false, fixedAnc = false, pin = c.position === 'fixed', glued = false;
+        const clips = [], ops = []; const key = keyOf(e); let o = 1, gone = false, fixedAnc = false, pin = c.position === 'fixed', pinAt = pin ? e : null, glued = false;
         for (let a = e.parentElement; a && a !== document.documentElement; a = a.parentElement) {
           const s = getComputedStyle(a);
           if (s.position === 'fixed' || s.position === 'sticky') fixedAnc = true;
@@ -971,7 +993,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           const still = key && a.closest('#lib-body');   // boutons épinglés : pas de fondu quand la section change
           if (still) { /* toujours opaques */ } else if (animated(s) || (a.getAnimations && a.getAnimations().length)) ops.push(a); else o *= +s.opacity;
           if (s.display !== 'contents' && !pin && (s.overflowX !== 'visible' || s.overflowY !== 'visible')) { clips.push(a); if (/auto|scroll/.test(s.overflowY)) glued = true; }
-          if (s.position === 'fixed') pin = true;   // épinglé : ni coupé ni emporté par la zone qui défile
+          if (s.position === 'fixed') { pin = true; if (!pinAt) pinAt = a; }   // épinglé : ni coupé ni emporté par la zone qui défile
         }
         if (gone || o < .02) continue;
         if (e.closest('#library') && !e.closest('#lib-body')) { fixedAnc = true; glued = false; }   // titre et barre latérale de la bibliothèque : ne défilent pas
@@ -987,7 +1009,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         // choix glissants d'un menu : leur barre est en verre elle aussi, pour que la bulle ait un bord à déformer
         const tracks = [...e.querySelectorAll('.lg-seg')].filter(t => !t.closest('.lgr,.lg-tint')).map(t => ({ t, r: parseFloat(getComputedStyle(t).borderTopLeftRadius) || 0 }));
         e.classList.remove('ng-flat');
-        cands.push({ e, sc, head: e.querySelector(':scope > .ol-head,:scope > .ps-top'), clips, ops, o, thumbs, tracks, rad: parseFloat(c.borderTopLeftRadius) || 0, occ: -99, over: null, hid: false, lx: NaN, ly: NaN });
+        cands.push({ e, pinAt, sc, head: e.querySelector(':scope > .ol-head,:scope > .ps-top'), clips, ops, o, thumbs, tracks, rad: parseFloat(c.borderTopLeftRadius) || 0, occ: -99, over: null, hid: false, lx: NaN, ly: NaN });
       }
     };
     const measure = () => {
@@ -1099,6 +1121,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         const A = a.d, Q = q.d;
         const ix = Math.min(A.x + A.w, Q.x + Q.w) - Math.max(A.x, Q.x), iy = Math.min(A.y + A.h, Q.y + Q.h) - Math.max(A.y, Q.y);
         if (ix <= 0 || iy <= A.h * .5) continue;
+        const vx = d => d.clip ? [Math.max(d.x, d.clip[0]), Math.min(d.x + d.w, d.clip[0] + d.clip[2])] : [d.x, d.x + d.w], va = vx(A), vq = vx(Q);
+        if (Math.min(va[1], vq[1]) <= Math.max(va[0], vq[0])) continue;   // rangée défilée : les parties visibles ne se touchent pas
         // celle de dessous = celle que le point au milieu du chevauchement ne touche pas
         const hit = document.elementFromPoint(Math.max(A.x, Q.x) + ix / 2 - ox, Math.max(A.y, Q.y) + iy / 2 - oy);
         if (!hit || !a.e.contains(hit) === false) continue;
@@ -1135,8 +1159,9 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const settleAll = () => { clearTimeout(settleT); settleT = setTimeout(() => { markAll(); kick(400); settleT = setTimeout(() => { markAll(); kick(400); }, 500); }, 450); };
     const start = () => {
       new MutationObserver(recs => {
+        let any = false;
         for (const m of recs) {
-          if (m.type === 'attributes' && m.attributeName === 'data-ngh') continue;
+          if (m.type === 'attributes' && (m.attributeName === 'data-ngh' || m.oldValue === m.target.getAttribute(m.attributeName))) continue;
           if (m.type === 'attributes' && m.attributeName === 'class') {
             const strip = v => (v || '').split(/\s+/).filter(x => x && x !== 'ng-on' && x !== 'ng-paint' && x !== 'ng-txt' && x !== 'ng-flat').sort().join(' ');
             if (strip(m.oldValue) === strip(m.target.getAttribute('class'))) continue;   // nos propres classes
@@ -1145,17 +1170,17 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           const tg = m.target;
           // tableau blanc qui bouge (carte, feuille) : rien à relire sur les bulles
           const te = tg.nodeType === 1 ? tg : tg.parentElement;
-          if (te && (te.closest('.cn-mini') || (m.type === 'attributes' && m.attributeName === 'style' && te.classList.contains('cn-page')))) continue;
+          if (te && te.closest('.cn-mini,.cn-page')) continue;
           if (tg.nodeType !== 1 && tg.parentElement && tg.parentElement.closest('.lgr')) continue;
           if (tg.nodeType === 1 && (tg.classList.contains('lg-thumb') || tg.closest('.lg-tint,.lgr') ||
               (m.attributeName === 'style' && tg.closest('.lg-seg')) || (m.attributeName === 'class' && tg.classList.contains('lg-seg')))) continue;
-          bump();
+          any = true; bump();
           if (tg.nodeType === 1 && (tg.id === 'pop' || (tg.closest && tg.closest('#pop,.pop')))) urgent = true;
           const bb = bubbleOf(m.target);
           if (bb) dirty(bb);
-          else if (m.type === 'attributes') { let any = false; for (const e of live) if (m.target.contains(e)) { dirty(e); any = true; } if (any) settleAll(); }   // ancêtre (thème, section…)
+          else if (m.type === 'attributes') { let hit = false; for (const e of live) if (m.target.contains(e)) { dirty(e); hit = true; } if (hit) settleAll(); }   // ancêtre (thème, section…)
         }
-        kick(700);
+        if (any) kick(700);
       }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true,
         attributeFilter: ['class', 'style', 'hidden', 'open', 'aria-checked', 'aria-pressed', 'aria-selected', 'disabled', 'src', 'value'] });
       new MutationObserver(recs => {
@@ -1174,7 +1199,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       // pendant un défilement, le verre suit dans le même instant (pas une image plus tard) : collé aux boutons
       addEventListener('scroll', ev => {
         // une zone sans aucune bulle de verre (feuilles du carnet, bibliothèque, code) défile seule : rien à recalculer
-        if (ev.target !== document) { let any = false; for (const e of live) if (ev.target.contains(e) || e.contains(ev.target)) { any = true; break; } if (!any) return; }
+        if (ev.target !== document) { let any = false; for (const c of cands) if (!(c.pinAt && ev.target !== c.pinAt && ev.target.contains(c.pinAt)) && (ev.target.contains(c.e) || c.e.contains(ev.target))) { any = true; break; } if (!any) return; }
         const b = bubbleOf(ev.target); if (b && b === ev.target) { innerScrolled = b; innerScroll = performance.now(); } if (b && b !== ev.target && ev.target !== document) dirty(b); kick(250); postNow(); }, { capture: true, passive: true });
       addEventListener('resize', () => { bump(); markAll(); kick(500); });
       if (window.visualViewport) { visualViewport.addEventListener('resize', () => kick(500)); visualViewport.addEventListener('scroll', () => kick(250)); }
@@ -1665,7 +1690,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       if (Math.abs(dx) < 44) return;
       g.done = true; const j = curIdx() + (dx < 0 ? 1 : -1);
       if (j < 0 || j >= ORD.length) return;
-      const b = tab(ORD[j]); if (b) b.click();
+      const b = tab(ORD[j]); if (b) { if (window.__plumeShutPop) window.__plumeShutPop(); b.click(); }
     }, { capture: true, passive: false });
     addEventListener('touchend', () => { g = null; }, { capture: true, passive: true });
     addEventListener('touchcancel', () => { g = null; }, { capture: true, passive: true });
