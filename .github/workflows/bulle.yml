@@ -39,7 +39,7 @@ jobs:
           xcrun simctl install "$UDID" dd/Build/Products/Debug-iphonesimulator/Plume.app
       - name: Gestes
         env:
-          TESTS: Apple Plume
+          TESTS: Reglages Apple Plume
         run: |
           mkdir -p t/A t/U shots
           echo 'import SwiftUI
@@ -52,18 +52,25 @@ jobs:
               app.launchArguments = ["-plumeOwnBar", own ? "YES" : "NO", "-plumeBarLog", "YES"]
               app.launch(); sleep(14)
               let s = app.windows.firstMatch.frame
-              let w = min(s.width - 28, 440), x0 = s.midX - w / 2, y = s.width < 700 ? s.height - 52 : 71   // iPad : barre en haut, sous l'horloge (32 + 8 + 31)
-              func at(_ i: CGFloat) -> XCUICoordinate { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x0 + w * (i + 0.5) / 4, dy: y)) }
-              // iPad : barre latérale de la bibliothèque, chaque section, puis on la masque (la barre du bas revient)
-              let hide = app.buttons["Masquer la barre latérale"]
-              if hide.exists {
+              let w = min(s.width - 28, 440), x0 = s.midX - w / 2, y = s.height - 52
+              func at(_ i: CGFloat) -> XCUICoordinate {
+                if s.width > 700 {   // iPad : barre fine en haut, noms de largeurs différentes
+                  let ids = ["pdf", "docs", "code", "carnets"], n = min(3, Int(i)), f = app.descendants(matching: .any)["section-" + ids[n]].firstMatch.frame
+                  return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX + (i - CGFloat(n)) * f.width, dy: f.midY))
+                }
+                return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x0 + w * (i + 0.5) / 4, dy: y))
+              }
+              // iPad : barre latérale de la bibliothèque, chaque section, puis on la masque (la barre du haut revient)
+              let show = app.buttons["Afficher la barre latérale"], hide = app.buttons["Masquer la barre latérale"]
+              if s.width > 700 {
+                XCTAssertTrue(show.exists); show.tap(); sleep(2)
                 for n in ["PDF", "Code", "Carnets", "Documents"] {
                   let b = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", n)).firstMatch
                   XCTAssertTrue(b.exists, n); b.tap(); sleep(2)
                 }
                 hide.tap(); sleep(2)
                 XCTAssertTrue(app.buttons["Afficher la barre latérale"].exists)
-              } else { XCTAssertTrue(s.width < 700, "pas de barre latérale sur iPad") }
+              }
               print("PLUME-DEBUT \(name)")
               at(1).press(forDuration: 1.2, thenDragTo: at(1.5), withVelocity: 60, thenHoldForDuration: 1.6)
               sleep(1)
@@ -75,8 +82,22 @@ jobs:
               for _ in 0..<3 { at(0).press(forDuration: 0.05, thenDragTo: at(3), withVelocity: 1500, thenHoldForDuration: 0); at(3).press(forDuration: 0.05, thenDragTo: at(0), withVelocity: 1500, thenHoldForDuration: 0) }
               at(2).tap(); sleep(3)
               XCTAssertEqual(app.state, .runningForeground)
-              if !own { XCTAssertTrue(app.buttons["section-code"].isSelected, "la bulle n'est pas sur la dernière section") }
+              if !own { XCTAssertTrue(app.descendants(matching: .any)["section-code"].firstMatch.isSelected, "la bulle n'est pas sur la dernière section") }
               print(app.debugDescription.prefix(6000))
+            }
+            // Réglages de la bibliothèque : la bulle d'un choix glissant, touchée longtemps puis glissée
+            func testReglages() {
+              let app = XCUIApplication(bundleIdentifier: "fr.plume.ecriture")
+              app.launch(); sleep(14)
+              app.webViews.buttons["Réglages"].firstMatch.tap(); sleep(2)
+              func mid(_ n: String) -> XCUICoordinate { app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", n)).firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)) }
+              for _ in 0..<2 {
+                mid("Sombre").press(forDuration: 1.2, thenDragTo: mid("Clair"), withVelocity: 40, thenHoldForDuration: 1.2)
+                sleep(2)
+                mid("Clair").press(forDuration: 1.2, thenDragTo: mid("Sombre"), withVelocity: 40, thenHoldForDuration: 1.2)
+                sleep(2)
+              }
+              XCTAssertEqual(app.state, .runningForeground)
             }
             func testApple() { run(false, "apple") }
             func testPlume() { run(true, "plume") }

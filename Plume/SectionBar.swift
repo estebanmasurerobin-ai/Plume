@@ -20,6 +20,9 @@ struct SectionBar: View {
     var body: some View {
         GeometryReader { geo in
             Group {
+                if model.barTop {
+                    TopSectionBar(model: model)
+                } else {
                 #if os(iOS)
                 if #available(iOS 26.0, *), !Self.ownBar {
                     // iPhone et iPad : la vraie barre d'onglets d'Apple, avec sa bulle
@@ -30,9 +33,10 @@ struct SectionBar: View {
                 #else
                 bar(width: min(440, geo.size.width - 28))
                 #endif
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: model.barTop ? .top : .bottom)
-            .offset(y: model.barTop ? 8 : -lift(safe: geo.safeAreaInsets.bottom))
+            .offset(y: model.barTop ? 4 : -lift(safe: geo.safeAreaInsets.bottom))
         }
         .ignoresSafeArea(.keyboard)
         .opacity(model.libOpen ? 1 : 0)
@@ -86,7 +90,7 @@ struct SectionBar: View {
                 ZStack(alignment: .topLeading) {
                     // Bulle : goutte qui suit le doigt avec deux bords à ressort (le bord avant part vite, le bord
                     // arrière suit) : elle s'étire en glissant puis se reforme, comme partout ailleurs dans Plume.
-                    bubble(k)
+                    RestOrGlassBubble(k: k)
                         .frame(width: rect.width, height: rect.height)
                         .offset(x: rect.minX, y: rect.minY)
                     // Icônes et noms normaux, jamais sous la bulle (pas de doublon)
@@ -132,20 +136,6 @@ struct SectionBar: View {
         .accessibilityLabel("Sections")
     }
 
-    /// Au repos : pastille grise. Touchée : verre clair d'Apple, posé sur la barre (il en réfracte le bord).
-    @ViewBuilder private func bubble(_ k: CGFloat) -> some View {
-        ZStack {
-            Capsule().fill(Color.primary.opacity(0.10 * (1 - k)))
-            if k > 0.01 {
-                if #available(iOS 26.0, macOS 26.0, *) {
-                    Color.clear.glassEffect(.clear, in: Capsule()).opacity(k)
-                } else {
-                    Capsule().fill(Color.primary.opacity(0.14 * k))
-                }
-            }
-        }
-    }
-
     private func row(iw: CGFloat, colored: Bool, grow: CGFloat = 1) -> some View {
         HStack(spacing: 0) {
             ForEach(0..<4, id: \.self) { i in
@@ -188,6 +178,143 @@ struct SectionBar: View {
             Image(systemName: "chevron.left.forwardslash.chevron.right").font(.system(size: 18, weight: .semibold))
         default:
             Image(systemName: "book.closed.fill").font(.system(size: 21))
+        }
+    }
+}
+
+/// iPad et Mac, barre latérale masquée : la barre fine du haut, comme dans Apple News sur iPad.
+/// Une seule capsule de verre : le bouton de la barre latérale à gauche, puis les noms des sections, sans icône.
+/// La bulle est celle de la barre dessinée par Plume (goutte, déformation, couleur de chaque section).
+struct TopSectionBar: View {
+    @ObservedObject var model: PlumeModel
+    @State private var drag: CGFloat?       // centre de la bulle pendant un glissé
+    @GestureState private var pressing = false
+    @State private var sim = Drop()
+    @State private var settleTick = 0
+
+    static let height: CGFloat = 50
+    private static let inner: CGFloat = 42, press: CGFloat = 58
+    private static let kinds = ["pdf", "docs", "code", "carnets"]
+    private static let labels = ["PDF", "Documents", "Code", "Carnets"]
+    private static let sideW: CGFloat = 50
+    /// Largeur de chaque nom, avec son air de chaque côté
+    private static let widths: [CGFloat] = labels.map { t in
+        #if os(iOS)
+        let f = UIFont.systemFont(ofSize: 18, weight: .semibold)
+        #else
+        let f = NSFont.systemFont(ofSize: 18, weight: .semibold)
+        #endif
+        return ceil((t as NSString).size(withAttributes: [.font: f]).width) + 36
+    }
+    private static let starts: [CGFloat] = widths.indices.map { widths[..<$0].reduce(0, +) }
+    private static let total: CGFloat = widths.reduce(0, +)
+
+    private static func index(at x: CGFloat) -> Int { starts.lastIndex { $0 <= x } ?? 0 }
+    private static func center(_ i: Int) -> CGFloat { starts[i] + widths[i] / 2 }
+    /// Largeur de la bulle : elle passe en douceur de celle d'un nom à celle du suivant
+    private static func width(at x: CGFloat) -> CGFloat {
+        guard x > center(0) else { return widths[0] }
+        guard x < center(3) else { return widths[3] }
+        let i = (0..<3).last { center($0) <= x } ?? 0
+        let t = (x - center(i)) / (center(i + 1) - center(i))
+        return widths[i] + (widths[i + 1] - widths[i]) * t
+    }
+    private func rubber(_ d: CGFloat) -> CGFloat { 22 * (1 - exp(-d / 45)) }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Button { model.runJS?("window.__plumeSideShow && window.__plumeSideShow()") } label: {
+                Image(systemName: "sidebar.left")
+                    .font(.system(size: 19, weight: .medium))
+                    .foregroundStyle(Color.primary)
+                    .frame(width: Self.sideW, height: Self.inner)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Afficher la barre latérale")
+            sections
+        }
+        .padding(4)
+        .background { Color.clear.modifier(GlassCapsule()) }
+        .fixedSize()
+    }
+
+    private var sections: some View {
+        let sel = Self.kinds.firstIndex(of: model.libKind) ?? 1
+        let lo = Self.center(0), hi = Self.center(3)
+        let raw = drag ?? Self.center(sel)
+        let x = raw < lo ? lo - rubber(lo - raw) : (raw > hi ? hi + rubber(raw - hi) : raw)
+        let active = pressing || drag != nil
+        let bw = Self.width(at: x) + (active ? 18 : 0)
+        let target = Drop.Target(l: x - bw / 2, r: x + bw / 2, h: active ? Self.press : Self.inner, dragging: drag != nil)
+        let _ = settleTick
+
+        return TimelineView(.animation(minimumInterval: nil, paused: sim.settled(at: target))) { ctx in
+            let d = sim.step(to: target, at: ctx.date)
+            let _ = sim.takeJustSettled() ? DispatchQueue.main.async { settleTick &+= 1 } : ()
+            let rect = CGRect(x: d.l, y: (Self.inner - d.h) / 2, width: max(1, d.r - d.l), height: d.h)
+            let k = min(1, max(0, (d.h - Self.inner) / (Self.press - Self.inner)))
+            ZStack(alignment: .topLeading) {
+                RestOrGlassBubble(k: k)
+                    .frame(width: rect.width, height: rect.height)
+                    .offset(x: rect.minX, y: rect.minY)
+                row(colored: false)
+                    .mask(alignment: .topLeading) { HideBubble(rect: rect).fill(style: FillStyle(eoFill: true)) }
+                row(colored: true, grow: 1 + 0.05 * k)
+                    .modifier(BubbleLens(bubbles: [.init(rect: rect, strength: k)]))
+                    .mask(alignment: .topLeading) { Capsule().frame(width: rect.width, height: rect.height).offset(x: rect.minX, y: rect.minY) }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            .frame(width: Self.total, height: Self.inner, alignment: .topLeading)
+        }
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                .updating($pressing) { _, st, _ in if !st { st = true } }
+                .onChanged { g in if drag != nil || abs(g.translation.width) > 6 { drag = g.location.x } }
+                .onEnded { g in
+                    let k = Self.kinds[Self.index(at: g.location.x)]
+                    drag = nil
+                    if k != model.libKind { model.pick(kind: k) }
+                }
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Sections")
+    }
+
+    private func row(colored: Bool, grow: CGFloat = 1) -> some View {
+        HStack(spacing: 0) {
+            ForEach(0..<4, id: \.self) { i in
+                let on = Self.kinds[i] == model.libKind
+                Text(Self.labels[i])
+                    .font(.system(size: 18, weight: .semibold))
+                    .lineLimit(1)
+                    .fixedSize()
+                    .foregroundStyle(colored ? (model.tabColors.indices.contains(i) ? model.tabColors[i] : Color.accentColor) : Color.primary)
+                    .scaleEffect(grow)
+                    .frame(width: Self.widths[i], height: Self.inner)
+                    .accessibilityIdentifier("section-" + Self.kinds[i])
+                    .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+                    .accessibilityAction { if !on { model.pick(kind: Self.kinds[i]) } }
+            }
+        }
+    }
+}
+
+/// La bulle de Plume, partout (barres, menus). Au repos : pastille grise. Touchée : verre clair d'Apple, posé sur la barre (il en réfracte le bord).
+struct RestOrGlassBubble: View {
+    let k: CGFloat
+    var body: some View {
+        ZStack {
+            Capsule().fill(Color.primary.opacity(0.10 * (1 - k)))
+            if k > 0.01 {
+                if #available(iOS 26.0, macOS 26.0, *) {
+                    Color.clear.glassEffect(.clear, in: Capsule()).opacity(k)
+                } else {
+                    Capsule().fill(Color.primary.opacity(0.14 * k))
+                }
+            }
         }
     }
 }
