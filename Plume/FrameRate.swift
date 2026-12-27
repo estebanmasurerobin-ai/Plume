@@ -56,6 +56,99 @@ final class TouchWatcher: UIGestureRecognizer, UIGestureRecognizerDelegate {
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith o: UIGestureRecognizer) -> Bool { true }
 }
 
+/// Le défilement d'iOS (cadence de l'écran, élan, rebond) pour les menus et la barre latérale, dessinés par l'app.
+/// Cette vue ne se voit pas et ne prend pas les touches : son geste écoute la fenêtre entière, donc aussi un doigt
+/// posé sur un sélecteur d'Apple. Un simple toucher va toujours à la page.
+@MainActor
+final class MenuScroller: UIScrollView, UIScrollViewDelegate, UIGestureRecognizerDelegate {
+    private let store: GlassStore
+    private weak var web: WKWebView?
+    private var menu: Int?
+    private var told: CFTimeInterval = 0
+    /// Pour la mesure
+    fileprivate static weak var current: MenuScroller?
+
+    init(store: GlassStore, web: WKWebView) {
+        self.store = store
+        self.web = web
+        super.init(frame: .zero)
+        isHidden = true
+        scrollsToTop = false
+        alwaysBounceVertical = true
+        contentInsetAdjustmentBehavior = .never
+        delegate = self
+        Self.current = self
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) non utilisé") }
+
+    func listen(in w: UIWindow?) { w?.addGestureRecognizer(panGestureRecognizer) }
+
+    /// Le menu qui défile sous ce point (le plus haut), prêt à avancer depuis sa place actuelle
+    private func take(at p: CGPoint) -> Bool {
+        guard web?.window?.rootViewController?.presentedViewController == nil,
+              let top = store.items.filter({ $0.rect.contains(p) && $0.opacity > 0.5 }).max(by: { $0.z < $1.z }),
+              top.scroll != nil else { return false }
+        prepare(top)
+        return true
+    }
+
+    private func prepare(_ it: GlassItem) {
+        let y = store.live.y[it.id] ?? it.scroll ?? 0
+        if menu != it.id || isDecelerating { menu = nil; setContentOffset(contentOffset, animated: false) }
+        frame = CGRect(origin: .zero, size: it.rect.size)
+        contentSize = CGSize(width: it.rect.width, height: it.imageSize.height)
+        if abs(contentOffset.y - y) > 0.5 { menu = nil; contentOffset.y = y }
+        menu = it.id
+    }
+
+    // MARK: geste
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive t: UITouch) -> Bool {
+        guard g === panGestureRecognizer, let web else { return true }
+        return take(at: t.location(in: web))
+    }
+    override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+        guard g === panGestureRecognizer, let web else { return super.gestureRecognizerShouldBegin(g) }
+        let v = panGestureRecognizer.velocity(in: web)
+        guard abs(v.y) > abs(v.x) else { return false }   // de côté : c'est un choix ou un réglage qu'on glisse
+        return take(at: g.location(in: web))
+    }
+    /// Aucun autre défilement de la page ne part à la place de celui du menu
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldBeRequiredToFailBy o: UIGestureRecognizer) -> Bool {
+        guard g === panGestureRecognizer, let web, o is UIPanGestureRecognizer, let v = o.view else { return false }
+        return v is UIScrollView && v.isDescendant(of: web)
+    }
+
+    // MARK: mouvement
+    func scrollViewWillBeginDragging(_ s: UIScrollView) { store.live.driving = menu }
+    func scrollViewDidScroll(_ s: UIScrollView) {
+        guard let menu else { return }
+        guard let it = store.items.first(where: { $0.id == menu }), it.scroll != nil else { self.menu = nil; store.live.driving = nil; return }   // menu fermé en plein élan
+        store.live.move(menu, to: contentOffset.y)
+        FrameRate.shared.boost()
+        let now = CACurrentMediaTime()
+        // la page ne montre pas ce contenu : quelques positions par seconde lui suffisent, sauf si elle y dessine un champ
+        if !it.holes.isEmpty || now - told > 0.06 { told = now; tell(moving: true) }
+    }
+    func scrollViewDidEndDragging(_ s: UIScrollView, willDecelerate d: Bool) { if !d { rest() } }
+    func scrollViewDidEndDecelerating(_ s: UIScrollView) { rest() }
+    func scrollViewDidEndScrollingAnimation(_ s: UIScrollView) { rest() }
+    private func rest() { tell(moving: false); store.live.driving = nil }
+
+    private func tell(moving: Bool) {
+        guard let menu else { return }
+        let y = min(max(0, contentOffset.y), max(0, contentSize.height - bounds.height))
+        web?.evaluateJavaScript("window.__plumePopScroll && window.__plumePopScroll(\(menu), \(Double(y)), \(moving))", completionHandler: nil)
+    }
+
+    /// Mesure : fait défiler le menu ouvert jusqu'en bas ou en haut, comme un élan
+    fileprivate func demo(down: Bool) {
+        guard let it = store.items.last(where: { $0.scroll != nil && $0.kind == 1 }) else { return }
+        prepare(it)
+        store.live.driving = it.id
+        setContentOffset(CGPoint(x: 0, y: down ? max(0, contentSize.height - bounds.height) : 0), animated: true)
+    }
+}
+
 /// Mesure sur un vrai appareil : lancer l'app avec « -plumeMesure 1 ». Elle change de section, ouvre les réglages et la
 /// barre latérale et fait défiler la bibliothèque, sans ouvrir ni modifier aucun fichier, puis écrit la cadence obtenue.
 @MainActor
@@ -76,6 +169,10 @@ enum FrameMeter {
             ("fermer Réglages", "__plumeShutPop()"),
             ("défiler", "document.getElementById('lib-body').scrollTo({top: 1200, behavior: 'smooth'})"),
             ("remonter", "document.getElementById('lib-body').scrollTo({top: 0, behavior: 'smooth'})"),
+            ("section Carnets", "__plumeSection('carnets')"),
+            ("ouvrir Nouveau carnet", "document.querySelector('.lib-act[data-cn=\"new\"]')?.click()"),
+            ("défiler dans le menu", "menu-bas"), ("remonter dans le menu", "menu-haut"),
+            ("fermer le menu", "__plumeShutPop()"),
             ("ouvrir la barre latérale", "innerWidth >= 740 && __plumeSideShow()"),
             ("fermer la barre latérale", "document.querySelector('.plume-side .ps-top .ps-btn')?.offsetWidth && document.querySelector('.plume-side .ps-top .ps-btn').click()"),
         ]
@@ -85,7 +182,9 @@ enum FrameMeter {
         for (name, js) in steps {
             FrameRate.shared.ticks = []
             FrameRate.shared.boost(1.5)
-            _ = try? await web.evaluateJavaScript("window.__m=[];window.__mOn=1;(function f(t){__m.push(t);if(__mOn)requestAnimationFrame(f)})(performance.now());\(js);0")
+            let menu = js.hasPrefix("menu-")
+            if menu { MenuScroller.current?.demo(down: js == "menu-bas") }
+            _ = try? await web.evaluateJavaScript("window.__m=[];window.__mOn=1;(function f(t){__m.push(t);if(__mOn)requestAnimationFrame(f)})(performance.now());\(menu ? "" : js);0")
             try? await Task.sleep(for: .seconds(1))
             let page = (try? await web.evaluateJavaScript("window.__mOn=0;__m.slice(1)")) as? [Double] ?? []
             let app = (FrameRate.shared.ticks ?? []).map { $0 * 1000 }

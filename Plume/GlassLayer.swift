@@ -92,8 +92,33 @@ struct GlassItem: Identifiable, Equatable {
     }
 }
 
+/// Défilement des menus, tenu par l'app : seul ce qui glisse est redessiné, jamais tout le calque
+@MainActor
+final class LiveScroll: ObservableObject {
+    @Published private(set) var y: [Int: CGFloat] = [:]
+    private var page: [Int: CGFloat] = [:]   // dernière position dite par la page
+    var driving: Int?                        // menu que le doigt ou l'élan fait avancer
+
+    func move(_ id: Int, to v: CGFloat) { if y[id] != v { y[id] = v } }
+
+    /// La page a déplacé elle-même le contenu (autre menu ouvert dans la même bulle, sélection…) : on la suit
+    func follow(_ items: [GlassItem], was: [GlassItem]) {
+        let before = Set(was.lazy.filter { $0.scroll != nil }.map(\.id))
+        for it in items {
+            guard let s = it.scroll else { if page[it.id] != nil { page[it.id] = nil; y[it.id] = nil }; continue }
+            let new = !before.contains(it.id)
+            if new || page[it.id] != s {
+                if new || (driving != it.id && abs((y[it.id] ?? 0) - s) > 1) { move(it.id, to: s) }
+                page[it.id] = s
+            }
+        }
+    }
+    func reset() { y = [:]; page = [:]; driving = nil }
+}
+
 @MainActor
 final class GlassStore: ObservableObject {
+    let live = LiveScroll()
     @Published var items: [GlassItem] = []
     /// Teinte du verre : couleur des panneaux + force (réglage d'opacité des barres : 0 = verre seul)
     @Published var tint: [Double] = [1, 1, 1, 0]
@@ -105,7 +130,7 @@ final class GlassStore: ObservableObject {
     /// Page rechargée : on oublie toutes ses bulles
     func reset() {
         generation += 1; decoding = 0; waiting = nil
-        images = [:]; items = []
+        images = [:]; items = []; live.reset()
     }
 
     func update(_ json: String) {
@@ -119,6 +144,7 @@ final class GlassStore: ObservableObject {
             let tv = t.map(\.doubleValue)
             if tv != tint { tint = tv }
         }
+        live.follow(its, was: items)
         if its != items {
             // un menu ou la barre latérale arrive, part ou change de taille : une seule animation de l'app, sur l'image finie
             func moving(_ l: [GlassItem], _ k: Int) -> [Int: CGSize] { Dictionary(l.filter { $0.kind == k }.map { ($0.id, $0.rect.size) }, uniquingKeysWith: { a, _ in a }) }
@@ -216,14 +242,14 @@ struct GlassLayer: View {
                         Color.clear
                         ForEach(its) { it in
                             let entry = store.images[it.id]
-                            GlassIcons(item: it, imageVersion: entry?.v ?? 0, image: entry?.img, accent: entry?.accent).equatable().transition(it.entrance)
+                            GlassIcons(item: it, live: store.live, imageVersion: entry?.v ?? 0, image: entry?.img, accent: entry?.accent).equatable().transition(it.entrance)
                         }
                     }
                     .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
                     .allowsHitTesting(false)
                     #if os(iOS)
                     ForEach(its.filter { !$0.segs.isEmpty }) { it in
-                        AppleSegments(item: it, runJS: runJS).transition(it.entrance)
+                        AppleSegments(item: it, live: store.live, runJS: runJS).transition(it.entrance)
                     }
                     #endif
                 }
@@ -273,9 +299,10 @@ extension GlassItem {
 @available(iOS 26.0, *)
 private struct AppleSegments: View {
     let item: GlassItem
+    @ObservedObject var live: LiveScroll
     let runJS: (String) -> Void
     var body: some View {
-        let sy = item.scroll ?? 0
+        let sy = item.scroll.map { live.y[item.id] ?? $0 } ?? 0
         ZStack(alignment: .topLeading) {
             ForEach(item.segs) { s in
                 let y = s.rect.minY - sy
@@ -384,6 +411,7 @@ private struct GlassPiece: View, Equatable {
 /// (fond gris discret, couleur d'accent seulement dans la bulle ; touchée = goutte de verre bien plus large).
 private struct GlassIcons: View, Equatable {
     let item: GlassItem
+    let live: LiveScroll
     let imageVersion: Int
     let image: PlatformImage?
     let accent: PlatformImage?
@@ -429,7 +457,7 @@ private struct GlassIcons: View, Equatable {
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: item.thumbs.map(\.hold))
         .animation(.linear(duration: 0.03), value: item.thumbs)   // la page donne 60 positions par seconde : l'écran à 120 Hz reçoit aussi celles d'entre deux
-        .offset(y: -(item.scroll ?? 0))
+        .modifier(Slide(item: item, live: live))
         .frame(width: item.rect.width, height: item.rect.height, alignment: .topLeading)
         .mask(alignment: .topLeading) { Below(top: item.scroll == nil ? nil : item.head) }
         .overlay(alignment: .topLeading) {
@@ -497,6 +525,15 @@ private struct ThumbMask: Shape {
             p.addPath(Path(roundedRect: r, cornerRadius: r.height / 2, style: .continuous))
         }
         return p
+    }
+}
+
+/// Contenu d'un menu qui défile : seul ce décalage change à chaque image de l'écran
+private struct Slide: ViewModifier {
+    let item: GlassItem
+    @ObservedObject var live: LiveScroll
+    func body(content: Content) -> some View {
+        content.offset(y: -(item.scroll.map { live.y[item.id] ?? $0 } ?? 0))
     }
 }
 

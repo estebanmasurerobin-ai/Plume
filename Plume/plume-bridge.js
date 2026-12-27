@@ -228,6 +228,28 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="list"] .cn-card > .lib-more{right:8px!important;top:13px!important;bottom:auto!important;transform:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .lib-tools{margin-bottom:26px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .lib-tools ~ :is(.lib-grid,.lib-list,.cn-libgrid,.lib-folders){margin-top:0!important;padding-top:0!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-sc{overflow-y:hidden!important}
+/* Vignettes : trois par ligne sur iPhone, et la même taille réduite (deux tiers) sur iPad et Mac, dans toutes les sections */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.lib-grid,.cn-libgrid,.lib-list:has(> .lib-row[data-code])){grid-template-columns:repeat(auto-fill,minmax(116px,1fr))!important;gap:18px 12px!important}
+@media (max-width:600px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.lib-grid,.cn-libgrid,.lib-list:has(> .lib-row[data-code])){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.lib-open,.lib-page,.cn-cover,.lib-row-ico,.cv-code,.cv-code > .cv){border-radius:13px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .lib-page{padding:10px 9px;font-size:5.8px}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .lib-page b{font-size:8px;margin:1px 0 3px}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .cv.cv-title b{font-size:14px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .cv-lab b{font-size:9.5px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .lib-row[data-code] .lib-row-ico svg{width:30px!important;height:30px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .lib-card{gap:7px}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.lib-t > b,.cn-card .cn-card-open > b){font-size:12.5px!important;line-height:16px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.lib-t > span,.cn-card .cn-card-open > span:not(.cn-cover)){font-size:11px!important;line-height:14px!important}
+/* la date prend toute la largeur : ⋯ est à côté du nom seulement */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .lib-meta{position:relative}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .lib-meta > .lib-more{position:absolute;right:-4px;top:-6px}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.lib-meta,.lib-row[data-code]) .lib-t > b{padding-right:24px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .lib-row[data-code] .lib-t{grid-column:1 / 3!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .cn-card .cn-card-open > span:not(.cn-cover){grid-column:1 / 3!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.cn-card,.lib-row[data-code]){grid-template-columns:minmax(0,1fr) 20px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.cn-card,.lib-row[data-code]) > .lib-more{grid-row:2!important;width:28px!important;height:28px!important;margin:-6px -4px -6px 0!important;z-index:1}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .lib-more svg{width:18px;height:18px}
 :root:not([data-uicol="one"]) .lib-mix > [data-mk="pdf"]{--accent:var(--c-pdf)}
 :root:not([data-uicol="one"]) .lib-mix > [data-mk="docs"]{--accent:var(--c-docs)}
 :root:not([data-uicol="one"]) .lib-mix > [data-mk="code"]{--accent:var(--c-code)}
@@ -726,6 +748,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       if (!window.__plumeSeg || !t.closest('.pop') || t.classList.contains('lg-scroll')) return false;
       const o = segOpts(t); return o.length > 1 && o.every(b => b.textContent.trim() && !b.querySelector('svg,img,canvas,[data-h]'));
     };
+    window.__plumeNativeSeg = nativeSeg;
     const segById = new Map();
     window.__plumeSegPick = (key, i) => { const t = segById.get(key), b = t && t.isConnected && segOpts(t)[i]; if (b && b.getAttribute('aria-checked') !== 'true') b.click(); };
     // un appui à côté d'un menu ne fait que le fermer : il n'ouvre pas le document qui se trouve dessous
@@ -1001,7 +1024,9 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         if (GLUE && !fixedAnc && c.position !== 'fixed' && c.position !== 'sticky') { e.classList.add('ng-flat'); continue; }   // défile avec la page entière
         if (GLUE && glued) { e.classList.add('ng-flat'); continue; }
         // menu ou panneau dont le contenu défile lui-même : le verre ne bouge pas, l'app fait défiler son image dedans
-        const sc = /auto|scroll/.test(c.overflowY) && e.scrollHeight > e.clientHeight + 1;
+        // (iPhone et iPad : c'est le défilement d'iOS qui le fait avancer, voir MenuScroller ; la page ne fait que suivre)
+        if (window.__plumeScroll && /auto|scroll/.test(c.overflowY) && !e.classList.contains('ng-sc')) e.classList.add('ng-sc');
+        const sc = (/auto|scroll/.test(c.overflowY) || e.classList.contains('ng-sc')) && e.scrollHeight > e.clientHeight + 1;
         const thumbs = [...e.querySelectorAll('.lg-thumb')].filter(t => !t.closest('.lgr,.lg-tint'));
         // choix glissants d'un menu : leur barre est en verre elle aussi, pour que la bulle ait un bord à déformer
         const tracks = [...e.querySelectorAll('.lg-seg')].filter(t => !t.closest('.lgr,.lg-tint')).map(t => ({ t, r: parseFloat(getComputedStyle(t).borderTopLeftRadius) || 0 }));
@@ -1096,7 +1121,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           if (nativeSeg(t)) {
             const os = segOpts(t), key = idOf(e) + ':' + idOf(t), tint = t.querySelector('.lg-tint-o'); segById.set(key, t);
             sg.push({ k: key, x: R(q.left - r.left), y: R(q.top - r.top + sy), w: R(q.width), h: R(q.height), l: os.map(b => b.textContent.trim()), ws: os.map(b => R(b.offsetWidth)),
-              s: os.findIndex(b => b.getAttribute('aria-checked') === 'true'), c: tint ? getComputedStyle(tint).color : '', f: parseFloat(getComputedStyle(os[0]).fontSize) || 16 });
+              s: os.findIndex(b => b.getAttribute('aria-checked') === 'true'), c: tint ? getComputedStyle(tint).color : getComputedStyle(t).getPropertyValue('--accent').trim(), f: parseFloat(getComputedStyle(os[0]).fontSize) || 16 });
             continue;
           }
           tk.push([R(q.left - r.left), R(q.top - r.top + sy), R(q.width), R(q.height), R(Math.min(tr, q.width / 2, q.height / 2))]);
@@ -1160,7 +1185,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         for (const m of recs) {
           if (m.type === 'attributes' && (m.attributeName === 'data-ngh' || m.oldValue === m.target.getAttribute(m.attributeName))) continue;
           if (m.type === 'attributes' && m.attributeName === 'class') {
-            const strip = v => (v || '').split(/\s+/).filter(x => x && x !== 'ng-on' && x !== 'ng-paint' && x !== 'ng-txt' && x !== 'ng-flat').sort().join(' ');
+            const strip = v => (v || '').split(/\s+/).filter(x => x && x !== 'ng-on' && x !== 'ng-paint' && x !== 'ng-txt' && x !== 'ng-flat' && x !== 'ng-sc').sort().join(' ');
             if (strip(m.oldValue) === strip(m.target.getAttribute('class'))) continue;   // nos propres classes
           }
           // animation de la bulle des choix glissants (position, couleur découpée, lettres) : l'app la suit image par image
@@ -1194,7 +1219,19 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         bump(); markAll(); kick(700); settleAll();
       }).observe(document.documentElement, { attributes: true, attributeOldValue: true });
       // pendant un défilement, le verre suit dans le même instant (pas une image plus tard) : collé aux boutons
+      // menu que l'app fait défiler : elle a déjà déplacé l'image, la page met seulement ses boutons à la même place
+      let appScroll = null, appAt = -1e9, stopTap = false;
+      window.__plumePopScroll = (id, y, moving) => {
+        for (const e of live) if (idOf(e) === id) {
+          appScroll = moving ? e : null; if (moving) appAt = performance.now();
+          e.scrollTop = y; if (!moving) kick(60); return;
+        }
+      };
+      // toucher qui arrête un menu lancé : il ne choisit pas la ligne qui passait dessous
+      addEventListener('pointerdown', e => { stopTap = performance.now() - appAt < 90 && e.isPrimary; }, true);
+      addEventListener('click', e => { if (stopTap && e.isTrusted) { stopTap = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
       addEventListener('scroll', ev => {
+        if (ev.target === appScroll && !st.get(appScroll)?.holes?.length) { innerScrolled = appScroll; innerScroll = performance.now(); return; }
         // une zone sans aucune bulle de verre (feuilles du carnet, bibliothèque, code) défile seule : rien à recalculer
         if (ev.target !== document) { let any = false; for (const c of cands) if (!(c.pinAt && ev.target !== c.pinAt && ev.target.contains(c.pinAt)) && (ev.target.contains(c.e) || c.e.contains(ev.target))) { any = true; break; } if (!any) return; }
         const b = bubbleOf(ev.target); if (b && b === ev.target) { innerScrolled = b; innerScroll = performance.now(); } if (b && b !== ev.target && ev.target !== document) dirty(b); kick(250); postNow(); }, { capture: true, passive: true });

@@ -172,7 +172,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
     /// Verre d'Apple partout ; sur iPhone et iPad, les choix glissants des menus sont aussi les vrais sélecteurs d'Apple
     private static var glassFlags: String {
         #if os(iOS)
-        "window.__plumeNG = true; window.__plumeSeg = true;"
+        "window.__plumeNG = true; window.__plumeSeg = true; window.__plumeScroll = true;"
         #else
         "window.__plumeNG = true;"
         #endif

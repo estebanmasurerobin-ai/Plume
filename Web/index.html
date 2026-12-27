@@ -3935,6 +3935,7 @@ function openPop(btn, html, bind){
   closePop(); closeMath(false); hideSelbar();
   pop.onclick = null; pop.innerHTML = html; pop.hidden = false; popOwner = btn; popAt = Date.now(); btn.setAttribute('aria-expanded','true');
   bind && bind(pop);
+  pop.scrollTop = 0;   // un menu s'ouvre toujours en haut, même si le précédent avait défilé
   placePop();
   // Le menu jaillit du bouton : point d'origine de l'animation sous le bouton.
   try { const rb = btn.getBoundingClientRect(), rp = pop.getBoundingClientRect(); pop.style.transformOrigin = `${Math.round(rb.left + rb.width / 2 - rp.left)}px ${Math.round(rb.top + rb.height / 2 - rp.top)}px`; } catch(e) {}
@@ -9971,8 +9972,7 @@ function applyChecks(refresh){
     opts(ch).forEach(b => { const c = document.createElement('span'); c.className = b.className + ' lg-tint-o'; if (b.dataset.kind) c.dataset.kind = b.dataset.kind; c.innerHTML = b.innerHTML; inner.append(c); });
     ch.append(t); ch._tint = t; ch._tintN = opts(ch).length; posTint(ch); return t;
   };
-  const posTint = ch => { ch._geo = null; const t = ch._tint; if (!t) return; if (window.__plumeSeg && ch.closest('.pop')) { ch._pairs = []; return; } // sélecteur d'Apple dans l'app : rien à mesurer lettre par lettre
-    const cl = [...t.firstChild.children]; ch._pairs = [];
+  const posTint = ch => { ch._geo = null; const t = ch._tint; if (!t) return;  const cl = [...t.firstChild.children]; ch._pairs = [];
     opts(ch).forEach((b, k) => { const c = cl[k]; if (!c) return; b.querySelectorAll('.lg-ch').forEach(x => { x.style.transform = ''; x.style.textShadow = ''; }); c.innerHTML = b.innerHTML; c.style.cssText = `left:${b.offsetLeft}px;top:${b.offsetTop}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px`;
       const o = [...b.querySelectorAll('.lg-ch')], q = [...c.querySelectorAll('.lg-ch')];
       o.forEach((x, j) => { // mesure de la barre du bas (référence) ; k corrige un menu encore en train de grandir (k = 1 pour la barre du bas)
@@ -10086,7 +10086,10 @@ function applyChecks(refresh){
     opts(ch).forEach((b, i) => { if (!on || !G.ob[i]) { lgSet(b, 'clipPath', ''); return; } const [ox, oy, bw, bh] = G.ob[i];
       lgSet(b, 'clipPath', `path(evenodd, 'M-4 -4H${bw + 4}V${bh + 4}H-4Z ${rr(cx - vw / 2 - ox, vy - oy, vw, vh, r)}')`); });
   };
+  // choix tenu par le vrai sélecteur d'Apple (app iPhone et iPad) : la page n'a rien à mesurer ni à animer
+  const byApp = ch => !!(window.__plumeNativeSeg && window.__plumeNativeSeg(ch));
   const place = (ch, instant) => {
+    if (byApp(ch)) return;
     const th = ch.querySelector(':scope > .lg-thumb'), on = opts(ch).find(b => b.getAttribute('aria-checked') === 'true');
     if (!th) return; ch._geo = null;
     if (!on) { th.style.opacity = '0'; run(th); return; }
@@ -10099,7 +10102,7 @@ function applyChecks(refresh){
     if (ch.classList.contains('lg-seg') || opts(ch).length < 2) return;
     ch.classList.add('lg-seg');
     const th = document.createElement('span'); th.className = 'lg-thumb'; ch.prepend(th);
-    requestAnimationFrame(() => { tintOf(ch); place(ch, true); });
+    requestAnimationFrame(() => { if (byApp(ch)) return; tintOf(ch); place(ch, true); });
     new MutationObserver(() => place(ch)).observe(ch, { attributes: true, subtree: true, attributeFilter: ['aria-checked'] });
     { const ro = new ResizeObserver(() => { segFit(ch); ch.classList.toggle('lg-scroll', ch.scrollWidth > ch.clientWidth + 1); posTint(ch); place(ch, true); }); ro.observe(ch); opts(ch).forEach(b => ro.observe(b)); } // une option qui change de largeur recale aussi la bulle
     let drag = null;

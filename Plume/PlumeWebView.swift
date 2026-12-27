@@ -6,7 +6,7 @@ struct PlumeWebView: UIViewRepresentable {
     @ObservedObject var model: PlumeModel
 
     func makeCoordinator() -> PlumeBridge { PlumeBridge(model: model) }
-    func makeUIView(context: Context) -> EdgeToEdgeView { EdgeToEdgeView(webView: context.coordinator.webView) }
+    func makeUIView(context: Context) -> EdgeToEdgeView { EdgeToEdgeView(webView: context.coordinator.webView, glass: model.glass) }
     func updateUIView(_ view: EdgeToEdgeView, context: Context) {
         view.webView.underPageBackgroundColor = UIColor(model.pageColor)
     }
@@ -23,12 +23,16 @@ final class EdgeToEdgeView: UIView {
     private var keyboardOverlap: CGFloat = 0
     private var observers: [NSObjectProtocol] = []
 
-    init(webView: WKWebView) {
+    private let scroller: MenuScroller
+
+    init(webView: WKWebView, glass: GlassStore) {
         self.webView = webView
+        scroller = MenuScroller(store: glass, web: webView)
         super.init(frame: .zero)
         backgroundColor = .clear
         clipsToBounds = false
         addSubview(webView)
+        insertSubview(scroller, belowSubview: webView)
         let nc = NotificationCenter.default
         observers.append(nc.addObserver(forName: UIResponder.keyboardWillChangeFrameNotification, object: nil, queue: .main) { [weak self] n in
             MainActor.assumeIsolated { self?.keyboardChanged(n, hiding: false) }
@@ -70,6 +74,7 @@ final class EdgeToEdgeView: UIView {
     override func didMoveToWindow() {
         super.didMoveToWindow()
         setNeedsLayout()
+        scroller.listen(in: window)
     }
 }
 #else
