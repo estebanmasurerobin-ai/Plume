@@ -76,7 +76,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .lib-body > .lib-actions{position:fixed!important;z-index:2;top:var(--lib-hh,72px);left:var(--ps-w);right:0;margin:0!important;padding:4px 24px 14px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .lib-body .lib-caps{position:fixed!important;z-index:2;top:calc(var(--lib-ct,36px) - 24px);right:24px}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library .lib-tools{min-height:28px}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library .lib-qw{flex:1;max-width:420px;margin-left:auto;margin-right:158px;height:46px;box-sizing:border-box;border-radius:999px;padding:3px;background:var(--fill)}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library .lib-qw{flex:1;max-width:420px;margin-left:auto;margin-right:158px;height:46px;box-sizing:border-box;border-radius:999px;padding:3px;background:var(--fill);color:var(--ui)}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library .lib-qw > #lib-q{display:block;width:100%!important;max-width:none!important;min-width:0!important;height:40px!important;margin:0!important;background:transparent!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library .lib-qw > #lib-q:focus{box-shadow:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng.plume-side-on .library .lib-qw{flex:1 1 150px!important;min-width:150px!important}
@@ -598,7 +598,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       if (!isRoot && el.matches('.lgr,.lib-ghost,.lg-tint,.lg-thumb')) return;
       const r = el.getBoundingClientRect();
       if (!isRoot && idleQ(el)) {
-        const v = el.value || el.placeholder, col = el.value ? c.color : getComputedStyle(el, '::placeholder').color;
+        const v = el.value || el.placeholder, col = el.value ? c.color : getComputedStyle(el.parentElement).color;
         ops.push({ t: 'text', font: `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`, size: parseFloat(c.fontSize) || 16, color: col, ls: '0px', up: false, ul: null, s: v, x: r.left + (parseFloat(c.paddingLeft) || 0), y: r.top, h: r.height, w: r.width });
         return;
       }

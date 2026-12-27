@@ -106,7 +106,7 @@ final class GlassStore: ObservableObject {
             images[id] = (v, ready, decode(png2))
             return
         }
-        Self.decodeQueue.async {
+        Self.decodeQueue.async { [weak self] in
             func decode(_ b64: String) -> PlatformImage? {
                 guard !b64.isEmpty, let data = Data(base64Encoded: b64), let img = PlatformImage(data: data) else { return nil }
                 #if os(iOS)
