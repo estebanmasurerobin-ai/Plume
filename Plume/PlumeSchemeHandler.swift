@@ -13,17 +13,6 @@ final class PlumeSchemeHandler: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         guard let url = task.request.url else { return }
         var path = url.path
-        #if os(iOS)
-        // Fichier choisi dans « Ouvrir depuis Fichiers » (RecentPicker)
-        if path.hasPrefix("/__fichier/") {
-            let data = MainActor.assumeIsolated { RecentPicker.take(url.lastPathComponent) }
-            task.didReceive(HTTPURLResponse(url: url, statusCode: data == nil ? 404 : 200, httpVersion: "HTTP/1.1",
-                                            headerFields: ["Content-Type": "application/octet-stream", "Cache-Control": "no-store"])!)
-            task.didReceive(data ?? Data())
-            task.didFinish()
-            return
-        }
-        #endif
         if path.isEmpty || path == "/" { path = "/index.html" }
         let file = root.appendingPathComponent(String(path.dropFirst())).standardizedFileURL
 

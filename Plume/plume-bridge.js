@@ -1826,23 +1826,6 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     };
   }
 
-  /* ---------- iPhone / iPad : « Ouvrir depuis Fichiers » commence par Récents (RecentPicker) ; les photos gardent la fenêtre d'iOS ---------- */
-  if (!isMac && H && H.plumePick) {
-    const wait = new Map(), click = HTMLInputElement.prototype.click; let n = 0;
-    HTMLInputElement.prototype.click = function () {
-      if (this.type !== 'file' || /image|video/.test(this.accept || '')) return click.apply(this, arguments);
-      wait.clear(); wait.set(++n, this);
-      H.plumePick.postMessage({ id: n, accept: this.accept || '', multiple: this.multiple });
-    };
-    window.__plumePicked = async (id, list) => {
-      const i = wait.get(id); wait.delete(id); if (!i || !list.length) return;
-      const dt = new DataTransfer();
-      for (const f of list) try { const r = await fetch('/__fichier/' + f.u); if (r.ok) dt.items.add(new File([await r.arrayBuffer()], f.n, { type: f.t })); } catch (e) {}
-      if (!dt.files.length) return;
-      i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true }));
-    };
-  }
-
   /* ---------- iPhone / iPad : « survol » seulement avec une souris. Au doigt, il restait collé en gris sur la ligne
      touchée, et Safari gardait le premier toucher pour lui au lieu d'appuyer sur le bouton ---------- */
   if (!isMac) {

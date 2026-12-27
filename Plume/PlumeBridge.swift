@@ -21,9 +21,6 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
     private weak var model: PlumeModel?
     private var pendingSave: (id: Int, url: URL)?
     private var sync: SyncFolder!
-    #if os(iOS)
-    private var recent: RecentPicker!
-    #endif
 
     /// 120 images par seconde sur les écrans qui le permettent : sans cela, WebKit limite les dessins de la page
     /// (stylet, tableau blanc) à 60. Pas de réglage public : on vérifie que tout existe avant d'y toucher, et si
@@ -74,9 +71,6 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         #endif
         super.init()
         sync = SyncFolder(webView: webView)
-        #if os(iOS)
-        recent = RecentPicker(web: webView)
-        #endif
         model.runJS = { [weak self] src in self?.js(src) }
         #if os(macOS)
         // Plein écran : plus de boutons de fenêtre, la page monte tout en haut (pas de bande vide)
@@ -90,7 +84,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         #endif
 
         let weakHandler = WeakScriptHandler(self)
-        for name in ["plumeSave", "plumeAI", "plumePrint", "plumeColor", "plumeStore", "plumeFS", "plumeLib", "plumeGlass", "plumeGlassImg", "plumePick"] {
+        for name in ["plumeSave", "plumeAI", "plumePrint", "plumeColor", "plumeStore", "plumeFS", "plumeLib", "plumeGlass", "plumeGlassImg"] {
             cfg.userContentController.add(weakHandler, name: name)
         }
 
@@ -131,10 +125,6 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
             }
         case "plumePrint":
             printPage()
-        case "plumePick":
-            #if os(iOS)
-            recent.open(body, from: topViewController())
-            #endif
         case "plumeStore":
             Self.store(body)
         case "plumeFS":
