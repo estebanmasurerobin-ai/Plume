@@ -119,6 +119,10 @@ final class LiveScroll: ObservableObject {
 @MainActor
 final class GlassStore: ObservableObject {
     let live = LiveScroll()
+    /// La bibliothèque, un carnet ou le code couvre le document : il ne doit pas défiler derrière
+    var covered = false { didSet { if covered != oldValue { onLock?() } } }
+    var menuOpen: Bool { items.contains { $0.kind == 1 } }
+    var onLock: (() -> Void)?
     @Published var items: [GlassItem] = []
     /// Teinte du verre : couleur des panneaux + force (réglage d'opacité des barres : 0 = verre seul)
     @Published var tint: [Double] = [1, 1, 1, 0]
@@ -157,6 +161,7 @@ final class GlassStore: ObservableObject {
                 items = its
             }
         }
+        onLock?()
         // images gardées même quand la bulle sort de l'écran (elle revient sans clignoter) ; ménage seulement
         // s'il y en a beaucoup
         if images.count > 160 {

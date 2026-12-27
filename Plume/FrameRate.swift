@@ -57,15 +57,14 @@ final class TouchWatcher: UIGestureRecognizer, UIGestureRecognizerDelegate {
 }
 
 /// Le défilement d'iOS (cadence de l'écran, élan, rebond) pour les menus et la barre latérale, dessinés par l'app.
-/// Cette vue ne se voit pas et ne prend pas les touches : son geste écoute la fenêtre entière, donc aussi un doigt
-/// posé sur un sélecteur d'Apple. Un simple toucher va toujours à la page.
+/// Cette vue ne se voit pas et ne prend pas les touches : son geste écoute la fenêtre entière. Un simple toucher va
+/// toujours à la page ; un doigt parti d'un sélecteur d'Apple passe par lui (LensSegments).
 @MainActor
 final class MenuScroller: UIScrollView, UIScrollViewDelegate, UIGestureRecognizerDelegate {
     private let store: GlassStore
     private weak var web: WKWebView?
     private var menu: Int?
     private var told: CFTimeInterval = 0
-    private var start = CGPoint.zero   // là où le doigt s'est posé
     /// Pour la mesure
     fileprivate static weak var current: MenuScroller?
 
@@ -75,20 +74,29 @@ final class MenuScroller: UIScrollView, UIScrollViewDelegate, UIGestureRecognize
         super.init(frame: .zero)
         isHidden = true
         scrollsToTop = false
-        alwaysBounceVertical = true
         contentInsetAdjustmentBehavior = .never
         delegate = self
         Self.current = self
+        store.onLock = { [weak self] in self?.lock() }
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) non utilisé") }
 
     func listen(in w: UIWindow?) { w?.addGestureRecognizer(panGestureRecognizer) }
+
+    /// Une seule chose défile à la fois : le document reste immobile derrière un menu, la bibliothèque, un carnet ou le
+    /// code (sinon il partait le premier, et le menu n'avançait qu'une fois le document au bout), et sous un panneau touché.
+    private func lock(panel: Bool = false) {
+        guard let s = web?.scrollView else { return }
+        let on = !(panel || store.covered || store.menuOpen)
+        if s.isScrollEnabled != on { s.isScrollEnabled = on }
+    }
 
     /// Le menu qui défile sous ce point (le plus haut), prêt à avancer depuis sa place actuelle
     private func take(at p: CGPoint) -> Bool {
         guard web?.window?.rootViewController?.presentedViewController == nil,
               let top = store.items.filter({ $0.rect.contains(p) && $0.opacity > 0.5 }).max(by: { $0.z < $1.z }),
               top.scroll != nil else { return false }
+        guard top.imageSize.height > top.rect.height + 4 else { return false }   // tout tient : rien à faire défiler
         prepare(top)
         return true
     }
@@ -96,6 +104,7 @@ final class MenuScroller: UIScrollView, UIScrollViewDelegate, UIGestureRecognize
     private func prepare(_ it: GlassItem) {
         let y = store.live.y[it.id] ?? it.scroll ?? 0
         if menu != it.id || isDecelerating { menu = nil; setContentOffset(contentOffset, animated: false) }
+        if glide != nil { glide?.invalidate(); glide = nil }
         frame = CGRect(origin: .zero, size: it.rect.size)
         contentSize = CGSize(width: it.rect.width, height: it.imageSize.height)
         if abs(contentOffset.y - y) > 0.5 { menu = nil; contentOffset.y = y }
@@ -105,8 +114,9 @@ final class MenuScroller: UIScrollView, UIScrollViewDelegate, UIGestureRecognize
     // MARK: geste
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive t: UITouch) -> Bool {
         guard g === panGestureRecognizer, let web else { return true }
-        start = t.location(in: web)
-        return take(at: start)
+        let mine = take(at: t.location(in: web))
+        lock(panel: mine)
+        return mine
     }
     override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
         guard g === panGestureRecognizer, let web else { return super.gestureRecognizerShouldBegin(g) }
@@ -120,27 +130,8 @@ final class MenuScroller: UIScrollView, UIScrollViewDelegate, UIGestureRecognize
         return v is UIScrollView && v.isDescendant(of: web)
     }
 
-    /// Doigt parti d'un sélecteur d'Apple : son geste ne bloque pas celui du menu
-    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith o: UIGestureRecognizer) -> Bool {
-        g === panGestureRecognizer && Self.segments(of: o.view) != nil
-    }
-    private static func segments(of v: UIView?) -> UISegmentedControl? {
-        var x = v
-        while let y = x { if let s = y as? UISegmentedControl { return s }; x = y.superview }
-        return nil
-    }
-    /// Le menu défile : le sélecteur touché lâche le doigt et garde son choix
-    private func releaseSegments() {
-        guard let web, let w = web.window, let s = Self.segments(of: w.hitTest(web.convert(start, to: w), with: nil)) else { return }
-        func drop(_ v: UIView) {
-            for g in v.gestureRecognizers ?? [] where g.isEnabled { g.isEnabled = false; g.isEnabled = true }
-            v.subviews.forEach(drop)
-        }
-        drop(s)
-    }
-
     // MARK: mouvement
-    func scrollViewWillBeginDragging(_ s: UIScrollView) { store.live.driving = menu; releaseSegments() }
+    func scrollViewWillBeginDragging(_ s: UIScrollView) { store.live.driving = menu }
     func scrollViewDidScroll(_ s: UIScrollView) {
         guard let menu else { return }
         guard let it = store.items.first(where: { $0.id == menu }), it.scroll != nil else { self.menu = nil; store.live.driving = nil; return }   // menu fermé en plein élan
@@ -159,6 +150,36 @@ final class MenuScroller: UIScrollView, UIScrollViewDelegate, UIGestureRecognize
         guard let menu else { return }
         let y = min(max(0, contentOffset.y), max(0, contentSize.height - bounds.height))
         web?.evaluateJavaScript("window.__plumePopScroll && window.__plumePopScroll(\(menu), \(Double(y)), \(moving))", completionHandler: nil)
+    }
+
+    // MARK: doigt parti d'un sélecteur d'Apple (il garde le doigt pour lui : c'est lui qui fait avancer le menu)
+    private var glide: CADisplayLink?, speed: CGFloat = 0, last: CFTimeInterval = 0
+    static func handStart(at p: CGPoint) -> Bool {
+        guard let m = current, m.take(at: p) else { return false }
+        m.glide?.invalidate(); m.glide = nil
+        m.store.live.driving = m.menu
+        return true
+    }
+    static func hand(by dy: CGFloat) {
+        guard let m = current, m.menu != nil else { return }
+        m.contentOffset.y = min(max(0, m.contentOffset.y - dy), max(0, m.contentSize.height - m.bounds.height))
+    }
+    static func handEnd(speed v: CGFloat) {
+        guard let m = current, m.menu != nil else { return }
+        guard abs(v) > 60 else { m.rest(); return }
+        m.speed = v; m.last = CACurrentMediaTime()
+        let l = CADisplayLink(target: m, selector: #selector(glideStep))
+        let top = Float(UIScreen.main.maximumFramesPerSecond)
+        l.preferredFrameRateRange = CAFrameRateRange(minimum: min(80, top), maximum: top, preferred: top)
+        l.add(to: .main, forMode: .common)
+        m.glide = l
+    }
+    @objc private func glideStep() {
+        let now = CACurrentMediaTime(), dt = now - last; last = now
+        let before = contentOffset.y
+        Self.hand(by: speed * dt)
+        speed *= pow(0.998, dt * 1000)   // même freinage que le défilement d'iOS
+        if abs(speed) < 12 || contentOffset.y == before { glide?.invalidate(); glide = nil; rest() }
     }
 
     /// Mesure : fait défiler le menu ouvert jusqu'en bas ou en haut, comme un élan
@@ -236,11 +257,6 @@ class LensSegments: UISegmentedControl {
     private var link: CADisplayLink?
     private var still = 0, lastCut: CGRect = .null
     private var drawn: [String] = []
-
-    /// Un sélecteur refuse d'habitude les gestes de ses parents : celui du menu qui défile est accepté
-    override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-        g.delegate is MenuScroller || super.gestureRecognizerShouldBegin(g)
-    }
 
     func set(words w: [String], widths ws: [CGFloat], font f: UIFont, tints c: [UIColor]) {
         let rebuilt = w != words
@@ -325,10 +341,37 @@ class LensSegments: UISegmentedControl {
         still = was == lastCut && !isTracking ? still + 1 : 0
         if still > 40 { link?.isPaused = true }
     }
-    override func touchesBegan(_ t: Set<UITouch>, with e: UIEvent?) { super.touchesBegan(t, with: e); follow() }
-    override func touchesMoved(_ t: Set<UITouch>, with e: UIEvent?) { super.touchesMoved(t, with: e); follow() }
-    override func touchesEnded(_ t: Set<UITouch>, with e: UIEvent?) { super.touchesEnded(t, with: e); follow() }
-    override func touchesCancelled(_ t: Set<UITouch>, with e: UIEvent?) { super.touchesCancelled(t, with: e); follow() }
+    // Doigt qui part vers le haut ou le bas : le sélecteur le lâche et garde son choix, le menu défile à sa place
+    private var from = CGPoint.zero, at = CGPoint.zero, when: TimeInterval = 0, pace: CGFloat = 0
+    private var hand: Bool?   // nil : pas encore décidé ; true : le menu défile
+    override func touchesBegan(_ t: Set<UITouch>, with e: UIEvent?) {
+        super.touchesBegan(t, with: e); follow()
+        if let x = t.first { from = x.location(in: nil); at = from; when = x.timestamp; pace = 0; hand = nil }
+    }
+    override func touchesMoved(_ t: Set<UITouch>, with e: UIEvent?) {
+        guard let x = t.first else { return }
+        let p = x.location(in: nil)
+        if hand == nil {
+            let dx = abs(p.x - from.x), dy = abs(p.y - from.y)
+            if max(dx, dy) > 6 {
+                hand = dy > dx && MenuScroller.handStart(at: from)
+                if hand == true { cancelTracking(with: e); super.touchesCancelled(t, with: e); at = p; when = x.timestamp; follow(); return }
+            }
+        }
+        guard hand == true else { super.touchesMoved(t, with: e); follow(); return }
+        let dy = p.y - at.y, dt = max(0.001, x.timestamp - when)
+        pace = pace * 0.4 + dy / dt * 0.6
+        at = p; when = x.timestamp
+        MenuScroller.hand(by: dy)
+    }
+    override func touchesEnded(_ t: Set<UITouch>, with e: UIEvent?) {
+        if hand == true { hand = nil; MenuScroller.handEnd(speed: (t.first?.timestamp ?? 0) - when > 0.08 ? 0 : pace); return }
+        super.touchesEnded(t, with: e); follow()
+    }
+    override func touchesCancelled(_ t: Set<UITouch>, with e: UIEvent?) {
+        if hand == true { hand = nil; MenuScroller.handEnd(speed: 0); return }
+        super.touchesCancelled(t, with: e); follow()
+    }
     override func layoutSubviews() { super.layoutSubviews(); if link?.isPaused ?? true { redraw() } }
     override func willMove(toWindow w: UIWindow?) { super.willMove(toWindow: w); if w == nil { link?.invalidate(); link = nil } }
 }

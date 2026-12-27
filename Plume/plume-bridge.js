@@ -44,7 +44,7 @@ html.plume-side-on .plume-side{display:flex;flex-direction:column;position:absol
 .ps-file .ps-go{height:46px;font-size:18px;font-weight:400}
 .ps-file .ps-go svg{width:25px;height:25px;margin:0 2px;stroke:var(--ui)}
 .ps-file .ps-chev{height:46px}
-.ps-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps-n{flex:1;min-width:0;overflow:hidden;text-overflow:clip;white-space:nowrap}
 .ps-c{flex:none;color:var(--ui);font:500 17px/1 var(--ui-font);font-variant-numeric:tabular-nums}
 .ps-chev{width:30px;height:54px;margin-right:-8px;flex:none;border:0;background:transparent;color:var(--ui);display:grid;place-items:center;padding:0;cursor:pointer}
 .ps-chev svg{width:15px;height:15px;stroke-width:2.6;transition:transform .2s}
@@ -110,7 +110,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .plume-side > .ps-list{overflow:visible!important;flex:none!important}
 /* titre sur une seule ligne ; dans un dossier, le nom du dossier ouvert passe avant celui des parents */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng #lib-title{min-width:0!important;flex-wrap:nowrap!important;white-space:nowrap!important;overflow:hidden!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng #lib-title .lib-crumb{flex:0 100 auto!important;min-width:0;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng #lib-title .lib-crumb{flex:0 100 auto!important;min-width:0;max-width:220px;overflow:hidden;text-overflow:clip}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng #lib-title .lib-sep{flex:none}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng #lib-title .lib-here{flex:0 1 auto;min-width:0}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng.plume-side-fits .library .lib-qw{flex:1 1 150px!important;min-width:150px!important}
@@ -216,19 +216,22 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code] .lib-row-ico{display:grid!important;place-items:center!important;border-radius:18px!important;background:var(--panel,#1c1c1e)!important;box-shadow:0 6px 18px rgba(0,0,0,.1),0 0 0 .5px var(--line,rgba(0,0,0,.1))!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code] .lib-row-ico svg{width:44px!important;height:44px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code].on .lib-row-ico{box-shadow:0 0 0 3px var(--accent),0 6px 18px rgba(0,0,0,.1)!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .cn-card .cn-card-open > b,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code] .lib-t > b{grid-column:1!important;grid-row:2!important;font-size:14px!important;font-weight:600!important;line-height:17px!important;margin:0!important;padding:0!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .cn-card .cn-card-open > b,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code] .lib-t > b{grid-column:1!important;grid-row:2!important;font-size:14px!important;font-weight:600!important;line-height:17px!important;margin:0!important;padding:0!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;min-width:0!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .cn-card .cn-card-open > span:not(.cn-cover),html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code] .lib-t > span{grid-column:1!important;grid-row:3!important;font-size:12px!important;line-height:15px!important;margin:2px 0 0!important;padding:0!important;text-align:left!important;white-space:normal!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code] .lib-t{grid-column:1!important;grid-row:2 / 4!important;display:flex!important;flex-direction:column!important;min-width:0!important;width:auto!important;padding:0!important;margin:0!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] :is(.cn-card,.lib-row[data-code]) > .lib-more{grid-column:2!important;grid-row:2 / 4!important;position:static!important;align-self:start!important;justify-self:end!important;margin:0!important;inset:auto!important;transform:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="list"] .cn-card{position:relative!important;height:56px!important;min-height:0!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="list"] .cn-card > .cn-card-open{display:grid!important;grid-template-columns:24px minmax(0,1fr)!important;grid-template-rows:auto auto!important;column-gap:12px!important;row-gap:2px!important;align-content:center!important;align-items:center!important;height:56px!important;min-height:0!important;padding:0 50px 0 14px!important;box-sizing:border-box!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="list"] .cn-card .cn-cover{grid-column:1!important;grid-row:1 / 3!important;width:24px!important;height:30px!important;border-radius:5px!important;margin:0!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="list"] .cn-card .cn-card-open > b{grid-column:2!important;grid-row:1!important;font-size:15px!important;font-weight:600!important;line-height:19px!important;margin:0!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="list"] .cn-card .cn-card-open > b{grid-column:2!important;grid-row:1!important;font-size:15px!important;font-weight:600!important;line-height:19px!important;margin:0!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="list"] .cn-card .cn-card-open > span:not(.cn-cover){grid-column:2!important;grid-row:2!important;font-size:12.5px!important;line-height:15px!important;margin:0!important;text-align:left!important;width:auto!important;justify-self:start!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="list"] .cn-card > .lib-more{right:8px!important;top:13px!important;bottom:auto!important;transform:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .lib-tools{margin-bottom:26px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .lib-tools ~ :is(.lib-grid,.lib-list,.cn-libgrid,.lib-folders){margin-top:0!important;padding-top:0!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-sc{overflow-y:hidden!important}
+/* document court : pas de marge vide à faire défiler */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-short body main.page{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-short #editor{min-height:min(60vh,var(--plume-short))!important}
 /* Vignettes : trois par ligne sur iPhone, et la même taille réduite (deux tiers) sur iPad et Mac, dans toutes les sections */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.lib-grid,.cn-libgrid,.lib-list:has(> .lib-row[data-code])){grid-template-columns:repeat(auto-fill,minmax(116px,1fr))!important;gap:18px 12px!important}
 @media (max-width:600px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.lib-grid,.cn-libgrid,.lib-list:has(> .lib-row[data-code])){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
@@ -244,7 +247,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 /* la date prend toute la largeur : ⋯ est à côté du nom seulement */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .lib-meta{position:relative}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .lib-meta > .lib-more{position:absolute;right:-4px;top:-6px}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.lib-meta,.lib-row[data-code]) .lib-t > b{padding-right:24px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.lib-meta,.lib-row[data-code]) .lib-t > b{padding-right:0!important;margin-right:26px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .lib-row[data-code] .lib-t{grid-column:1 / 3!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .cn-card .cn-card-open > span:not(.cn-cover){grid-column:1 / 3!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.cn-card,.lib-row[data-code]){grid-template-columns:minmax(0,1fr) 20px!important}
@@ -256,7 +259,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 :root:not([data-uicol="one"]) .lib-mix > [data-mk="carnets"]{--accent:var(--c-carnets)}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body h3 + .lib-mix.lib-mix{margin-top:0!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .lib-mix + h3{margin-top:26px!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library[data-view="list"] .lib-mix :is(.cn-card-open > span:not(.cn-cover),.lib-t > span){display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library[data-view="list"] .lib-mix :is(.cn-card-open > span:not(.cn-cover),.lib-t > span){display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library[data-view="list"] .lib-mix > * + *{box-shadow:inset 0 .5px 0 var(--glass-line)}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library:not(.view-in){animation:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.view-in{animation:view-in2 .3s cubic-bezier(.22,1,.36,1) both!important}
@@ -395,7 +398,9 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       const cs = getComputedStyle(document.documentElement);
       const one = document.documentElement.dataset.uicol === 'one';
       const cols = ORD.map(x => rgb(one ? cs.getPropertyValue('--accent') || '#007aff' : cs.getPropertyValue('--c-' + x) || '#007aff'));
-      const st = JSON.stringify({ open, bar: !(window.__plumeSideOn && window.__plumeSideOn()), top: !!(window.__plumeSideFits && window.__plumeSideFits()), ty: barY(lib), kind: k || 'docs', prev: i > 0, next: i >= 0 && i < ORD.length - 1, cols });
+      const seen = id => { const e = document.getElementById(id); return !!e && !e.hidden && e.offsetWidth > 0; };
+      const cover = b.classList.contains('lib-open') || seen('carnet') || seen('studio');   // le document derrière ne défile pas
+      const st = JSON.stringify({ open, cover, bar: !(window.__plumeSideOn && window.__plumeSideOn()), top: !!(window.__plumeSideFits && window.__plumeSideFits()), ty: barY(lib), kind: k || 'docs', prev: i > 0, next: i >= 0 && i < ORD.length - 1, cols });
       if (st !== sent) { sent = st; H.plumeLib.postMessage(JSON.parse(st)); }
     };
     // milieu de la barre du haut : celui du titre quand tout tient sur une ligne, sinon la ligne au-dessus du titre
@@ -831,7 +836,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         ops.push({ t: 'restore' }); return;
       }
       if (!isRoot && (c.overflowX !== 'visible' || c.overflowY !== 'visible')) ops.push({ t: 'clip', x, y, w, h, r: rad });
-      const cutTxt = c.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth;   // texte trop long : « … » à la fin
+      const cutTxt = c.overflowX !== 'visible' && c.whiteSpace === 'nowrap' && !isRoot && el.scrollWidth > el.clientWidth + 1 && el.childElementCount === 0;   // texte trop long : arrêté après la dernière lettre entière, sans points
       for (const ch of el.childNodes) {
         if (ch.nodeType === 3) { if (vis) { const n0 = ops.length; textOps(ops, ch, c); if (cutTxt && ops.length === n0 + 1) ops[n0].max = r.right - (parseFloat(c.paddingRight) || 0) - ops[n0].x; } }
         else if (ch.nodeType === 1) readEl(ops, ch, a, holes, false, ox, oy);
@@ -881,7 +886,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
             const fm = ctx.measureText('Hg'), asc = fm.fontBoundingBoxAscent || o.size * .8, desc = fm.fontBoundingBoxDescent || o.size * .2;
             const by = y + (o.h - asc - desc) / 2 + asc;
             let str = o.up ? o.s.toUpperCase() : o.s;
-            if (o.max > 0 && ctx.measureText(str).width > o.max) { while (str.length > 1 && ctx.measureText(str + '…').width > o.max) str = str.slice(0, -1); str = str.trimEnd() + '…'; }
+            if (o.max > 0 && ctx.measureText(str).width > o.max) { while (str.length > 1 && ctx.measureText(str).width > o.max) str = str.slice(0, -1); str = str.trimEnd(); }
             ctx.fillText(str, x, by);
             if (o.ul) {
               const [lw, off, col, sty] = o.ul, ly = by + off + lw / 2; ctx.save();
@@ -1229,6 +1234,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       };
       // toucher qui arrête un menu lancé : il ne choisit pas la ligne qui passait dessous
       addEventListener('pointerdown', e => { stopTap = performance.now() - appAt < 90 && e.isPrimary; }, true);
+      addEventListener('touchstart', e => { if (performance.now() - appAt < 90 && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });   // ni ligne grisée sous le doigt
       addEventListener('click', e => { if (stopTap && e.isTrusted) { stopTap = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
       addEventListener('scroll', ev => {
         if (ev.target === appScroll && !st.get(appScroll)?.holes?.length) { innerScrolled = appScroll; innerScroll = performance.now(); return; }
@@ -1597,7 +1603,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     document.querySelectorAll('.mh').forEach(h => {
       if (h.textContent.trim() !== 'Synchronisation') return;
       const line = h.nextElementSibling; if (!line || !line.classList.contains('look-sync')) return;
-      const off = FS.name ? 'Connexion au dossier…' : 'Désactivée : choisis un dossier iCloud Drive, le même sur l’iPhone, l’iPad et le Mac.';
+      const off = FS.name ? 'Connexion au dossier' : 'Désactivée : choisis un dossier iCloud Drive, le même sur l’iPhone, l’iPad et le Mac.';
       if (/^Désactivée ici/.test(line.textContent) && line.textContent !== off) line.textContent = off;
       let b = line.nextElementSibling;
       if (!b || !b.classList.contains('plume-fs-btn')) {
@@ -1605,7 +1611,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         b.addEventListener('click', e => { e.stopPropagation(); H.plumeFS.postMessage({ op: 'pick' }); });
         line.after(b);
       }
-      const t = FS.name ? `Dossier : ${FS.name} · Changer…` : 'Choisir le dossier de synchro…';
+      const t = FS.name ? `Dossier : ${FS.name} · Changer` : 'Choisir le dossier de synchro';
       if (b.textContent !== t) b.textContent = t;
     });
   }
@@ -1768,6 +1774,49 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       if (typing(this) && !this.closest('#library') && performance.now() - libTap < 1500) return; // le clavier attendra que tu touches le texte
       return of.apply(this, arguments);
     };
+  }
+
+  /* ---------- iPhone / iPad : « Ouvrir depuis Fichiers » commence par Récents (RecentPicker) ; les photos gardent la fenêtre d'iOS ---------- */
+  if (!isMac && H && H.plumePick) {
+    const wait = new Map(), click = HTMLInputElement.prototype.click; let n = 0;
+    HTMLInputElement.prototype.click = function () {
+      if (this.type !== 'file' || /image|video/.test(this.accept || '')) return click.apply(this, arguments);
+      wait.clear(); wait.set(++n, this);
+      H.plumePick.postMessage({ id: n, accept: this.accept || '', multiple: this.multiple });
+    };
+    window.__plumePicked = async (id, list) => {
+      const i = wait.get(id); wait.delete(id); if (!i || !list.length) return;
+      const dt = new DataTransfer();
+      for (const f of list) try { const r = await fetch('/__fichier/' + f.u); if (r.ok) dt.items.add(new File([await r.arrayBuffer()], f.n, { type: f.t })); } catch (e) {}
+      if (!dt.files.length) return;
+      i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+  }
+
+  /* ---------- Document court : tout tient à l'écran, rien ne défile (la marge du bas ne sert qu'aux longs textes) ---------- */
+  {
+    const go = () => {
+      const ed = document.getElementById('editor'), root = document.documentElement; if (!ed) return; let t = 0;
+      const look = () => { t = 0;
+        if (document.body.classList.contains('lib-open')) return;
+        const last = ed.lastElementChild, top = ed.getBoundingClientRect().top, end = last ? last.getBoundingClientRect().bottom - top : 0;
+        const y0 = top + (document.scrollingElement.scrollTop || 0), fits = !root.classList.contains('pages') && y0 + end + 90 <= innerHeight;
+        if (fits) root.style.setProperty('--plume-short', Math.max(120, Math.floor(innerHeight - y0 - 90)) + 'px');
+        if (root.classList.contains('plume-short') !== fits) root.classList.toggle('plume-short', fits);
+      };
+      const soon = () => { if (!t) t = setTimeout(look, 60); };
+      new ResizeObserver(soon).observe(ed); ed.addEventListener('input', soon); addEventListener('resize', soon);
+      new MutationObserver(soon).observe(ed, { childList: true });
+      new MutationObserver(soon).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      soon();
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  }
+
+  /* ---------- Menu qui tient en entier : la molette ne fait pas défiler le document derrière ---------- */
+  {
+    const go = () => { const p = document.getElementById('pop'); if (p) p.addEventListener('wheel', e => { if (!e.ctrlKey && p.scrollHeight <= p.clientHeight + 1 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.preventDefault(); }, { passive: false }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   }
 
   /* ---------- Menu refermé : la capsule qui l'a ouvert se redessine tout de suite (iOS gardait l'ancien état jusqu'au toucher suivant) ---------- */
