@@ -321,11 +321,24 @@ private struct AppleSectionBar: UIViewRepresentable {
         required init?(coder: NSCoder) { fatalError() }
         override func layoutSubviews() {
             super.layoutSubviews()
-            bar.frame = bounds
+            // La vue de la barre est plus haute que son verre (Apple y dessine aussi le bord et la bulle soulevée ;
+            // trop basse, elle tasse les icônes sur les noms) : on la place pour que le verre touche le bas.
+            let h: CGFloat = 96
+            if bar.bounds.size != CGSize(width: bounds.width, height: h) {
+                bar.frame = CGRect(x: 0, y: bounds.height - h, width: bounds.width, height: h)
+                bar.layoutIfNeeded()
+            }
+            glass = bar.subviews.map(\.frame).filter { $0.height > 40 && $0.height < h - 4 && $0.width > 150 }.max { $0.width < $1.width } ?? .zero
+            if glass.height > 0 { bar.frame.origin.y = bounds.height - glass.maxY }
+            if UserDefaults.standard.bool(forKey: "plumeBarLog") {
+                func dump(_ v: UIView, _ d: Int) { if d < 4 { NSLog("PLUME-BAR %@%@ %@", String(repeating: "  ", count: d), String(describing: type(of: v)), NSCoder.string(for: v.frame)); v.subviews.forEach { dump($0, d + 1) } } }
+                dump(self, 0)
+            }
         }
+        private var glass = CGRect.zero
         /// Les bords vides, à côté de la barre, laissent passer les touches vers la page
         override func point(inside p: CGPoint, with event: UIEvent?) -> Bool {
-            bounds.insetBy(dx: AppleSectionBar.margin, dy: 0).contains(p)
+            (glass.height > 0 ? glass.offsetBy(dx: 0, dy: bar.frame.minY) : bounds.insetBy(dx: AppleSectionBar.margin, dy: 0)).contains(p)
         }
     }
 

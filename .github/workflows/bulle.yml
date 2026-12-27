@@ -46,7 +46,7 @@ jobs:
           final class U: XCTestCase {
             func run(_ own: Bool, _ name: String) {
               let app = XCUIApplication(bundleIdentifier: "fr.plume.ecriture")
-              app.launchArguments = ["-plumeOwnBar", own ? "YES" : "NO"]
+              app.launchArguments = ["-plumeOwnBar", own ? "YES" : "NO", "-plumeBarLog", "YES"]
               app.launch(); sleep(14)
               let s = app.windows.firstMatch.frame
               let w = min(s.width - 28, 440), x0 = s.midX - w / 2, y = s.height - (s.width < 500 ? 52 : 62)
@@ -82,7 +82,8 @@ jobs:
             xcrun simctl io "$UDID" recordVideo --codec h264 --force shots/$n.mp4 & V=$!
             wait $P || true
             kill -INT $V; wait $V || true
-            tail -60 shots/$n.log
+            xcrun simctl spawn "$UDID" log show --last 4m --style compact --predicate 'eventMessage contains "PLUME-BAR"' | cut -c1-200 | tail -60 > shots/bar-$n.txt || true
+            cat shots/bar-$n.txt; tail -60 shots/$n.log
           done
           ls -la shots
       - uses: actions/upload-artifact@v4
