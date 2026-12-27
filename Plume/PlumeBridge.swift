@@ -143,6 +143,8 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
                 let kind = body["kind"] as? String ?? m.libKind
                 // iPad et Mac : la barre latérale de la page remplace la barre du bas
                 let bar = open && (body["bar"] as? Bool ?? true)
+                let top = body["top"] as? Bool ?? false
+                if m.barTop != top { m.barTop = top }
                 if m.libOpen != bar { m.libOpen = bar }
                 m.pageSays(kind: kind)
                 if let cols = body["cols"] as? [String] {

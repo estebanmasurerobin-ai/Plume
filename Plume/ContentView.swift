@@ -10,6 +10,8 @@ final class PlumeModel: ObservableObject {
     /// Barre des sections native : visible, section choisie, couleurs (PDF, Documents, Code, Carnets)
     @Published var libOpen = false
     @Published var libKind = "docs"
+    /// iPad, barre latérale masquée : la barre des sections est en haut de l'écran
+    @Published var barTop = false
     /// Choix fait dans la barre, que la page n'a pas encore confirmé : ses messages en retard ne ramènent pas
     /// la bulle en arrière quand on change vite de section.
     private var pickedKind: (kind: String, until: Date)?

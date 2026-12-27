@@ -49,7 +49,7 @@ jobs:
               app.launchArguments = ["-plumeOwnBar", own ? "YES" : "NO", "-plumeBarLog", "YES"]
               app.launch(); sleep(14)
               let s = app.windows.firstMatch.frame
-              let w = min(s.width - 28, 440), x0 = s.midX - w / 2, y = s.height - (s.width < 500 ? 52 : 62)
+              let w = min(s.width - 28, 440), x0 = s.midX - w / 2, y = s.width < 700 ? s.height - 52 : 71   // iPad : barre en haut, sous l'horloge (32 + 8 + 31)
               func at(_ i: CGFloat) -> XCUICoordinate { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x0 + w * (i + 0.5) / 4, dy: y)) }
               // iPad : barre latérale de la bibliothèque, chaque section, puis on la masque (la barre du bas revient)
               let hide = app.buttons["Masquer la barre latérale"]

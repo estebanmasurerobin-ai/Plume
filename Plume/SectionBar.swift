@@ -31,12 +31,12 @@ struct SectionBar: View {
                 bar(width: min(440, geo.size.width - 28))
                 #endif
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-            .offset(y: -lift(safe: geo.safeAreaInsets.bottom))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: model.barTop ? .top : .bottom)
+            .offset(y: model.barTop ? 8 : -lift(safe: geo.safeAreaInsets.bottom))
         }
         .ignoresSafeArea(.keyboard)
         .opacity(model.libOpen ? 1 : 0)
-        .offset(y: model.libOpen ? 0 : 14)
+        .offset(y: model.libOpen ? 0 : model.barTop ? -14 : 14)
         .allowsHitTesting(model.libOpen)
         .animation(.easeOut(duration: 0.22), value: model.libOpen)
         .environment(\.colorScheme, model.isDark ? .dark : .light)

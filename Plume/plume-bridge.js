@@ -63,6 +63,11 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on #lib-q{flex:1 1 150px!important;width:0!important;min-width:150px!important}
 @media (max-width:999px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on .lib-head h2{font-size:28px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on #lib-title :is(.lib-crumb,.lib-sep){display:none!important}}
+/* iPad, barre latérale masquée : une ligne en haut pour la barre des sections de l'app (62 pt), avec le bouton à gauche */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-bar-top .library > .lib-head{padding-top:calc(env(safe-area-inset-top,0px) + 82px)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-bar-top .library .ps-open{position:absolute;left:18px;top:calc(env(safe-area-inset-top,0px) + 21px)}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-bar-top .library > .lib-body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-bar-top .library.lib-selecting > .lib-body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 110px)!important}
 /* de l'air entre les dossiers et les fichiers */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body :is(.lib-fgrid,.lib-list:has(> .lib-frow)) ~ :is(.lib-grid,.lib-list,.cn-libgrid){margin-top:26px!important}
 /* barre des sections : dessinée par l'app (vrai Liquid Glass), celle de la page est masquée */
@@ -268,10 +273,11 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const rgb0 = v => { if (!probe) { probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe); } probe.style.color = ''; probe.style.color = v.trim(); return getComputedStyle(probe).color; };
     const typing = () => { const a = document.activeElement; return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
     // Un menu ou une feuille recouvre l'endroit de la barre ? Alors l'app la cache (sinon elle passerait par-dessus).
+    const atTop = () => !!(window.__plumeBarTop && window.__plumeBarTop());
     const covered = lib => {
-      const pop = document.getElementById('pop');
-      if (pop && !pop.hidden && pop.offsetWidth) { const r = pop.getBoundingClientRect(); if (r.bottom > innerHeight - 110) return true; }
-      const el = document.elementFromPoint(innerWidth / 2, innerHeight - 60);
+      const pop = document.getElementById('pop'), top = atTop(), y = lib.querySelector('.lib-head').getBoundingClientRect().top + 60;
+      if (pop && !pop.hidden && pop.offsetWidth) { const r = pop.getBoundingClientRect(); if (top ? r.top < y + 40 && r.left < innerWidth / 2 + 200 && r.right > innerWidth / 2 - 200 : r.bottom > innerHeight - 110) return true; }
+      const el = document.elementFromPoint(innerWidth / 2, top ? y : innerHeight - 60);
       return !!el && !lib.contains(el) && !el.classList.contains('pop-scrim');
     };
     const tell = () => {
@@ -283,7 +289,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       const cs = getComputedStyle(document.documentElement);
       const one = document.documentElement.dataset.uicol === 'one';
       const cols = ORD.map(x => rgb(one ? cs.getPropertyValue('--accent') || '#007aff' : cs.getPropertyValue('--c-' + x) || '#007aff'));
-      const st = JSON.stringify({ open, bar: !(window.__plumeSideOn && window.__plumeSideOn()), kind: k || 'docs', prev: i > 0, next: i >= 0 && i < ORD.length - 1, cols });
+      const st = JSON.stringify({ open, bar: !(window.__plumeSideOn && window.__plumeSideOn()), top: atTop(), kind: k || 'docs', prev: i > 0, next: i >= 0 && i < ORD.length - 1, cols });
       if (st !== sent) { sent = st; H.plumeLib.postMessage(JSON.parse(st)); }
     };
     const soon = () => { if (!raf) raf = requestAnimationFrame(tell); };
@@ -320,9 +326,12 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     // assez de place : iPad (droit ou couché) et fenêtre de Mac, pas un iPhone tenu de côté
     const fits = () => innerWidth >= 740 && innerHeight >= 500;
     const on = () => fits() && !read(HID, false);
+    // iPad, barre latérale masquée : la barre des sections (verre d'Apple) passe en haut, au centre
+    const barTop = () => !isMac && fits() && !on();
     const place = () => {
       const r = document.documentElement;
       r.classList.toggle('plume-side-fits', fits()); r.classList.toggle('plume-side-on', on());
+      r.classList.toggle('plume-bar-top', barTop());
     };
     const setHidden = h => { keep(HID, h); place(); draw(); dispatchEvent(new Event('resize')); };
     const row = (cls, attrs, ico, name, n, depth, chev) => `<div class="ps-row${cls}"${depth ? ` style="padding-left:${depth * 16}px"` : ''}>${chev}<button class="ps-go" ${attrs}>${ico}<span class="ps-n">${esc(name)}</span><span class="ps-c">${n || ''}</span></button></div>`;
@@ -377,6 +386,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     };
     window.__plumeLibDrawn = draw;
     window.__plumeSideOn = on;
+    window.__plumeBarTop = barTop;
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', build) : build();
   }
 

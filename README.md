@@ -46,7 +46,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
-- **1.8** (27 déc. 2026) — Barre latérale : les fichiers apparaissent aussi, sous leurs dossiers et sous-dossiers ; un appui ouvre le fichier.
+- **1.8** (27 déc. 2026) — Barre latérale : les fichiers apparaissent aussi, sous leurs dossiers et sous-dossiers ; un appui ouvre le fichier. Sur iPad, quand la barre latérale est masquée, la barre des sections en verre passe en haut, au centre.
 - **1.7** (27 déc. 2026) — iPad et Mac : barre latérale dans la bibliothèque, avec les sections et les dossiers à gauche et les fichiers à droite. Un bouton la masque ; la barre du bas revient alors. L'iPhone garde sa barre du bas.
 - **1.6** (27 déc. 2026) — Bulle Liquid Glass refaite d'après celle d'Apple. iPhone et iPad : la barre des sections est la vraie barre d'onglets d'Apple. Mac et choix glissants : une sous-bulle invisible déforme icônes et lettres tout autour du bord, le centre reste net.
 - **1.5** (25 déc. 2026) — Nouveau logo : plume dorée sur fond bleu nuit, sur Mac, iPad et iPhone.
