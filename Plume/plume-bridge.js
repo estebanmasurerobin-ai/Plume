@@ -87,9 +87,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 /* Verre d'Apple dans la bibliothèque : boutons épinglés sous le titre, jamais décalés par le défilement */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library > .lib-head{pointer-events:none}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library > .lib-head > *{pointer-events:auto}
-/* les fichiers s'effacent dans le fond de la page avant d'arriver sous les bulles : rien ne se déforme sur leurs bords */
+/* en haut, les fichiers s'effacent sous le titre ; en bas, ils vont jusqu'au bord de l'écran, visibles derrière la barre */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library > .lib-head::before{bottom:calc(-10px - var(--lib-ah,0px))!important;opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-size:calc(100% + var(--ps-w,0px)) 360px!important;background-position:top right!important;-webkit-mask-image:linear-gradient(to top,transparent,#000 24px);mask-image:linear-gradient(to top,transparent,#000 24px)}
-html.plume-app.plume-ng:not(.plume-side-on):not(.plume-bar-top) .library::after,html.plume-app.plume-ng .library.lib-selecting::after{content:'';position:absolute;left:0;right:0;bottom:0;height:128px;z-index:6;pointer-events:none;background:var(--bg);-webkit-mask-image:linear-gradient(to top,#000 98px,transparent);mask-image:linear-gradient(to top,#000 98px,transparent)}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng:not(.plume-side-on):not(.plume-bar-top) .library > .lib-body,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library.lib-selecting > .lib-body{padding-bottom:144px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .library > .lib-body{padding-top:calc(var(--lib-hh,72px) + var(--lib-ah,0px))!important;scroll-padding-top:calc(var(--lib-hh,72px) + var(--lib-ah,0px))!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .lib-body > .lib-actions{position:fixed!important;z-index:2;top:var(--lib-hh,72px);left:var(--ps-w);right:0;margin:0!important;padding:4px 24px 14px!important}
@@ -929,15 +928,13 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         // rien n'a changé dans ce qui se voit (même textes, couleurs, places) : on garde l'image, aucun travail
         const sig = w.toFixed(1) + 'x' + h.toFixed(1) + JSON.stringify(ops.map(o => o.x == null ? o : { ...o, x: Math.round((o.x - r.left) * 4), y: Math.round((o.y - r.top) * 4) }), (key, v) => v instanceof Element ? (v.currentSrc || v.tagName) : v) + JSON.stringify(holes);
         if (s.ok && sig === s.sig) { s.holes = holes; if (!e.classList.contains('ng-on')) { e.classList.add('ng-on'); hideMarks(e, true); } return; }
-        const k = Math.min(DPR(), Math.sqrt(9e6 / (w * h)), 15000 / h), cv = document.createElement('canvas');   // un pixel de l'image = un pixel de l'écran
+        const k = Math.min(DPR(), Math.sqrt(9e6 / (w * h)), 15000 / h), isPop = e.matches('.pop'), hit = isPop && done.get(sig + Math.min(DPR(), Math.sqrt(9e6 / (w * h)), 15000 / h)), cv = document.createElement('canvas');   // un pixel de l'image = un pixel de l'écran
         cv.width = Math.max(1, Math.ceil(w * k)); cv.height = Math.max(1, Math.ceil(h * k));
-        const ctx = cv.getContext('2d'); ctx.scale(k, k);
-        await render(ctx, ops, r.left, r.top, k);
+        if (!hit) { const ctx = cv.getContext('2d'); ctx.scale(k, k); await render(ctx, ops, r.left, r.top, k); }   // menu déjà dessiné : son image est prête
         if (s.dirty) return;   // changé pendant le dessin : on recommence
         // encodage PNG hors du fil principal (toBlob) : la page ne se fige pas pendant qu'un menu s'ouvre
         const toB64 = c => new Promise(res => c.toBlob(bl => { if (!bl) return res(null); const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(null); fr.readAsDataURL(bl); }, 'image/png'));
         // même menu déjà dessiné : son image est prête, il s'ouvre tout de suite
-        const isPop = e.matches('.pop'), hit = isPop && done.get(sig + k);
         const url = hit ? hit[0] : await toB64(cv);
         if (!url) throw new Error('encode');
         if ((s.gen || 0) !== g0) { s.dirty = true; return; }
