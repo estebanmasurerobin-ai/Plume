@@ -90,7 +90,7 @@ struct SectionBar: View {
                 ZStack(alignment: .topLeading) {
                     // Bulle : goutte qui suit le doigt avec deux bords à ressort (le bord avant part vite, le bord
                     // arrière suit) : elle s'étire en glissant puis se reforme, comme partout ailleurs dans Plume.
-                    RestOrGlassBubble(k: k)
+                    RestOrGlassBubble(k: k, track: 66)
                         .frame(width: rect.width, height: rect.height)
                         .offset(x: rect.minX, y: rect.minY)
                     // Icônes et noms normaux, jamais sous la bulle (pas de doublon)
@@ -255,7 +255,7 @@ struct TopSectionBar: View {
             let rect = CGRect(x: d.l, y: (Self.inner - d.h) / 2, width: max(1, d.r - d.l), height: d.h)
             let k = min(1, max(0, (d.h - Self.inner) / (Self.press - Self.inner)))
             ZStack(alignment: .topLeading) {
-                RestOrGlassBubble(k: k)
+                RestOrGlassBubble(k: k, track: Self.height)
                     .frame(width: rect.width, height: rect.height)
                     .offset(x: rect.minX, y: rect.minY)
                 row(colored: false)
@@ -305,6 +305,8 @@ struct TopSectionBar: View {
 /// La bulle de Plume, partout (barres, menus). Au repos : pastille grise. Touchée : verre clair d'Apple, posé sur la barre (il en réfracte le bord).
 struct RestOrGlassBubble: View {
     let k: CGFloat
+    /// Hauteur de la barre sous la bulle : touchée, la bulle montre les bords de cette barre creusés vers l'intérieur
+    var track: CGFloat
     var body: some View {
         ZStack {
             Capsule().fill(Color.primary.opacity(0.10 * (1 - k)))
@@ -315,7 +317,42 @@ struct RestOrGlassBubble: View {
                     Capsule().fill(Color.primary.opacity(0.14 * k))
                 }
             }
+            ZStack {
+                TrackDent(track: track, closed: true).fill(Color.primary.opacity(0.10))
+                TrackDent(track: track, closed: false).stroke(Color.primary.opacity(0.10), lineWidth: 2.5).blur(radius: 1.2)
+                TrackDent(track: track, closed: false).stroke(Color.white.opacity(0.45), lineWidth: 0.8)
+            }
+            .clipShape(Capsule())
+            .opacity(k)
         }
+    }
+}
+
+/// Le creux : les deux bords de la barre, vus à travers la bulle, rentrent vers le centre (Apple dessine le sien dans
+/// sa barre d'onglets, mais un verre posé sur un autre verre ne montre pas ce bord : on le trace).
+/// closed : la bande entre le bord creusé et le bord de la bulle ; sinon seulement le trait.
+private struct TrackDent: Shape {
+    let track: CGFloat
+    let closed: Bool
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        let half = track / 2, rad = min(r.height, r.width) / 2
+        guard r.height > track + 1, rad > half else { return p }
+        let dent = min(6, track * 0.12)
+        let wall = rad - (rad * rad - half * half).squareRoot()   // où la paroi de la bulle croise le bord de la barre
+        let x0 = r.minX + wall, x1 = r.maxX - wall, run = min((x1 - x0) * 0.3, 24)
+        for s in [CGFloat(-1), 1] {
+            let y0 = r.midY + s * half, y1 = y0 - s * dent, out = s < 0 ? r.minY : r.maxY
+            p.move(to: CGPoint(x: x0, y: y0))
+            p.addCurve(to: CGPoint(x: x0 + run, y: y1), control1: CGPoint(x: x0 + run * 0.3, y: y1), control2: CGPoint(x: x0 + run * 0.6, y: y1))
+            p.addLine(to: CGPoint(x: x1 - run, y: y1))
+            p.addCurve(to: CGPoint(x: x1, y: y0), control1: CGPoint(x: x1 - run * 0.6, y: y1), control2: CGPoint(x: x1 - run * 0.3, y: y1))
+            if closed {
+                p.addLine(to: CGPoint(x: r.maxX, y: y0)); p.addLine(to: CGPoint(x: r.maxX, y: out))
+                p.addLine(to: CGPoint(x: r.minX, y: out)); p.addLine(to: CGPoint(x: r.minX, y: y0)); p.closeSubpath()
+            }
+        }
+        return p
     }
 }
 

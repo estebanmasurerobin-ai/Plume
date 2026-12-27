@@ -23,6 +23,7 @@ struct GlassItem: Identifiable, Equatable {
     let z: Int
     let scroll: CGFloat?      // menu dont le contenu défile : l'image glisse d'autant dans la bulle
     let head: CGFloat         // haut de la bulle qui ne défile pas (titre du plan, bouton de la barre latérale)
+    let menu: Bool            // menu : toujours assez opaque pour qu'on lise ses lignes
     let tracks: [Track]       // barres des choix glissants posés dans un menu : en verre, sous la bulle
     let thumbs: [Thumb]       // bulles des choix glissants, dessinées par l'app (comme la barre du bas)
 
@@ -54,6 +55,7 @@ struct GlassItem: Identifiable, Equatable {
         z = Int(n("z") ?? 0)
         scroll = imageSize.height > rect.height + 1 ? CGFloat(n("sy") ?? 0) : nil
         head = CGFloat(n("fh") ?? 0)
+        menu = n("m") == 1
         tracks = (d["tk"] as? [[NSNumber]] ?? []).compactMap { a in
             a.count >= 5 ? Track(rect: CGRect(x: a[0].doubleValue, y: a[1].doubleValue, width: a[2].doubleValue, height: a[3].doubleValue),
                                  radius: a[4].doubleValue) : nil
@@ -66,7 +68,7 @@ struct GlassItem: Identifiable, Equatable {
 
     /// Même verre (position, forme, trous) : le verre n'a pas à être redessiné
     func sameGlass(_ o: GlassItem) -> Bool {
-        rect == o.rect && radius == o.radius && opacity == o.opacity && holes == o.holes && holeRadii == o.holeRadii && clip == o.clip
+        rect == o.rect && radius == o.radius && opacity == o.opacity && holes == o.holes && holeRadii == o.holeRadii && clip == o.clip && menu == o.menu
     }
 }
 
@@ -194,6 +196,7 @@ private struct GlassPiece: View, Equatable {
     private var glass: Glass {
         guard scheme == .dark else { return .regular }
         let a = tint.count == 4 ? tint[3] : 0
+        if a < 0 && item.menu { return .regular.tint(.black.opacity(0.55)) }
         if a < 0 { return .clear.tint(.black.opacity(0.5)) }
         return .regular.tint(.black.opacity(a > 0 ? 0.7 : 0.35))
     }
@@ -250,7 +253,7 @@ private struct GlassIcons: View, Equatable {
                     // 1. Au repos : fond gris discret. Touchée : il laisse place à la goutte de verre.
                     ForEach(item.thumbs.indices, id: \.self) { i in
                         let r = Self.bubbleRect(item.thumbs[i])
-                        RestOrGlassBubble(k: item.thumbs[i].hold ? 1 : 0)
+                        RestOrGlassBubble(k: item.thumbs[i].hold ? 1 : 0, track: trackHeight(under: item.thumbs[i]))
                             .frame(width: r.width, height: r.height)
                             .offset(x: r.minX, y: r.minY)
                     }
@@ -281,6 +284,11 @@ private struct GlassIcons: View, Equatable {
         }
         .clipShape(ScrollClip(radius: item.scroll == nil ? nil : item.radius))
         .modifier(Placed(item: item, overflow: item.thumbs.isEmpty ? 40 : 200))
+    }
+
+    /// Hauteur de la barre sous une bulle : celle du choix glissant dans un menu, sinon la bulle de verre elle-même
+    private func trackHeight(under t: GlassItem.Thumb) -> CGFloat {
+        item.tracks.first { $0.rect.contains(CGPoint(x: t.rect.midX, y: t.rect.midY)) }?.rect.height ?? item.rect.height
     }
 
     /// Bulle touchée : la petite bulle grise d'origine grossit un peu (1,12 × 1,3), comme celle de la barre du bas
