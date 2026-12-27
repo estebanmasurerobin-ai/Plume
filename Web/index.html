@@ -8736,7 +8736,7 @@ const DOTS = '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle c
 let libKind = store.get('plume-lib-kind') || 'docs';
 let libSel = null; // ensemble des éléments choisis quand on est en mode « Sélectionner »
 function renderLibrary(){ if (library.hidden) { libSel = null; libSelPaint(); return; } library.dataset.view = prefs.libView === 'list' ? 'list' : 'grid'; renderLibrary0(); try { applyCovers(); } catch(e) {} libSelPaint(); }
-// ---------- Couvertures : Aperçu (par défaut), Aucune, Titre en grand, Image, ou un style de carnet ----------
+// ---------- Couvertures : Aperçu (par défaut), Titre, Motif (« Couverture »), Image, ou un style de carnet ----------
 // Réglage par élément dans « plume-cover:<id> » (synchronisé comme le reste) : { t: 'motif'|'title'|'image'|'style', s, img } (l'ancien « none », tout blanc, s'affiche en Motif).
 const CV_ICO = 'M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 6 3.5zM8 3.5v17M11 8.5h5';
 const CV_STYLES = [
@@ -9313,7 +9313,7 @@ function itemMenu(btn, { name, rename, move, folder, remove, open, cover }){
   openPop(btn, `<div class="mh">${esc(name)}</div>
     <button class="mi" data-im="open">Ouvrir${ICO(IC.open)}</button>
     <button class="mi" data-im="rename">Renommer${ICO('M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4')}</button>
-    ${cover ? `<button class="mi" data-im="cover">Couverture${ICO(CV_ICO)}</button>` : ''}
+    ${cover ? `<button class="mi" data-im="cover">Vignette${ICO(CV_ICO)}</button>` : ''}
     <button class="mi" data-im="move">Déplacer vers${ICO(IC.folder)}</button>
     <div class="hr"></div><button class="mi danger" data-im="del">Supprimer${ICO(IC.trash)}</button>`, p => p.onclick = e => {
     const k = e.target.closest('[data-im]')?.dataset.im; if (!k) return;
@@ -9401,7 +9401,7 @@ libBody.addEventListener('click', e => {
     openPop(more, `
       <button class="mi" data-m="open">Ouvrir${ICO(IC.open)}</button>
       <button class="mi" data-m="rename">Renommer${ICO('M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4')}</button>
-      <button class="mi" data-m="cover">Couverture${ICO(CV_ICO)}</button>
+      <button class="mi" data-m="cover">Vignette${ICO(CV_ICO)}</button>
       <button class="mi" data-m="move">Déplacer vers${ICO(IC.folder)}</button>
       <button class="mi" data-m="dup">Dupliquer${ICO(IC.copy)}</button>
       <button class="mi" data-m="file">Enregistrer dans Fichiers${ICO(IC.share)}</button>
