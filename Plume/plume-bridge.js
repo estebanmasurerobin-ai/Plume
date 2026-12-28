@@ -472,7 +472,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     // entre le titre et les boutons de droite ; moins de 880 px : le menu (240 px)
     const barW = () => {
       if (!root0().classList.contains('plume-mac')) return 0;
-      const w = innerWidth < 880 ? 240 : Math.round(Math.max(420, Math.min(960, screen.width * .42, innerWidth - 460))), v = w / 2 + 'px';
+      const w = innerWidth < 880 ? 240 : Math.round(Math.max(420, Math.min(960, screen.width * .42, innerWidth - 640))), v = w / 2 + 'px';
       if (root0().style.getPropertyValue('--bar-half') !== v) root0().style.setProperty('--bar-half', v);
       return w;
     };
