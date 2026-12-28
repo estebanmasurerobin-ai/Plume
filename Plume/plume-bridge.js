@@ -23,12 +23,13 @@ html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):
 html.plume-app{--ps-w:0px}
 html.plume-side-on{--ps-w:336px}
 @media (max-width:999px){html.plume-side-on{--ps-w:284px}}
-html.plume-side-on .plume-side{display:flex;flex-direction:column;position:absolute;z-index:7;left:8px;top:max(8px,env(safe-area-inset-top,0px));bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 8px));width:calc(var(--ps-w) - 8px);box-sizing:border-box;border-radius:24px;background:color-mix(in srgb,var(--fg) 6%,var(--bg));box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--fg) 14%,transparent);overflow:hidden;-webkit-user-select:none;user-select:none}
-.ps-top{display:flex;justify-content:flex-end;padding:8px 10px 4px;flex:none}
+/* collée au bord de l'écran, sur toute la hauteur ; elle dépasse de 12 px pour que le verre ne montre un bord qu'à droite */
+html.plume-side-on .plume-side{display:flex;flex-direction:column;position:absolute;z-index:7;left:-12px;top:-12px;bottom:-12px;width:calc(var(--ps-w) + 4px);box-sizing:border-box;padding-left:16px;border-radius:0;background:color-mix(in srgb,var(--fg) 6%,var(--bg));box-shadow:inset -.5px 0 0 color-mix(in srgb,var(--fg) 14%,transparent);overflow:hidden;-webkit-user-select:none;user-select:none}
+.ps-top{display:flex;justify-content:flex-end;padding:calc(20px + max(8px,env(safe-area-inset-top,0px))) 10px 4px;flex:none}
 .ps-btn{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:transparent;color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0}
 .ps-btn:active{background:color-mix(in srgb,var(--fg) 12%,transparent)}
 .ps-btn svg,.ps-chev svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.ps-list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 12px}
+.ps-list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 10px calc(24px + env(safe-area-inset-bottom,0px))}
 .ps-list h3{margin:22px 14px 8px;font:600 16px/1.3 var(--ui-font);color:var(--ui)}
 .ps-row{display:flex;align-items:center;position:relative;border-radius:999px;margin:1px 0}
 .ps-row.on{background:color-mix(in srgb,var(--fg) 11%,transparent)}
@@ -44,7 +45,7 @@ html.plume-side-on .plume-side{display:flex;flex-direction:column;position:absol
 .ps-file .ps-go{height:46px;font-size:18px;font-weight:400}
 .ps-file .ps-go svg{width:25px;height:25px;margin:0 2px;stroke:var(--ui)}
 .ps-file .ps-chev{height:46px}
-.ps-n{flex:1;min-width:0;overflow:hidden;text-overflow:clip;white-space:nowrap}
+.ps-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ps-c{flex:none;color:var(--ui);font:500 17px/1 var(--ui-font);font-variant-numeric:tabular-nums}
 .ps-chev{width:30px;height:54px;margin-right:-8px;flex:none;border:0;background:transparent;color:var(--ui);display:grid;place-items:center;padding:0;cursor:pointer}
 .ps-chev svg{width:15px;height:15px;stroke-width:2.6;transition:transform .2s}
@@ -199,7 +200,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lg-seg,.tabbar-ios,.lib-kinds),html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lg-seg,.tabbar-ios,.lib-kinds):is(.lg-drag,:active){scale:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #lib-close{display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code]{overflow:visible!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code].has-cv .cv-code{display:block!important;grid-column:1 / 3!important;grid-row:1!important;width:100%!important;height:calc(100cqw * 225 / 174)!important;aspect-ratio:auto!important;margin:0 0 8px!important;border-radius:18px!important;overflow:hidden!important;box-shadow:0 6px 18px rgba(0,0,0,.1)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code].has-cv .cv-code{display:block!important;grid-column:1 / 3!important;grid-row:1!important;width:100%!important;height:calc(100cqw * 225 / 174)!important;aspect-ratio:auto!important;margin:0 0 8px!important;border-radius:18px!important;overflow:hidden!important;box-shadow:0 0 0 .5px var(--glass-line),0 6px 18px rgba(0,0,0,.1)!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code].has-cv .cv-code > .cv{width:100%!important;height:100%!important;border-radius:18px!important}
 html.plume-app #library[data-view="grid"] .lib-row[data-code].has-cv .cv-code b{-webkit-line-clamp:unset}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code].has-cv .cv-code .cv-title b{font-size:clamp(17px,2.2vw,26px)}
@@ -231,6 +232,11 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-sc{overflow-y:hidden!important}
 /* champ d'un menu pendant la frappe : fond plein, rien ne se voit à travers */
 html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .pop input:is([type=text],[type=password],[type=search],[type=number],:not([type])):focus{background-color:color-mix(in srgb,var(--fg) 8%,var(--panel))!important}
+/* couverture : rien de clair derrière elle, sinon les coins ronds laissent passer un liseré lumineux */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library :is(.lib-page,.cn-cover).has-cv{background:none!important;}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library :is(.lib-page,.cn-cover).has-cv::before,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library :is(.lib-page,.cn-cover).has-cv::after{display:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library :is(.lib-card,.cn-card):not(.on):not(.sel) :is(.lib-page,.cn-cover).has-cv{box-shadow:0 6px 18px rgba(0,0,0,.14)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .lib-row[data-code].has-cv.has-cv :is(.cv-code,.cv-code > .cv){border-radius:13px!important}
 /* bibliothèque : rubriques à plier */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library .lib-body .plume-shut.plume-shut:not(#a){display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .plume-fold{cursor:pointer;width:fit-content;-webkit-user-select:none;user-select:none;outline-offset:4px}
@@ -769,7 +775,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         ls: c.letterSpacing === 'normal' ? '0px' : c.letterSpacing, up: c.textTransform === 'uppercase',
         ul: /underline/.test(c.textDecorationLine) ? [parseFloat(c.textDecorationThickness) || 1, parseFloat(c.textUnderlineOffset) || 2, c.textDecorationColor, c.textDecorationStyle] : null,
         st: /line-through/.test(c.textDecorationLine) ? c.textDecorationColor : null };
-      if (rects.length === 1) { const r = rects[0]; ops.push({ ...base, s: txt.replace(/\s+/g, ' '), x: r.left, y: r.top, h: r.height, w: r.width }); return; }
+      if (rects.length === 1 || c.whiteSpace === 'nowrap') { const r = rects[0]; ops.push({ ...base, s: txt.replace(/\s+/g, ' '), x: r.left, y: r.top, h: r.height, w: r.width }); return; }
       const re = /\S+/g; let m;
       while ((m = re.exec(txt))) {
         rg.setStart(node, m.index); rg.setEnd(node, m.index + m[0].length);
@@ -888,7 +894,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       }
       const cutTxt = c.overflowX !== 'visible' && c.whiteSpace === 'nowrap' && !isRoot && el.scrollWidth > el.clientWidth + 1 && el.childElementCount === 0;   // texte trop long : arrêté après la dernière lettre entière, sans points
       for (const ch of el.childNodes) {
-        if (ch.nodeType === 3) { if (vis) { const n0 = ops.length; textOps(ops, ch, c); if (cutTxt && ops.length === n0 + 1) ops[n0].max = r.right - (parseFloat(c.paddingRight) || 0) - ops[n0].x; } }
+        if (ch.nodeType === 3) { if (vis) { const n0 = ops.length; textOps(ops, ch, c); if (cutTxt && ops.length === n0 + 1) { ops[n0].max = r.right - (parseFloat(c.paddingRight) || 0) - ops[n0].x; ops[n0].dots = el.matches('.ps-n'); } } }
         else if (ch.nodeType === 1) readEl(ops, ch, a, holes, false, ox, oy);
       }
       ops.push({ t: 'restore' });
@@ -936,7 +942,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
             const fm = ctx.measureText('Hg'), asc = fm.fontBoundingBoxAscent || o.size * .8, desc = fm.fontBoundingBoxDescent || o.size * .2;
             const by = y + (o.h - asc - desc) / 2 + asc;
             let str = o.up ? o.s.toUpperCase() : o.s;
-            if (o.max > 0 && ctx.measureText(str).width > o.max) { while (str.length > 1 && ctx.measureText(str).width > o.max) str = str.slice(0, -1); str = str.trimEnd(); }
+            if (o.max > 0 && ctx.measureText(str).width > o.max) { while (str.length > 1 && ctx.measureText(str).width > o.max) str = str.slice(0, -1); str = str.trimEnd(); if (o.dots) { while (str.length > 1 && ctx.measureText(str + '…').width > o.max) str = str.slice(0, -1); str = str.trimEnd() + '…'; } }   // « … » seulement dans la barre latérale
             ctx.fillText(str, x, by);
             if (o.ul) {
               const [lw, off, col, sty] = o.ul, ly = by + off + lw / 2; ctx.save();

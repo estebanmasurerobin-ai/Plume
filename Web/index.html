@@ -3274,6 +3274,8 @@ html,body{overscroll-behavior:none}
 .lib-page.has-cv,.cn-cover.has-cv{position:relative}
 .cv{display:flex;align-items:center;justify-content:center;width:100%;height:100%;box-sizing:border-box;border-radius:inherit;overflow:hidden;position:relative}
 .cv-img img{width:100%;height:100%;object-fit:cover;display:block}
+.cv-code:has(> .cv-src){box-shadow:0 0 0 .5px var(--glass-line),0 6px 18px rgba(0,0,0,.08)}
+.cv-src{display:block;background:var(--bg);color:var(--fg);padding:10px 9px;font:5.8px/1.45 ui-monospace,Menlo,monospace;white-space:pre;text-align:left}
 .cv-motif{background-size:cover;background-position:center}
 .cv-title{padding:14%;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--sec,var(--accent)) 16%,var(--bg)),color-mix(in srgb,var(--sec,var(--accent)) 34%,var(--bg)))}
 .cv-title b{font-family:var(--doc-font,Georgia,serif);font-size:clamp(17px,2.2vw,26px);line-height:1.12;font-weight:700;color:var(--fg);display:block;max-height:none;overflow:hidden;overflow-wrap:normal;word-break:normal;hyphens:none;white-space:normal;letter-spacing:-.01em}
@@ -6528,7 +6530,11 @@ function locate(q){
 const tabbar = $('#tabbar');
 let docs = [], activeId = null, closeArm = null, closeArmT = 0;
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-function loadDocs(){ try { docs = JSON.parse(store.get('plume-docs') || '[]'); } catch(e) { docs = []; } if (!Array.isArray(docs)) docs = []; docs.forEach(d => { if (d && typeof d.title === 'string' && d.title.length === 33 && d.title.endsWith('…')) d.title = d.title.slice(0, -1).trim(); }); }
+function loadDocs(){ try { docs = JSON.parse(store.get('plume-docs') || '[]'); } catch(e) { docs = []; } if (!Array.isArray(docs)) docs = []; docs.forEach(d => { if (d && typeof d.title === 'string' && d.title.length === 33 && d.title.endsWith('…')) d.title = d.title.slice(0, -1).trim();
+  if (d && typeof d.title === 'string' && d.title.length > 28 && d.title.length < 33) {   // ancien nom coupé à 32 lettres : on reprend la ligne entière
+    const el = new DOMParser().parseFromString(store.get('plume-doc:' + d.id) || '', 'text/html').querySelector('h1,h2,h3,p,li,blockquote,div'), t = (el?.textContent.split('\n').find(x => x.trim()) || '').replace(/[\u200b\s]+/g, ' ').trim();
+    if (t.length > d.title.length && t.startsWith(d.title)) d.title = t.slice(0, 80);
+  } }); }
 function saveDocs(){ docs.forEach(d => { if (!d.created) d.created = d.updated || Date.now(); }); store.set('plume-docs', JSON.stringify(docs)); }
 function docTitle(){
   const c = editor.cloneNode(true); resolveSuggestions(c);
@@ -6536,7 +6542,7 @@ function docTitle(){
   c.querySelectorAll('br').forEach(b => b.replaceWith('\n'));
   for (const el of c.querySelectorAll('h1,h2,h3,p,li,blockquote,div')) {
     const t = (el.textContent.split('\n').find(x => x.trim()) || '').replace(/[​\s]+/g, ' ').trim();
-    if (t) return t.length > 32 ? t.slice(0, 32)  : t;
+    if (t) return t.length > 80 ? t.slice(0, 80) : t;
   }
   return 'Sans titre';
 }
@@ -8752,6 +8758,7 @@ function coverHTML(v, title, kind, id){
   if (v.t === 'image' && v.img) return `<span class="cv cv-img"><img alt="" src="${esc(v.img)}"></span>`;
   if (v.t === 'title') return `<span class="cv cv-title cv-k-${kind}"><b>${t}</b></span>`;
   if (v.t === 'style') return `<span class="cv cv-st cv-${esc(v.s || 'cuir')}"><span class="cv-lab"><b>${t}</b></span></span>`;
+  if (v.t === 'source') return `<span class="cv cv-src">${esc((store.get('plume-code:' + id) || '').split('\n').slice(0, 34).map(l => l.slice(0, 70)).join('\n'))}</span>`;   // aperçu d'un fichier de code : ses premières lignes
   return `<span class="cv cv-motif" style="background-image:url(&quot;${motif(id || title || '', kind)}&quot;)"></span>`;
 }
 // Motif : un dessin par fichier, toujours le même pour un fichier donné, dans les teintes de sa section
@@ -8782,7 +8789,7 @@ function applyCovers(){
   libBody.querySelectorAll('.lib-card[data-id]').forEach(c => { const v = coverOf(c.dataset.id, 'docs'), pg = c.querySelector('.lib-page'); if (!v || !pg) return;
     const d = docs.find(x => x.id === c.dataset.id); pg.classList.add('has-cv'); pg.innerHTML = coverHTML(v, d?.title, 'docs', c.dataset.id); });
   libBody.querySelectorAll('.cn-card[data-cid]').forEach(c => { const m = (typeof cnList === 'function' ? cnList() : []).find(x => x.id === c.dataset.cid), v = coverOf(c.dataset.cid, m?.kind === 'pdf' ? 'pdf' : 'carnets'), cv = c.querySelector('.cn-cover'); if (!v || !cv) return; cv.classList.add('has-cv'); cv.innerHTML = coverHTML(v, m?.name, m?.kind === 'pdf' ? 'pdf' : 'carnets', c.dataset.cid); });
-  libBody.querySelectorAll('.lib-row[data-code]').forEach(c => { const v = coverOf(c.dataset.code, 'code'); c.querySelector('.cv-code')?.remove(); if (!v) return;
+  libBody.querySelectorAll('.lib-row[data-code]').forEach(c => { const v = coverOf(c.dataset.code, 'code') || { t: 'source' }; c.querySelector('.cv-code')?.remove();
     const f = codeList().find(x => x.id === c.dataset.code), o = c.querySelector('.lib-row-main'); if (!o) return;
     o.insertAdjacentHTML('afterbegin', `<span class="cv-code">${coverHTML(v, (f?.name || '').replace(/\.[a-z0-9]+$/i, ''), 'code', c.dataset.code)}</span>`); c.classList.add('has-cv'); });
   requestAnimationFrame(() => fitCoverTitles(libBody));
@@ -8810,9 +8817,8 @@ function coverImage(){ return new Promise(res => { const i = document.createElem
 function coverMenu(btn, id, kind, title){
   closePop();
   const v = coverOf(id, kind) || { t: 'auto' }, on = k => v.t === k ? ' aria-checked="true"' : ' aria-checked="false"';
-  const auto = kind === 'code' ? 'Icône (par défaut)' : 'Aperçu (par défaut)';
   openPop(btn, `<div class="mh">Vignette</div>
-    <button class="mi cv-mi" role="menuitemradio" data-cv="auto"${on('auto')}>${auto}</button>
+    <button class="mi cv-mi" role="menuitemradio" data-cv="auto"${on('auto')}>Aperçu</button>
     <button class="mi cv-mi" role="menuitemradio" data-cv="title"${on('title')}>Titre</button>
     <button class="mi cv-mi" role="menuitemradio" data-cv="motif"${on('motif')}>Couverture</button>
     <button class="mi cv-mi" role="menuitemradio" data-cv="image"${on('image')}>Image</button>
@@ -9256,7 +9262,7 @@ function libSettings(btn, onlyApp){
   const CK = '<svg class="mi-ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   openPop(btn, `<div class="lib-set">${onlyApp ? '<div class="mh">Réglages</div>' : `
     <div class="mh">Trier par</div>${LIB_SORTS.map(([k]) => `<button class="mi" data-s="${k}" aria-checked="${cur === k}">${CK}<span>${sortLabel(k)}</span></button>`).join('')}
-    <div class="mh">Vignettes</div><div class="chips" data-set="coverdef">${[['auto', libKind === 'code' ? 'Icône' : 'Aperçu'], ['title', 'Titre'], ['motif', 'Couverture']].map(([k, n]) => `<button class="mi" data-v="${k}" aria-checked="${k === (coverDef(libKind)?.t || 'auto')}">${n}</button>`).join('')}</div>
+    <div class="mh">Vignettes</div><div class="chips" data-set="coverdef">${[['auto', 'Aperçu'], ['title', 'Titre'], ['motif', 'Couverture']].map(([k, n]) => `<button class="mi" data-v="${k}" aria-checked="${k === (coverDef(libKind)?.t || 'auto')}">${n}</button>`).join('')}</div>
     <div class="mh">Affichage</div><div class="chips" data-set="view"><button class="mi" data-v="grid" aria-checked="${view === 'grid'}">Grille</button><button class="mi" data-v="list" aria-checked="${view === 'list'}">Liste</button></div>`}
     <div class="mh">Intelligence artificielle</div><div class="chips" data-set="ai" data-ainame>${Object.entries(AI_PROVIDERS).map(([k, n]) => `<button class="mi" data-v="${k}" aria-checked="${k === aiProvider()}">${k === 'apple' ? 'Apple' : n}</button>`).join('')}</div>
     <div class="ai-cfg" data-ainame>${aiCfgHTML()}</div>
