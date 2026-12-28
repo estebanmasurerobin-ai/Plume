@@ -5,7 +5,7 @@ import WidgetKit
 /// Les widgets de Plume (iPhone, iPad, Mac).
 ///  - « Récents » : les derniers fichiers ouverts, toutes sections ou une seule ; ▲ ▼ pour passer aux suivants.
 ///  - « Plume » : les quatre sections ; un toucher ouvre la section, « + » crée un nouveau fichier.
-///  - « Nouveau » : un seul geste pour un nouveau carnet (page, infini, tableau blanc), document, code ou PDF.
+///  - « Nouveau » : un seul geste pour un nouveau carnet (Page, Infini, Tableau), document, code ou PDF.
 /// Un widget ne défile pas au doigt (Apple ne permet que des boutons et des liens) : d'où les flèches.
 @main
 struct PlumeWidgetBundle: WidgetBundle {
@@ -42,7 +42,7 @@ enum NewChoice: String, AppEnum {
 
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Créer"
     static let caseDisplayRepresentations: [NewChoice: DisplayRepresentation] = [
-        .carnet: "Carnet (page par page)", .infini: "Carnet (page infinie)", .tableau: "Tableau blanc",
+        .carnet: "Carnet Page", .infini: "Carnet Infini", .tableau: "Carnet Tableau",
         .document: "Document", .code: "Fichier de code", .pdf: "PDF",
     ]
 
@@ -68,9 +68,9 @@ enum NewChoice: String, AppEnum {
 
     var label: String {
         switch self {
-        case .carnet: "Nouveau carnet"
-        case .infini: "Carnet infini"
-        case .tableau: "Tableau blanc"
+        case .carnet: "Carnet Page"
+        case .infini: "Carnet Infini"
+        case .tableau: "Carnet Tableau"
         case .document: "Nouveau document"
         case .code: "Nouveau code"
         case .pdf: "Nouveau PDF"
@@ -306,8 +306,8 @@ struct RecentsView: View {
             if let f = entry.files.first {
                 Group {
                     FileIcon(section: f.section, size: 36)
-                    Text(f.name).font(.subheadline.weight(.semibold)).lineLimit(2)
-                    Text(FileRow.when(f.date)).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    Text(f.name).font(.subheadline.weight(.semibold)).noDots()
+                    Text(FileRow.when(f.date)).font(.caption2).foregroundStyle(.secondary).noDots()
                 }
                 .invalidatableContent()
                 Spacer(minLength: 0)
@@ -326,8 +326,8 @@ struct RecentsView: View {
         VStack(alignment: .leading, spacing: 1) {
             Label("Plume", systemImage: "clock.arrow.circlepath").font(.caption2.weight(.semibold)).widgetAccentable()
             if let f = entry.files.first {
-                Text(f.name).font(.headline).lineLimit(1)
-                Text(FileRow.when(f.date)).font(.caption2).lineLimit(1)
+                Text(f.name).font(.headline).noDots()
+                Text(FileRow.when(f.date)).font(.caption2).noDots()
             } else {
                 Text("Aucun fichier récent").font(.caption)
             }
@@ -340,7 +340,7 @@ struct RecentsView: View {
     private var empty: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Aucun fichier pour l'instant").font(.subheadline.weight(.semibold))
-            Text("Ouvre Plume : tes derniers fichiers apparaîtront ici.").font(.caption).foregroundStyle(.secondary)
+            Text("Ouvre Plume : tes derniers fichiers apparaîtront ici.").font(.caption).foregroundStyle(.secondary).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -367,8 +367,8 @@ struct FileRow: View {
         HStack(spacing: 10) {
             FileIcon(section: file.section)
             VStack(alignment: .leading, spacing: 1) {
-                Text(file.name).font(.subheadline.weight(.medium)).lineLimit(1)
-                Text(subtitle).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                Text(file.name).font(.subheadline.weight(.medium)).noDots()
+                Text(subtitle).font(.caption2).foregroundStyle(.secondary).noDots()
             }
             Spacer(minLength: 0)
         }
@@ -391,6 +391,17 @@ struct FileRow: View {
             return d.formatted(.dateTime.day().month(.abbreviated).locale(fr))
         }
         return d.formatted(.dateTime.day().month(.abbreviated).year().locale(fr))
+    }
+}
+
+/// Jamais de « … » : un nom trop long est coupé au bord, en fondu (comme dans Plume)
+extension View {
+    func noDots() -> some View {
+        fixedSize(horizontal: true, vertical: false)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .clipped()
+            .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.82),
+                                         .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing))
     }
 }
 
@@ -445,7 +456,7 @@ struct ActionsView: View {
                     Link(destination: PlumeAction.library(section: s).url) {
                         VStack(spacing: 6) {
                             FileIcon(section: s, size: 40)
-                            Text(s.title).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                            Text(s.title).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .contentShape(Rectangle())
@@ -477,7 +488,7 @@ struct ActionsView: View {
             Link(destination: PlumeAction.library(section: s).url) {
                 HStack(spacing: 8) {
                     FileIcon(section: s, size: 32)
-                    Text(s.title).font(.headline).lineLimit(1)
+                    Text(s.title).font(.headline).lineLimit(1).minimumScaleFactor(0.6)
                     Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
@@ -485,7 +496,7 @@ struct ActionsView: View {
             if let f = entry.latest[s] {
                 Link(destination: PlumeAction.open(section: s, id: f.id).url) {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(f.name).font(.subheadline).lineLimit(2)
+                        Text(f.name).font(.subheadline).noDots()
                         Text(FileRow.when(f.date)).font(.caption2).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -578,7 +589,7 @@ struct NewView: View {
             }
             .widgetAccentable()
             Spacer(minLength: 0)
-            Text(entry.choice.label).font(.headline).lineLimit(2)
+            Text(entry.choice.label).font(.headline).lineLimit(2).minimumScaleFactor(0.7)
             Text("Plume").font(.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

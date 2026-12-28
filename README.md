@@ -35,7 +35,7 @@ clic droit sur le bureau › Modifier les widgets) :
   Un toucher ouvre ce fichier précis ; ▲ ▼ montrent les suivants. Un widget ne peut pas défiler au doigt
   (Apple n'y permet que des boutons et des liens), d'où les flèches.
 - **Plume** : les quatre sections (PDF, Documents, Code, Carnets) ; un toucher ouvre la section, « + » crée un fichier.
-- **Nouveau** : un nouveau carnet (page, infini ou tableau blanc), document, code ou PDF en un toucher.
+- **Nouveau** : un nouveau carnet (Page, Infini ou Tableau), document, code ou PDF en un toucher.
   Sur iPhone/iPad, aussi en rond sur l'écran verrouillé.
 
 L'app et les widgets partagent un « groupe d'apps » (marche avec un compte Apple gratuit) :
