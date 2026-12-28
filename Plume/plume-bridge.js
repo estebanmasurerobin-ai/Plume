@@ -257,7 +257,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 /* vue liste : petite vignette, même ligne teintée pour le fichier ouvert */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="list"] .lib-row-ico.lib-mini{width:24px!important;height:30px!important;border-radius:5px!important;overflow:hidden!important;padding:0!important;background:var(--bg)!important;box-shadow:0 0 0 .5px var(--glass-line),0 1px 3px rgba(0,0,0,.12)!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library .lib-mini .cv-src{padding:3px 2px;font-size:2px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library[data-view="list"] :is(.lib-mini,.cn-cover) .cv-title b{display:none}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library[data-view="list"] :is(.lib-mini,.cn-cover) :is(.cv-title b,.cv-lab){display:none}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="list"] .cn-card.on .cn-cover{box-shadow:0 0 0 .5px var(--glass-line),0 1px 3px rgba(0,0,0,.12)!important;outline:0!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library[data-view="list"] .cn-card .cn-card-open > span:not(.cn-cover){max-width:100%!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library[data-view="list"] .lib-row[data-code] > .lib-more{margin-right:8px!important}
