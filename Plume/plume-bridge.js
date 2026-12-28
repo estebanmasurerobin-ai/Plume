@@ -1405,6 +1405,13 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     document.body ? start() : document.addEventListener('DOMContentLoaded', start);
   })();
   document.addEventListener('DOMContentLoaded', mark);
+  /* ---------- Échap dans la recherche de la bibliothèque : efface et referme le champ (avant : ouvrait le dernier fichier) ---------- */
+  addEventListener('keydown', e => {
+    const q = e.target; if (e.key !== 'Escape' || !q || q.id !== 'lib-q') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (q.value) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); }
+    q.blur(); document.documentElement.classList.remove('plume-q-open');
+  }, true);
   /* ---------- Mac : une bulle d'outils répond sur toute sa hauteur (38 pt), pas seulement sur le bouton (32 pt) ---------- */
   if (isMac) {
     const near = e => {

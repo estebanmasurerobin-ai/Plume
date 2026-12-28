@@ -681,9 +681,23 @@ private struct MouseArea: NSViewRepresentable {
         override var mouseDownCanMoveWindow: Bool { false }
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
         private func x(_ e: NSEvent) -> CGFloat { convert(e.locationInWindow, from: nil).x }
+        // la zone de titre déplace la fenêtre avant que la vue reçoive le glissé : fenêtre fixe tant que la souris est sur la barre
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            trackingAreas.forEach(removeTrackingArea)
+            addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect], owner: self))
+        }
+        override func mouseEntered(with e: NSEvent) { window?.isMovable = false }
+        override func mouseMoved(with e: NSEvent) { if window?.isMovable == true { window?.isMovable = false } }
+        override func mouseExited(with e: NSEvent) { window?.isMovable = true }
+        override func viewWillMove(toWindow w: NSWindow?) { if w !== window { window?.isMovable = true }; super.viewWillMove(toWindow: w) }
+
         override func mouseDown(with e: NSEvent) { from = x(e); changed?(from, false) }
         override func mouseDragged(with e: NSEvent) { changed?(x(e), abs(x(e) - from) > 6) }
-        override func mouseUp(with e: NSEvent) { ended?(x(e)) }
+        override func mouseUp(with e: NSEvent) {
+            ended?(x(e))
+            if !bounds.contains(convert(e.locationInWindow, from: nil)) { window?.isMovable = true }
+        }
     }
 }
 #endif
