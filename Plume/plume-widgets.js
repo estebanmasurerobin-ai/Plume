@@ -13,8 +13,8 @@
   const post = m => { try { H.plumeWidget.postMessage(m); } catch (e) {} };
 
   // ---------- page prête ? ----------
-  const ready = () => document.readyState === 'complete' && window.__plumeLibNav && window.plumeCarnet && window.plumeStudio &&
-    typeof showLibraryOf === 'function' && typeof closeLibrary === 'function';
+  const ready = () => document.readyState === 'complete' && window.__plumeLibNav && window.plumeCarnet && window.plumeStudio && window.__plumeWidgetAPI;
+  const W = () => window.__plumeWidgetAPI, showLibraryOf = k => W().showLib(k), closeLibrary = () => W().closeLib();
   let isReady = false, queue = [];
   window.__plumeWidgetDo = a => { if (isReady) run(a, 0); else queue.push(a); };
   const waitReady = () => {
@@ -32,9 +32,8 @@
       if (cn.isOpen()) { const id = ls('plume-cn-last'); return id ? cn.kind() + ':' + id : null; }
       const st = document.getElementById('studio');
       if (st && !st.hidden) { const id = ls('plume-code-cur'); return id ? 'code:' + id : null; }
-      const lib = document.getElementById('library');
-      if (lib && !lib.hidden) return null;
-      const a = (typeof activeId !== 'undefined' && activeId) || ls('plume-active');
+      if (W().libOpen()) return null;
+      const a = W().active() || ls('plume-active');
       return a ? 'docs:' + a : null;
     } catch (e) { return null; }
   }
@@ -63,14 +62,14 @@
         } else if (k === 'pdf') {
           showLibraryOf('pdf'); closeLibrary();
           const id = cn.create('PDF sans titre', 'blanc', 'pages');
-          if (typeof id === 'string') { if (typeof cnUpd === 'function') cnUpd(id, m => { m.kind = 'pdf'; }); setTimeout(() => cn.openCarnet(id), 120); }
+          if (typeof id === 'string') { W().cnUpd(id, m => { m.kind = 'pdf'; }); setTimeout(() => cn.openCarnet(id), 120); }
         } else if (k === 'code') {
           showLibraryOf('code'); closeLibrary();
           const st = window.plumeStudio, id = st.createFile('python', 'sans titre');
           st.openFile(id);
         } else {
           showLibraryOf('docs'); closeLibrary();
-          if (typeof newDoc === 'function') newDoc();
+          W().newDoc();
         }
         setTimeout(() => tick(true), 400);
       }
