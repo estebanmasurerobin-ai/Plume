@@ -388,7 +388,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       if (k !== 1) sc.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, deltaY: -300 * Math.log(k), clientX: x, clientY: y }));
       return;
     }
-    const e = new Event(phase, { bubbles: true, cancelable: true }); e.scale = total; document.dispatchEvent(e);
+    const e = new Event(phase, { bubbles: true, cancelable: true }); e.scale = total; e.at = document.elementFromPoint(x, y); document.dispatchEvent(e);
   };
   if (isMac) {
     const ORD = ['pdf', 'docs', 'code', 'carnets'];
