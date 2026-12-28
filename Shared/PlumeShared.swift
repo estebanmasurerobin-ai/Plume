@@ -7,10 +7,10 @@ import SwiftUI
 /// Un toucher dans un widget ouvre l'app avec une adresse plumeapp://… (voir `PlumeLink`).
 enum PlumeShared {
     /// Identifiant du groupe d'apps, mis dans l'Info.plist au moment de compiler (PLUME_APP_GROUP) :
-    /// iPhone/iPad « group.fr.plume.ecriture », Mac « <équipe>.fr.plume.ecriture ».
+    /// iPhone/iPad « group.<équipe>.fr.plume.ecriture », Mac « <équipe>.fr.plume.ecriture ».
     static var groupID: String? {
         guard let g = Bundle.main.object(forInfoDictionaryKey: "PlumeAppGroup") as? String,
-              !g.isEmpty, !g.contains("$("), !g.hasPrefix(".") else { return nil }
+              !g.isEmpty, !g.contains("$("), !g.hasPrefix("."), !g.contains("..") else { return nil }
         return g
     }
 

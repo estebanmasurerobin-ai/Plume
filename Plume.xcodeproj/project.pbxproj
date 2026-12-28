@@ -160,9 +160,25 @@
 				TargetAttributes = {
 					A1B2C3D4E5F6A7B8C9D00013 = {
 						CreatedOnToolsVersion = 26.0;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = {
+								enabled = 1;
+							};
+							com.apple.ApplicationGroups.Mac = {
+								enabled = 1;
+							};
+						};
 					};
 					A1B2C3D4E5F6A7B8C9D10008 = {
 						CreatedOnToolsVersion = 26.0;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = {
+								enabled = 1;
+							};
+							com.apple.ApplicationGroups.Mac = {
+								enabled = 1;
+							};
+						};
 					};
 				};
 			};
@@ -234,7 +250,7 @@
 		A1B2C3D4E5F6A7B8C9D00002 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				PLUME_APP_GROUP = group.fr.plume.ecriture;
+				PLUME_APP_GROUP = "group.$(DEVELOPMENT_TEAM).fr.plume.ecriture";
 				"PLUME_APP_GROUP[sdk=macosx*]" = "$(DEVELOPMENT_TEAM).fr.plume.ecriture";
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -267,7 +283,7 @@
 		A1B2C3D4E5F6A7B8C9D00003 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				PLUME_APP_GROUP = group.fr.plume.ecriture;
+				PLUME_APP_GROUP = "group.$(DEVELOPMENT_TEAM).fr.plume.ecriture";
 				"PLUME_APP_GROUP[sdk=macosx*]" = "$(DEVELOPMENT_TEAM).fr.plume.ecriture";
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;

@@ -39,7 +39,7 @@ clic droit sur le bureau › Modifier les widgets) :
   Sur iPhone/iPad, aussi en rond sur l'écran verrouillé.
 
 L'app et les widgets partagent un « groupe d'apps » (marche avec un compte Apple gratuit) :
-`group.fr.plume.ecriture` sur iPhone/iPad, `<équipe>.fr.plume.ecriture` sur Mac. Si Xcode signale un souci de
+`group.<équipe>.fr.plume.ecriture` sur iPhone/iPad, `<équipe>.fr.plume.ecriture` sur Mac. Si Xcode signale un souci de
 signature pour **PlumeWidgets**, choisir la même équipe que pour Plume dans Signing & Capabilities (cible PlumeWidgets).
 
 ## Ce que l'app ajoute à la page
