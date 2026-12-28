@@ -234,6 +234,7 @@ struct TopSectionBar: View {
 
     var body: some View {
         HStack(spacing: 0) {
+            if model.sideFits {
             Button { model.runJS?("window.__plumeSideShow && window.__plumeSideShow()") } label: {
                 SideSymbol(size: Self.icon + 1)
                     .frame(width: Self.sideW, height: Self.inner)
@@ -241,13 +242,14 @@ struct TopSectionBar: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Afficher la barre latérale")
+            }
             #if os(iOS)
             if #available(iOS 26.0, *), !SectionBar.ownBar {
                 AppleWords(model: model, labels: Self.labels, kinds: Self.kinds, widths: widths)
                     .frame(width: total, height: Self.inner)
             } else { sections }
             #else
-            sections
+            if model.barW < 400 { sectionMenu } else { sections }
             #endif
             Button { model.runJS?("window.__plumeFind && window.__plumeFind()") } label: {
                 Image(systemName: "magnifyingglass").font(.system(size: Self.icon, weight: .medium))
@@ -262,6 +264,32 @@ struct TopSectionBar: View {
         .background { Color.clear.modifier(GlassCapsule()) }
         .fixedSize()
     }
+
+    #if os(macOS)
+    /// Fenêtre étroite : les noms ne tiennent plus, un menu les remplace (comme Années/Mois/Toutes dans Photos)
+    private var sectionMenu: some View {
+        let sel = Self.kinds.firstIndex(of: model.libKind) ?? 1
+        return Menu {
+            ForEach(0..<4, id: \.self) { i in
+                Button { if i != sel { model.pick(kind: Self.kinds[i]) } } label: {
+                    if i == sel { Label(Self.labels[i], systemImage: "checkmark") } else { Text(Self.labels[i]) }
+                }
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Text(Self.labels[sel]).font(.system(size: Self.font, weight: .medium))
+                    .foregroundStyle(model.tabColors.indices.contains(sel) ? model.tabColors[sel] : Color.accentColor)
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(.secondary)
+            }
+            .frame(width: model.barW - 2 * Self.pad - Self.sideW * (model.sideFits ? 2 : 1), height: Self.inner)
+            .contentShape(Rectangle())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .accessibilityLabel("Sections")
+    }
+    #endif
 
     private var sections: some View {
         let sel = Self.kinds.firstIndex(of: model.libKind) ?? 1

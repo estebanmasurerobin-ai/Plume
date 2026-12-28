@@ -15,6 +15,7 @@ final class PlumeModel: ObservableObject {
     /// Milieu de la barre du haut, depuis le haut de la page
     @Published var barY: CGFloat = 61
     @Published var barW: CGFloat = 420     // Mac : largeur de la barre du haut
+    @Published var sideFits = true         // assez de place pour la barre latérale
     /// Barre latérale ouverte : la barre du haut part vers elle
     @Published var sideOpen = false
     /// Choix fait dans la barre, que la page n'a pas encore confirmé : ses messages en retard ne ramènent pas
@@ -103,7 +104,7 @@ struct ContentView: View {
             SectionBar(model: model)
         }
         #if os(macOS)
-        .frame(minWidth: 520, minHeight: 420)
+        .frame(minWidth: 640, minHeight: 420)
         #endif
     }
 }

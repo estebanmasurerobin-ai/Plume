@@ -146,7 +146,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app:not(.plume-side-on) .library > .lib-head{padding-left:max(24px,var(--mac-l))!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app #lib-title{font-size:15px!important;line-height:20px!important;letter-spacing:0!important;font-weight:700!important;max-width:220px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app:not(.plume-side-on) #lib-title{max-width:calc(50vw - var(--bar-half) - var(--mac-l) - 16px)!important}
-@media (max-width:860px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app:not(.plume-side-on) #lib-title{visibility:hidden}}
+@media (max-width:879px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app:not(.plume-side-on) #lib-title{visibility:hidden}}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app .lib-body > .lib-actions{padding-top:18px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app .lib-body .lib-caps{top:7px!important;right:12px!important;height:38px!important;min-height:38px!important;padding:3px!important;box-sizing:border-box!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app .lib-body .lib-caps .tb{width:34px!important;min-width:34px!important;height:32px!important;min-height:32px!important}
@@ -464,15 +464,15 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       const cols = ORD.map(x => rgb(one ? cs.getPropertyValue('--accent') || '#007aff' : cs.getPropertyValue('--c-' + x) || '#007aff'));
       const seen = id => { const e = document.getElementById(id); return !!e && !e.hidden && e.offsetWidth > 0; };
       const cover = b.classList.contains('lib-open') || seen('carnet') || seen('studio');   // le document derrière ne défile pas
-      const st = JSON.stringify({ open, cover, bar: !(window.__plumeSideOn && window.__plumeSideOn()), top: !!(window.__plumeSideFits && window.__plumeSideFits()), ty: barY(lib), bw: barW(), kind: k || 'docs', prev: i > 0, next: i >= 0 && i < ORD.length - 1, cols });
+      const st = JSON.stringify({ open, cover, bar: !(window.__plumeSideOn && window.__plumeSideOn()), top: isMac || !!(window.__plumeSideFits && window.__plumeSideFits()), side: !!(window.__plumeSideFits && window.__plumeSideFits()), ty: barY(lib), bw: barW(), kind: k || 'docs', prev: i > 0, next: i >= 0 && i < ORD.length - 1, cols });
       if (st !== sent) { sent = st; H.plumeLib.postMessage(JSON.parse(st)); }
     };
     // milieu de la barre du haut : celui du titre quand tout tient sur une ligne, sinon la ligne au-dessus du titre
-    // Mac : largeur de la barre des sections, 42 % de l'écran (pas de la fenêtre) ; fenêtre trop étroite : ce qui tient
-    // entre le titre et les boutons de droite
+    // Mac : largeur de la barre des sections, 42 % de l'écran (pas de la fenêtre) ; fenêtre plus petite : ce qui tient
+    // entre le titre et les boutons de droite ; moins de 880 px : le menu (240 px)
     const barW = () => {
       if (!root0().classList.contains('plume-mac')) return 0;
-      const w = Math.round(Math.max(420, Math.min(960, screen.width * .42, innerWidth - 460))), v = w / 2 + 'px';
+      const w = innerWidth < 880 ? 240 : Math.round(Math.max(420, Math.min(960, screen.width * .42, innerWidth - 460))), v = w / 2 + 'px';
       if (root0().style.getPropertyValue('--bar-half') !== v) root0().style.setProperty('--bar-half', v);
       return w;
     };
@@ -520,7 +520,9 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const fits = () => innerWidth >= 740 && innerHeight >= 500;
     const on = () => fits() && !read(HID, !isMac);   // iPad : la barre fine en haut par défaut, comme Apple News
     // barre latérale masquée : la barre des sections passe en haut, au centre
-    const barTop = () => fits() && !on();
+    // Mac : toujours en haut (fenêtre étroite : un menu à la place des noms, comme le choix Années/Mois/Toutes de Photos) ;
+    // iPad étroit (Split View) : en bas, comme la barre d'onglets d'Apple
+    const barTop = () => (isMac || fits()) && !on();
     const barOne = () => barTop() && (isMac || innerWidth >= 1100);   // Mac : textes de 13 pt, tout tient toujours sur une ligne
     // Verre d'Apple dans la bibliothèque : les boutons « Nouveau, Ouvrir… » et la bulle des réglages sont épinglés sous
     // le titre (ils ne défilent plus), pour que le verre de l'app reste collé à eux ; les fichiers passent derrière.
