@@ -159,6 +159,8 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
                 if m.barTop != top { m.barTop = top }
                 let y = (body["ty"] as? NSNumber).map { CGFloat($0.doubleValue) } ?? 0
                 if y > 0, m.barY != y { m.barY = y }
+                let bw = (body["bw"] as? NSNumber).map { CGFloat($0.doubleValue) } ?? 0
+                if bw > 0, m.barW != bw { m.barW = bw }
                 let side = open && !(body["bar"] as? Bool ?? true)
                 if m.sideOpen != side { m.sideOpen = side }
                 if m.libOpen != bar { m.libOpen = bar }

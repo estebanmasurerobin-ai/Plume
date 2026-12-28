@@ -9,8 +9,8 @@
   const isMac = /Macintosh/.test(navigator.userAgent) && !('ontouchend' in document);
   window.plumeApp = { native: true, platform: isMac ? 'mac' : 'ios' };
   // La page peut ne pas encore avoir de <html> au tout début : on (re)marque à DOMContentLoaded.
-  const APP_CSS = `html.plume-mac{--app-sat:20px}
-html.plume-mac.plume-fs{--app-sat:0px}
+  const APP_CSS = `html.plume-mac{--app-sat:0px;--mac-l:100px}
+html.plume-mac.plume-fs{--mac-l:12px}
 /* vrai Liquid Glass d'Apple (iOS 26 / macOS 26) : l'app dessine chaque bulle (son verre, puis ses icônes et textes
    par-dessus) ; la bulle de la page devient transparente, son contenu invisible mais toujours touchable */
 html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-on{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-color:transparent!important;outline:0!important}
@@ -56,9 +56,6 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 @media (max-width:600px){html{--lib-pad:16px}}
 /* Code sur iPhone : la barre reste sous l'heure, d'où qu'on l'ouvre */
 @media (max-width:600px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio > .st-bar.st-bar.st-bar{border-top:var(--app-sat,env(safe-area-inset-top,0px)) solid transparent!important;padding-top:9px!important}}
-/* Mac, tout sur une ligne : le titre commence après les boutons de la fenêtre */
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-bar-one:not(.plume-fs) .library > .lib-head{padding-left:96px!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-bar-one:not(.plume-fs) #lib-title{max-width:calc(50vw - var(--bar-half) - 112px)!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on .library > .lib-body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on .library.lib-selecting > .lib-body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 110px)!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-side-on .library .lib-selbar{left:calc(50% + var(--ps-w) / 2)!important;max-width:calc(100vw - var(--ps-w) - 32px)!important}
@@ -136,6 +133,32 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 /* même titre en tête des trois panneaux */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.ol-head,.st-side-h,.cn-side-h){box-sizing:border-box!important;flex:none!important;display:flex!important;align-items:center!important;height:56px!important;min-height:0!important;padding:0 10px 0 20px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.ol-head h2,.st-side-h,.cn-side-h){font:700 20px/1.4 var(--ui-font)!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--fg)!important}
+/* ---------- Mac : barres du haut au format des apps Mac ----------
+   Une seule ligne de 52 pt, centrée sur les boutons rouge/orange/vert (déplacés par WindowStyler), capsules de 38 pt (mesuré dans Finder, Calendrier et Photos),
+   texte de 13 pt. --mac-l = place prise à gauche par les boutons de la fenêtre (12 px en plein écran). */
+html.plume-mac{--bar-half:210px}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)){box-sizing:border-box!important;height:52px!important;min-height:52px!important;padding:7px 12px 7px var(--mac-l)!important;border-top:0!important;gap:8px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)) .tb-group{height:38px!important;min-height:38px!important;max-height:38px!important;padding:3px!important;box-sizing:border-box!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)) .tb-group .tb{height:32px!important;min-height:32px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)) .tb-group .tb:not(.tb-labelled):not(#cn-name):not(#cn-zoom):not(#para-btn):not(#font-btn):not(#size-btn):not(#st-file):not(#st-lang){width:34px!important;min-width:34px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)) .tb-group .tb svg:not(.cn-fl){width:18px!important;height:18px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app .library > .lib-head{box-sizing:border-box!important;height:52px!important;min-height:52px!important;padding:7px 12px 7px 24px!important;align-items:center!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app:not(.plume-side-on) .library > .lib-head{padding-left:max(24px,var(--mac-l))!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app #lib-title{font-size:15px!important;line-height:20px!important;letter-spacing:0!important;font-weight:700!important;max-width:220px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app:not(.plume-side-on) #lib-title{max-width:calc(50vw - var(--bar-half) - var(--mac-l) - 16px)!important}
+@media (max-width:860px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app:not(.plume-side-on) #lib-title{visibility:hidden}}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app .lib-body > .lib-actions{padding-top:18px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app .lib-body .lib-caps{top:7px!important;right:12px!important;height:38px!important;min-height:38px!important;padding:3px!important;box-sizing:border-box!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app .lib-body .lib-caps .tb{width:34px!important;min-width:34px!important;height:32px!important;min-height:32px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app .lib-body .lib-caps .tb svg{width:18px!important;height:18px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app .lib-body .lib-caps .lib-vt svg{margin:-9px 0 0 -9px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app body > header.bar :is(.tools,.meta){padding:0!important;align-self:center!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app body > header.bar .meta > .tb-group{margin-top:0!important;margin-bottom:0!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app .library .lib-qw{height:38px!important;padding:3px!important;margin-left:auto!important;margin-right:126px!important;flex:0 1 220px!important;min-width:90px!important;max-width:220px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app.plume-bar-top .library .lib-qw{max-width:min(220px,calc(50vw - var(--bar-half) - 150px))!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app .library .lib-qw > #lib-q{height:32px!important;font-size:13px!important;padding:0 12px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app .plume-side > .ps-top{padding:19px 12px 7px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app .plume-side > .ps-top .ps-btn{width:38px!important;height:38px!important}
 /* iPhone : mêmes bulles d'outils dans les 4 sections */
 @media (max-width:600px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #cn-share{display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#carnet > .cn-bar:not(.cn-dock),#studio > .st-bar){box-sizing:border-box!important;min-height:calc(72px + var(--app-sat,env(safe-area-inset-top,0px)))!important;padding-top:calc(9px + var(--app-sat,env(safe-area-inset-top,0px)))!important;padding-bottom:9px!important}
@@ -168,9 +191,6 @@ html.plume-app,html.plume-app body{overscroll-behavior:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio > .st-bar{padding-top:9px!important;padding-left:13px!important;padding-right:13px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet > .cn-bar:not(.cn-dock){padding-top:9px!important;padding-left:13px!important;padding-right:13px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) body > header.bar{padding-left:13px!important;padding-right:13px!important}
-/* Mac en plein écran : boutons à 16 px des bords, comme l'aperçu du tableau blanc (avant : collés dans le coin) */
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-fs body > header.bar{padding-top:13px!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-fs #studio > .st-bar,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-fs #carnet > .cn-bar:not(.cn-dock){padding-top:16px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) body > header.bar .tools.more-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent)}
 @media (max-width:600px){
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio > .st-bar{padding-top:9px!important;padding-left:13px!important;padding-right:13px!important}
@@ -444,11 +464,21 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       const cols = ORD.map(x => rgb(one ? cs.getPropertyValue('--accent') || '#007aff' : cs.getPropertyValue('--c-' + x) || '#007aff'));
       const seen = id => { const e = document.getElementById(id); return !!e && !e.hidden && e.offsetWidth > 0; };
       const cover = b.classList.contains('lib-open') || seen('carnet') || seen('studio');   // le document derrière ne défile pas
-      const st = JSON.stringify({ open, cover, bar: !(window.__plumeSideOn && window.__plumeSideOn()), top: !!(window.__plumeSideFits && window.__plumeSideFits()), ty: barY(lib), kind: k || 'docs', prev: i > 0, next: i >= 0 && i < ORD.length - 1, cols });
+      const st = JSON.stringify({ open, cover, bar: !(window.__plumeSideOn && window.__plumeSideOn()), top: !!(window.__plumeSideFits && window.__plumeSideFits()), ty: barY(lib), bw: barW(), kind: k || 'docs', prev: i > 0, next: i >= 0 && i < ORD.length - 1, cols });
       if (st !== sent) { sent = st; H.plumeLib.postMessage(JSON.parse(st)); }
     };
     // milieu de la barre du haut : celui du titre quand tout tient sur une ligne, sinon la ligne au-dessus du titre
+    // Mac : largeur de la barre des sections, 42 % de l'écran (pas de la fenêtre) ; fenêtre trop étroite : ce qui tient
+    // entre le titre et les boutons de droite
+    const barW = () => {
+      if (!root0().classList.contains('plume-mac')) return 0;
+      const w = Math.round(Math.max(420, Math.min(960, screen.width * .42, innerWidth - 460))), v = w / 2 + 'px';
+      if (root0().style.getPropertyValue('--bar-half') !== v) root0().style.setProperty('--bar-half', v);
+      return w;
+    };
+    const root0 = () => document.documentElement;
     const barY = lib => {
+      if (root0().classList.contains('plume-mac')) return 26;
       if (!lib || lib.hidden) return 0;
       const h = lib.querySelector('.lib-head'), t = document.getElementById('lib-title');
       return Math.round(window.__plumeBarOne && window.__plumeBarOne() && t && t.offsetHeight ? t.offsetTop + t.offsetHeight / 2 : Math.max(29, parseFloat(getComputedStyle(h).paddingTop) - 39));
@@ -491,7 +521,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const on = () => fits() && !read(HID, !isMac);   // iPad : la barre fine en haut par défaut, comme Apple News
     // barre latérale masquée : la barre des sections passe en haut, au centre
     const barTop = () => fits() && !on();
-    const barOne = () => barTop() && innerWidth >= 1100;
+    const barOne = () => barTop() && (isMac || innerWidth >= 1100);   // Mac : textes de 13 pt, tout tient toujours sur une ligne
     // Verre d'Apple dans la bibliothèque : les boutons « Nouveau, Ouvrir… » et la bulle des réglages sont épinglés sous
     // le titre (ils ne défilent plus), pour que le verre de l'app reste collé à eux ; les fichiers passent derrière.
     const pin = () => {

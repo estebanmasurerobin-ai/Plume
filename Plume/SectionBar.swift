@@ -197,27 +197,33 @@ struct TopSectionBar: View {
     @State private var sim = Drop()
     @State private var settleTick = 0
 
-    static let height: CGFloat = 50
-    private static let inner: CGFloat = 42, press: CGFloat = 58
     private static let kinds = ["pdf", "docs", "code", "carnets"]
     private static let labels = ["PDF", "Documents", "Code", "Carnets"]
-    private static let sideW: CGFloat = 50
-    /// Largeur de chaque nom, avec son air de chaque côté
-    private static let widths: [CGFloat] = labels.map { t in
-        #if os(iOS)
-        let f = UIFont.systemFont(ofSize: 18, weight: .semibold)
-        #else
-        let f = NSFont.systemFont(ofSize: 18, weight: .semibold)
-        #endif
-        return ceil((t as NSString).size(withAttributes: [.font: f]).width) + 36
+    #if os(macOS)
+    // Mac : barre fine (38 pt, texte de 13 pt, comme les barres d'outils des apps Mac), large, noms écartés.
+    // Largeur totale : proportionnelle à l'écran, donnée par la page (barW dans plume-bridge.js).
+    static let height: CGFloat = 38
+    private static let pad: CGFloat = 3, inner: CGFloat = 32, press: CGFloat = 45, sideW: CGFloat = 46, font: CGFloat = 13, icon: CGFloat = 15
+    private var widths: [CGFloat] {
+        let w = (model.barW - 2 * Self.pad - 2 * Self.sideW) / 4
+        return Array(repeating: w.rounded(.down), count: 4)
     }
-    private static let starts: [CGFloat] = widths.indices.map { widths[..<$0].reduce(0, +) }
-    private static let total: CGFloat = widths.reduce(0, +)
+    #else
+    static let height: CGFloat = 50
+    private static let pad: CGFloat = 4, inner: CGFloat = 42, press: CGFloat = 58, sideW: CGFloat = 50, font: CGFloat = 18, icon: CGFloat = 18
+    /// Largeur de chaque nom, avec son air de chaque côté
+    private static let nameWidths: [CGFloat] = labels.map { t in
+        ceil((t as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: font, weight: .semibold)]).width) + 36
+    }
+    private var widths: [CGFloat] { Self.nameWidths }
+    #endif
+    private var total: CGFloat { widths.reduce(0, +) }
 
-    private static func index(at x: CGFloat) -> Int { starts.lastIndex { $0 <= x } ?? 0 }
-    private static func center(_ i: Int) -> CGFloat { starts[i] + widths[i] / 2 }
+    private func start(_ i: Int) -> CGFloat { widths[..<i].reduce(0, +) }
+    private func index(at x: CGFloat) -> Int { (0..<4).last { start($0) <= x } ?? 0 }
+    private func center(_ i: Int) -> CGFloat { start(i) + widths[i] / 2 }
     /// Largeur de la bulle : elle passe en douceur de celle d'un nom à celle du suivant
-    private static func width(at x: CGFloat) -> CGFloat {
+    private func width(at x: CGFloat) -> CGFloat {
         guard x > center(0) else { return widths[0] }
         guard x < center(3) else { return widths[3] }
         let i = (0..<3).last { center($0) <= x } ?? 0
@@ -229,7 +235,7 @@ struct TopSectionBar: View {
     var body: some View {
         HStack(spacing: 0) {
             Button { model.runJS?("window.__plumeSideShow && window.__plumeSideShow()") } label: {
-                SideSymbol()
+                SideSymbol(size: Self.icon + 1)
                     .frame(width: Self.sideW, height: Self.inner)
                     .contentShape(Rectangle())
             }
@@ -237,14 +243,14 @@ struct TopSectionBar: View {
             .accessibilityLabel("Afficher la barre latérale")
             #if os(iOS)
             if #available(iOS 26.0, *), !SectionBar.ownBar {
-                AppleWords(model: model, labels: Self.labels, kinds: Self.kinds, widths: Self.widths)
-                    .frame(width: Self.total, height: Self.inner)
+                AppleWords(model: model, labels: Self.labels, kinds: Self.kinds, widths: widths)
+                    .frame(width: total, height: Self.inner)
             } else { sections }
             #else
             sections
             #endif
             Button { model.runJS?("window.__plumeFind && window.__plumeFind()") } label: {
-                Image(systemName: "magnifyingglass").font(.system(size: 18, weight: .medium))
+                Image(systemName: "magnifyingglass").font(.system(size: Self.icon, weight: .medium))
                     .foregroundStyle(Color.primary)
                     .frame(width: Self.sideW, height: Self.inner)
                     .contentShape(Rectangle())
@@ -252,18 +258,18 @@ struct TopSectionBar: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Rechercher")
         }
-        .padding(4)
+        .padding(Self.pad)
         .background { Color.clear.modifier(GlassCapsule()) }
         .fixedSize()
     }
 
     private var sections: some View {
         let sel = Self.kinds.firstIndex(of: model.libKind) ?? 1
-        let lo = Self.center(0), hi = Self.center(3)
-        let raw = drag ?? Self.center(sel)
+        let lo = center(0), hi = center(3)
+        let raw = drag ?? center(sel)
         let x = raw < lo ? lo - rubber(lo - raw) : (raw > hi ? hi + rubber(raw - hi) : raw)
         let active = pressing || drag != nil
-        let bw = Self.width(at: x) + (active ? 18 : 0)
+        let bw = width(at: x) + (active ? 18 : 0)
         let target = Drop.Target(l: x - bw / 2, r: x + bw / 2, h: active ? Self.press : Self.inner, dragging: drag != nil)
         let _ = settleTick
 
@@ -284,7 +290,7 @@ struct TopSectionBar: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
-            .frame(width: Self.total, height: Self.inner, alignment: .topLeading)
+            .frame(width: total, height: Self.inner, alignment: .topLeading)
         }
         .contentShape(Rectangle())
         .gesture(
@@ -292,7 +298,7 @@ struct TopSectionBar: View {
                 .updating($pressing) { _, st, _ in if !st { st = true } }
                 .onChanged { g in if drag != nil || abs(g.translation.width) > 6 { drag = g.location.x } }
                 .onEnded { g in
-                    let k = Self.kinds[Self.index(at: g.location.x)]
+                    let k = Self.kinds[index(at: g.location.x)]
                     drag = nil
                     if k != model.libKind { model.pick(kind: k) }
                 }
@@ -306,12 +312,12 @@ struct TopSectionBar: View {
             ForEach(0..<4, id: \.self) { i in
                 let on = Self.kinds[i] == model.libKind
                 Text(Self.labels[i])
-                    .font(.system(size: 18, weight: on ? .semibold : .medium))
+                    .font(.system(size: Self.font, weight: on && Self.height > 40 ? .semibold : .medium))
                     .lineLimit(1)
                     .fixedSize()
                     .foregroundStyle(colored ? (model.tabColors.indices.contains(i) ? model.tabColors[i] : Color.accentColor) : Color.primary)
                     .scaleEffect(grow)
-                    .frame(width: Self.widths[i], height: Self.inner)
+                    .frame(width: widths[i], height: Self.inner)
                     .accessibilityIdentifier("section-" + Self.kinds[i])
                     .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
                     .accessibilityAction { if !on { model.pick(kind: Self.kinds[i]) } }
@@ -378,8 +384,13 @@ private struct Pocket: Shape {
 
 /// Le bouton standard d'Apple pour la barre latérale : le même symbole dans la barre du haut et dans la barre latérale
 struct SideSymbol: View {
+    #if os(macOS)
+    var size: CGFloat = 15
+    #else
+    var size: CGFloat = 19
+    #endif
     var body: some View {
-        Image(systemName: "sidebar.left").font(.system(size: 19, weight: .medium)).foregroundStyle(Color.primary)
+        Image(systemName: "sidebar.left").font(.system(size: size, weight: .medium)).foregroundStyle(Color.primary)
     }
 }
 
