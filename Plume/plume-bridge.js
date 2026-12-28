@@ -23,12 +23,13 @@ html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):
 html.plume-app{--ps-w:0px}
 html.plume-side-on{--ps-w:336px}
 @media (max-width:999px){html.plume-side-on{--ps-w:284px}}
-html.plume-side-on .plume-side{display:flex;flex-direction:column;position:absolute;z-index:7;left:8px;top:max(8px,env(safe-area-inset-top,0px));bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 8px));width:calc(var(--ps-w) - 8px);box-sizing:border-box;border-radius:24px;background:color-mix(in srgb,var(--fg) 6%,var(--bg));box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--fg) 14%,transparent);overflow:hidden;-webkit-user-select:none;user-select:none}
-.ps-top{display:flex;justify-content:flex-end;padding:8px 10px 4px;flex:none}
+/* collée au bord de l'écran, sur toute la hauteur ; elle dépasse de 12 px pour que le verre ne montre un bord qu'à droite */
+html.plume-side-on .plume-side{display:flex;flex-direction:column;position:absolute;z-index:7;left:-12px;top:-12px;bottom:-12px;width:calc(var(--ps-w) + 4px);box-sizing:border-box;padding-left:16px;border-radius:0;background:color-mix(in srgb,var(--fg) 6%,var(--bg));box-shadow:inset -.5px 0 0 color-mix(in srgb,var(--fg) 14%,transparent);overflow:hidden;-webkit-user-select:none;user-select:none}
+.ps-top{display:flex;justify-content:flex-end;padding:calc(20px + max(8px,env(safe-area-inset-top,0px))) 10px 4px;flex:none}
 .ps-btn{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:transparent;color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0}
 .ps-btn:active{background:color-mix(in srgb,var(--fg) 12%,transparent)}
 .ps-btn svg,.ps-chev svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.ps-list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 12px}
+.ps-list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 10px calc(24px + env(safe-area-inset-bottom,0px))}
 .ps-list h3{margin:22px 14px 8px;font:600 16px/1.3 var(--ui-font);color:var(--ui)}
 .ps-row{display:flex;align-items:center;position:relative;border-radius:999px;margin:1px 0}
 .ps-row.on{background:color-mix(in srgb,var(--fg) 11%,transparent)}
@@ -44,7 +45,7 @@ html.plume-side-on .plume-side{display:flex;flex-direction:column;position:absol
 .ps-file .ps-go{height:46px;font-size:18px;font-weight:400}
 .ps-file .ps-go svg{width:25px;height:25px;margin:0 2px;stroke:var(--ui)}
 .ps-file .ps-chev{height:46px}
-.ps-n{flex:1;min-width:0;overflow:hidden;text-overflow:clip;white-space:nowrap}
+.ps-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ps-c{flex:none;color:var(--ui);font:500 17px/1 var(--ui-font);font-variant-numeric:tabular-nums}
 .ps-chev{width:30px;height:54px;margin-right:-8px;flex:none;border:0;background:transparent;color:var(--ui);display:grid;place-items:center;padding:0;cursor:pointer}
 .ps-chev svg{width:15px;height:15px;stroke-width:2.6;transition:transform .2s}
@@ -125,7 +126,21 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 /* Code, barre masquée : le texte reste sous l'heure */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio.sec-barless > .st-main{padding-top:var(--app-sat,env(safe-area-inset-top,0px))!important}
 /* plan du document et plan du code : panneaux de verre flottants, qui défilent en entier */
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .outline-side{left:8px!important;top:calc(var(--bar-h,0px) + var(--vv-top,0px) + 8px)!important;bottom:max(8px,env(safe-area-inset-bottom,0px))!important;width:276px!important;border-radius:24px!important;overflow:hidden auto!important;overscroll-behavior:contain;scrollbar-width:none}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .outline-side{left:-12px!important;top:calc(var(--bar-h,0px) + var(--vv-top,0px))!important;bottom:-12px!important;width:252px!important;max-width:none!important;padding:0 0 calc(12px + env(safe-area-inset-bottom,0px)) 12px!important;border-radius:0!important;overflow:hidden auto!important;overscroll-behavior:contain;scrollbar-width:none}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng #studio .st-side{width:252px!important;margin:0 0 -16px -16px!important;padding-left:12px!important;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important;border-radius:0!important}
+@media (max-width:899px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng #studio .st-side{position:fixed!important;left:-12px!important;top:var(--sbar-h,70px)!important;bottom:-12px!important;margin:0!important;padding-top:0!important}}
+@media (min-width:960px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng body.outline-open .page{padding-left:calc(240px + 16px)}html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng body.outline-open .bar-toggle{left:calc(240px + 10px)}}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet .cn-side{width:240px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet.cn-side-on .sec-bar-toggle{left:calc(240px + 10px)!important}
+@media (max-width:600px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet.cn-side-on .sec-bar-toggle{left:auto!important}}
+/* même titre en tête des trois panneaux */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.ol-head,.st-side-h,.cn-side-h){box-sizing:border-box!important;flex:none!important;display:flex!important;align-items:center!important;height:56px!important;min-height:0!important;padding:0 10px 0 20px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.ol-head h2,.st-side-h,.cn-side-h){font:700 20px/1.4 var(--ui-font)!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--fg)!important}
+/* iPhone : mêmes bulles d'outils dans les 4 sections */
+@media (max-width:600px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #cn-share{display:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(#carnet > .cn-bar:not(.cn-dock),#studio > .st-bar){box-sizing:border-box!important;min-height:calc(72px + var(--app-sat,env(safe-area-inset-top,0px)))!important;padding-top:calc(9px + var(--app-sat,env(safe-area-inset-top,0px)))!important;padding-bottom:9px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet > .cn-bar:not(.cn-dock) .cn-srow .tb-group:not(.cn-cap){height:54px!important;min-height:54px!important;max-height:54px!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #carnet > .cn-bar:not(.cn-dock) .cn-srow .tb-group:not(.cn-cap):not(.cn-row2) > .tb:not(.cn-q){width:46px!important;min-width:46px!important;height:44px!important}}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .st-side{overflow:hidden auto!important;overscroll-behavior:contain;scrollbar-width:none}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng :is(.outline-side,.st-side)::-webkit-scrollbar{display:none}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .outline-side > .ol-body,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-ng .st-side > .st-side-b{overflow:visible!important;flex:none!important}
@@ -199,7 +214,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lg-seg,.tabbar-ios,.lib-kinds),html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) :is(.lg-seg,.tabbar-ios,.lib-kinds):is(.lg-drag,:active){scale:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #lib-close{display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code]{overflow:visible!important}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code].has-cv .cv-code{display:block!important;grid-column:1 / 3!important;grid-row:1!important;width:100%!important;height:calc(100cqw * 225 / 174)!important;aspect-ratio:auto!important;margin:0 0 8px!important;border-radius:18px!important;overflow:hidden!important;box-shadow:0 6px 18px rgba(0,0,0,.1)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code].has-cv .cv-code{display:block!important;grid-column:1 / 3!important;grid-row:1!important;width:100%!important;height:calc(100cqw * 225 / 174)!important;aspect-ratio:auto!important;margin:0 0 8px!important;border-radius:18px!important;overflow:hidden!important;box-shadow:0 0 0 .5px var(--glass-line),0 6px 18px rgba(0,0,0,.1)!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code].has-cv .cv-code > .cv{width:100%!important;height:100%!important;border-radius:18px!important}
 html.plume-app #library[data-view="grid"] .lib-row[data-code].has-cv .cv-code b{-webkit-line-clamp:unset}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library[data-view="grid"] .lib-row[data-code].has-cv .cv-code .cv-title b{font-size:clamp(17px,2.2vw,26px)}
@@ -231,8 +246,23 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .ng-sc{overflow-y:hidden!important}
 /* champ d'un menu pendant la frappe : fond plein, rien ne se voit à travers */
 html.plume-app.plume-ng:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .pop input:is([type=text],[type=password],[type=search],[type=number],:not([type])):focus{background-color:color-mix(in srgb,var(--fg) 8%,var(--panel))!important}
+/* couverture : rien de clair derrière elle, sinon les coins ronds laissent passer un liseré lumineux */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library :is(.lib-page,.cn-cover).has-cv{background:none!important;}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library :is(.lib-page,.cn-cover).has-cv::before,html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library :is(.lib-page,.cn-cover).has-cv::after{display:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library :is(.lib-card,.cn-card):not(.on):not(.sel) :is(.lib-page,.cn-cover).has-cv{box-shadow:0 6px 18px rgba(0,0,0,.14)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .lib-row[data-code].has-cv.has-cv :is(.cv-code,.cv-code > .cv){border-radius:13px!important}
+/* sélection dans Code, comme ailleurs */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library.lib-selecting[data-view="grid"] .lib-row[data-code].sel :is(.cv-code,.lib-row-ico){box-shadow:0 0 0 3px var(--accent)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library.lib-selecting[data-view="grid"] .lib-row[data-code].on:not(.sel) :is(.cv-code,.lib-row-ico){box-shadow:0 0 0 .5px var(--glass-line),0 6px 18px rgba(0,0,0,.1)!important}
+/* vue liste : petite vignette, même ligne teintée pour le fichier ouvert */
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="list"] .lib-row-ico.lib-mini{width:24px!important;height:30px!important;border-radius:5px!important;overflow:hidden!important;padding:0!important;background:var(--bg)!important;box-shadow:0 0 0 .5px var(--glass-line),0 1px 3px rgba(0,0,0,.12)!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library .lib-mini .cv-src{padding:3px 2px;font-size:2px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library[data-view="list"] :is(.lib-mini,.cn-cover) .cv-title b{display:none}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="list"] .cn-card.on .cn-cover{box-shadow:0 0 0 .5px var(--glass-line),0 1px 3px rgba(0,0,0,.12)!important;outline:0!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library[data-view="list"] .cn-card .cn-card-open > span:not(.cn-cover){max-width:100%!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library[data-view="list"] .lib-row[data-code] > .lib-more{margin-right:8px!important}
 /* bibliothèque : rubriques à plier */
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library .lib-body .plume-shut.plume-shut:not(#a){display:none!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library:not(.lib-selecting) .lib-body .plume-shut.plume-shut:not(#a){display:none!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .plume-fold{cursor:pointer;width:fit-content;-webkit-user-select:none;user-select:none;outline-offset:4px}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .plume-fold::after{content:"";display:inline-block;width:.62em;height:.62em;margin-left:.42em;vertical-align:.02em;background:var(--accent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3l9 9-9 9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3l9 9-9 9'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .24s cubic-bezier(.22,1,.36,1)}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .lib-body .plume-fold[aria-expanded="true"]::after{transform:rotate(90deg)}
@@ -769,7 +799,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         ls: c.letterSpacing === 'normal' ? '0px' : c.letterSpacing, up: c.textTransform === 'uppercase',
         ul: /underline/.test(c.textDecorationLine) ? [parseFloat(c.textDecorationThickness) || 1, parseFloat(c.textUnderlineOffset) || 2, c.textDecorationColor, c.textDecorationStyle] : null,
         st: /line-through/.test(c.textDecorationLine) ? c.textDecorationColor : null };
-      if (rects.length === 1) { const r = rects[0]; ops.push({ ...base, s: txt.replace(/\s+/g, ' '), x: r.left, y: r.top, h: r.height, w: r.width }); return; }
+      if (rects.length === 1 || c.whiteSpace === 'nowrap') { const r = rects[0]; ops.push({ ...base, s: txt.replace(/\s+/g, ' '), x: r.left, y: r.top, h: r.height, w: r.width }); return; }
       const re = /\S+/g; let m;
       while ((m = re.exec(txt))) {
         rg.setStart(node, m.index); rg.setEnd(node, m.index + m[0].length);
@@ -888,7 +918,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       }
       const cutTxt = c.overflowX !== 'visible' && c.whiteSpace === 'nowrap' && !isRoot && el.scrollWidth > el.clientWidth + 1 && el.childElementCount === 0;   // texte trop long : arrêté après la dernière lettre entière, sans points
       for (const ch of el.childNodes) {
-        if (ch.nodeType === 3) { if (vis) { const n0 = ops.length; textOps(ops, ch, c); if (cutTxt && ops.length === n0 + 1) ops[n0].max = r.right - (parseFloat(c.paddingRight) || 0) - ops[n0].x; } }
+        if (ch.nodeType === 3) { if (vis) { const n0 = ops.length; textOps(ops, ch, c); if (cutTxt && ops.length === n0 + 1) { ops[n0].max = r.right - (parseFloat(c.paddingRight) || 0) - ops[n0].x; ops[n0].dots = el.matches('.ps-n'); } } }
         else if (ch.nodeType === 1) readEl(ops, ch, a, holes, false, ox, oy);
       }
       ops.push({ t: 'restore' });
@@ -936,7 +966,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
             const fm = ctx.measureText('Hg'), asc = fm.fontBoundingBoxAscent || o.size * .8, desc = fm.fontBoundingBoxDescent || o.size * .2;
             const by = y + (o.h - asc - desc) / 2 + asc;
             let str = o.up ? o.s.toUpperCase() : o.s;
-            if (o.max > 0 && ctx.measureText(str).width > o.max) { while (str.length > 1 && ctx.measureText(str).width > o.max) str = str.slice(0, -1); str = str.trimEnd(); }
+            if (o.max > 0 && ctx.measureText(str).width > o.max) { while (str.length > 1 && ctx.measureText(str).width > o.max) str = str.slice(0, -1); str = str.trimEnd(); if (o.dots) { while (str.length > 1 && ctx.measureText(str + '…').width > o.max) str = str.slice(0, -1); str = str.trimEnd() + '…'; } }   // « … » seulement dans la barre latérale
             ctx.fillText(str, x, by);
             if (o.ul) {
               const [lw, off, col, sty] = o.ul, ly = by + off + lw / 2; ctx.save();
@@ -1363,6 +1393,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     const bar = document.querySelector('#studio > .st-bar'), sc = bar && bar.querySelector('.st-scroll');
     const ai = document.getElementById('st-ai'), g = ai && ai.closest('.tb-group');
     if (!bar || !sc || !g) return;
+    const op = document.getElementById('st-opts'), dm = document.querySelector('header.bar .meta [data-menu="doc"] svg'); if (op && dm && !op.__dots) { op.__dots = 1; op.innerHTML = dm.outerHTML; }   // les mêmes trois points que dans Documents
     const phone = matchMedia('(max-width:600px)').matches;
     const fd = document.getElementById('st-find');
     if (phone && g.parentElement === sc) {
@@ -1374,7 +1405,15 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       if (fd && fd.parentElement !== g) g.insertBefore(fd, g.firstChild);
     }
   };
-  const startStudio = () => { placeStudio(); matchMedia('(max-width:600px)').addEventListener('change', placeStudio); new MutationObserver(placeStudio).observe(document.body, { childList: true }); };
+  // Carnets et PDF sur iPhone : ✦ et ⋯ à droite, comme dans Documents et Code (Partager passe dans ⋯)
+  const placeCarnet = () => {
+    const ai = document.getElementById('cn-ai'), sh = document.getElementById('cn-share'); if (!ai || !sh) return;
+    if (!ai.__home) ai.__home = ai.parentNode;
+    const phone = matchMedia('(max-width:600px)').matches;
+    if (phone && ai.parentNode !== sh.parentNode) { sh.before(ai); ai.__home.hidden = true; }
+    else if (!phone && ai.parentNode !== ai.__home) { ai.__home.append(ai); ai.__home.hidden = false; }
+  };
+  const startStudio = () => { placeCarnet(); matchMedia('(max-width:600px)').addEventListener('change', placeCarnet); new MutationObserver(placeCarnet).observe(document.body, { childList: true }); placeStudio(); matchMedia('(max-width:600px)').addEventListener('change', placeStudio); new MutationObserver(placeStudio).observe(document.body, { childList: true }); };
   document.body ? startStudio() : document.addEventListener('DOMContentLoaded', startStudio);
   const startAI = () => { placeAI(); matchMedia('(max-width:600px)').addEventListener('change', placeAI); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(startAI, 0)); else startAI();
@@ -1789,7 +1828,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
   /* ---------- Bibliothèque : le menu ⋯ d'un fichier est le même partout (pas de titre en tête, comme Documents) ---------- */
   {
     const pop = () => document.getElementById('pop');
-    const fix = () => { const p = pop(); if (!p || p.hidden) return; const o = document.querySelector('[data-cmore][aria-expanded="true"],[data-code-more][aria-expanded="true"]'); if (!o) return; const h = p.querySelector(':scope > .mh:first-child'); if (h && !h.hidden) h.hidden = true; };
+    const fix = () => { const p = pop(); if (!p || p.hidden) return; const o = document.querySelector('[data-cmore][aria-expanded="true"],[data-code-more][aria-expanded="true"]'); if (!o) return; const h = p.querySelector(':scope > .mh:first-child'); if (h && !h.hidden && p.querySelector('[data-im="open"]')) h.hidden = true; };
     const go = () => { const p = pop(); if (p) new MutationObserver(fix).observe(p, { childList: true, attributes: true, attributeFilter: ['hidden'] }); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   }

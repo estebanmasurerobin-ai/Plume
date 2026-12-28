@@ -116,6 +116,8 @@ final class MenuScroller: UIScrollView, UIScrollViewDelegate, UIGestureRecognize
         guard g === panGestureRecognizer, let web else { return true }
         let mine = take(at: t.location(in: web))
         lock(panel: mine)
+        // simple toucher, sans défilement : le document retrouve le sien juste après
+        if mine { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in if let self, !self.isTracking, !self.isDragging, !self.isDecelerating, self.glide == nil { self.lock() } } }
         return mine
     }
     override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
@@ -144,7 +146,7 @@ final class MenuScroller: UIScrollView, UIScrollViewDelegate, UIGestureRecognize
     func scrollViewDidEndDragging(_ s: UIScrollView, willDecelerate d: Bool) { if !d { rest() } }
     func scrollViewDidEndDecelerating(_ s: UIScrollView) { rest() }
     func scrollViewDidEndScrollingAnimation(_ s: UIScrollView) { rest() }
-    private func rest() { tell(moving: false); store.live.driving = nil }
+    private func rest() { tell(moving: false); store.live.driving = nil; lock() }
 
     private func tell(moving: Bool) {
         guard let menu else { return }
@@ -165,7 +167,7 @@ final class MenuScroller: UIScrollView, UIScrollViewDelegate, UIGestureRecognize
         m.contentOffset.y = min(max(0, m.contentOffset.y - dy), max(0, m.contentSize.height - m.bounds.height))
     }
     static func handEnd(speed v: CGFloat) {
-        guard let m = current, m.menu != nil else { return }
+        guard let m = current, m.menu != nil, !m.isDragging, !m.isDecelerating else { return }   // le geste de la fenêtre a pris la suite
         guard abs(v) > 60 else { m.rest(); return }
         m.speed = v; m.last = CACurrentMediaTime()
         let l = CADisplayLink(target: m, selector: #selector(glideStep))
