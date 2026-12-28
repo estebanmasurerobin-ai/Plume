@@ -194,6 +194,7 @@ struct TopSectionBar: View {
     @ObservedObject var model: PlumeModel
     @State private var drag: CGFloat?       // centre de la bulle pendant un glissé
     @GestureState private var pressing = false
+    @State private var held = false         // Mac : bouton de la souris enfoncé
     @State private var sim = Drop()
     @State private var settleTick = 0
 
@@ -237,7 +238,7 @@ struct TopSectionBar: View {
             if model.sideFits {
             Button { model.runJS?("window.__plumeSideShow && window.__plumeSideShow()") } label: {
                 SideSymbol(size: Self.icon + 1)
-                    .frame(width: Self.sideW, height: Self.inner)
+                    .frame(width: Self.sideW, height: Self.height)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -254,13 +255,13 @@ struct TopSectionBar: View {
             Button { model.runJS?("window.__plumeFind && window.__plumeFind()") } label: {
                 Image(systemName: "magnifyingglass").font(.system(size: Self.icon, weight: .medium))
                     .foregroundStyle(Color.primary)
-                    .frame(width: Self.sideW, height: Self.inner)
+                    .frame(width: Self.sideW, height: Self.height)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Rechercher")
         }
-        .padding(Self.pad)
+        .padding(.horizontal, Self.pad)
         .background { Color.clear.modifier(GlassCapsule()) }
         .fixedSize()
     }
@@ -270,18 +271,18 @@ struct TopSectionBar: View {
     private var sectionMenu: some View {
         let sel = Self.kinds.firstIndex(of: model.libKind) ?? 1
         return Menu {
-            ForEach(0..<4, id: \.self) { i in
-                Button { if i != sel { model.pick(kind: Self.kinds[i]) } } label: {
-                    if i == sel { Label(Self.labels[i], systemImage: "checkmark") } else { Text(Self.labels[i]) }
-                }
+            Picker("Sections", selection: Binding(get: { sel }, set: { i in if i != sel { model.pick(kind: Self.kinds[i]) } })) {
+                ForEach(0..<4, id: \.self) { Text(Self.labels[$0]).tag($0) }
             }
+            .pickerStyle(.inline)
+            .labelsHidden()
         } label: {
             HStack(spacing: 5) {
                 Text(Self.labels[sel]).font(.system(size: Self.font, weight: .medium))
                     .foregroundStyle(model.tabColors.indices.contains(sel) ? model.tabColors[sel] : Color.accentColor)
                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(.secondary)
             }
-            .frame(width: model.barW - 2 * Self.pad - Self.sideW * (model.sideFits ? 2 : 1), height: Self.inner)
+            .frame(width: model.barW - 2 * Self.pad - Self.sideW * (model.sideFits ? 2 : 1), height: Self.height)
             .contentShape(Rectangle())
         }
         .menuStyle(.button)
@@ -296,7 +297,7 @@ struct TopSectionBar: View {
         let lo = center(0), hi = center(3)
         let raw = drag ?? center(sel)
         let x = raw < lo ? lo - rubber(lo - raw) : (raw > hi ? hi + rubber(raw - hi) : raw)
-        let active = pressing || drag != nil
+        let active = pressing || held || drag != nil
         let bw = width(at: x) + (active ? 18 : 0)
         let target = Drop.Target(l: x - bw / 2, r: x + bw / 2, h: active ? Self.press : Self.inner, dragging: drag != nil)
         let _ = settleTick
@@ -320,19 +321,31 @@ struct TopSectionBar: View {
             }
             .frame(width: total, height: Self.inner, alignment: .topLeading)
         }
+        .frame(height: Self.height)
+        #if os(macOS)
+        // une vraie vue du Mac reçoit la souris : la barre est dans la zone de titre, où SwiftUI laissait glisser la fenêtre
+        .overlay {
+            MouseArea { x, moved in held = true; if drag != nil || moved { drag = x } } ended: { x in release(at: x) }
+        }
+        #else
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local)
                 .updating($pressing) { _, st, _ in if !st { st = true } }
                 .onChanged { g in if drag != nil || abs(g.translation.width) > 6 { drag = g.location.x } }
                 .onEnded { g in
-                    let k = Self.kinds[index(at: g.location.x)]
-                    drag = nil
-                    if k != model.libKind { model.pick(kind: k) }
+                    release(at: g.location.x)
                 }
         )
+        #endif
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Sections")
+    }
+
+    private func release(at x: CGFloat) {
+        let k = Self.kinds[index(at: x)]
+        drag = nil; held = false
+        if k != model.libKind { model.pick(kind: k) }
     }
 
     private func row(colored: Bool, grow: CGFloat = 1) -> some View {
@@ -647,6 +660,30 @@ private struct AppleWords: UIViewRepresentable {
         if c.overrideUserInterfaceStyle != style { c.overrideUserInterfaceStyle = style }
         c.set(words: labels, widths: widths, font: .systemFont(ofSize: 18, weight: .medium), tints: model.tabColors.map { UIColor($0) })
         if let i = kinds.firstIndex(of: model.libKind), c.selectedSegmentIndex != i { c.selectedSegmentIndex = i; c.follow() }
+    }
+}
+#endif
+
+#if os(macOS)
+/// Souris sur la barre du haut : appui, glissé, relâché (position dans la vue), sans déplacer la fenêtre
+private struct MouseArea: NSViewRepresentable {
+    let changed: (CGFloat, Bool) -> Void
+    let ended: (CGFloat) -> Void
+
+    func makeNSView(context: Context) -> Area { Area() }
+    func updateNSView(_ v: Area, context: Context) { v.changed = changed; v.ended = ended }
+
+    final class Area: NSView {
+        var changed: ((CGFloat, Bool) -> Void)?
+        var ended: ((CGFloat) -> Void)?
+        private var from: CGFloat = 0
+
+        override var mouseDownCanMoveWindow: Bool { false }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+        private func x(_ e: NSEvent) -> CGFloat { convert(e.locationInWindow, from: nil).x }
+        override func mouseDown(with e: NSEvent) { from = x(e); changed?(from, false) }
+        override func mouseDragged(with e: NSEvent) { changed?(x(e), abs(x(e) - from) > 6) }
+        override func mouseUp(with e: NSEvent) { ended?(x(e)) }
     }
 }
 #endif

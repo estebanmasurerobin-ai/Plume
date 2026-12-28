@@ -534,6 +534,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       if (t && t.offsetHeight) set('--lib-ct', t.offsetTop + t.offsetHeight / 2);
       const q = document.getElementById('lib-q'), w = q && q.parentElement;
       if (q && barTop() && document.activeElement !== q) document.documentElement.classList.toggle('plume-q-open', !!q.value);   // un filtre actif se voit toujours
+      if (q && isMac && q.placeholder !== 'Rechercher') q.placeholder = 'Rechercher';   // champ court : le texte entier était coupé
       if (w && w.classList.contains('lib-qw')) { const v = q.value + '|' + q.placeholder; if (w.getAttribute('value') !== v) w.setAttribute('value', v); }
       if (window.__plumeGlassAdopt) window.__plumeGlassAdopt();
     };
@@ -1404,6 +1405,15 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     document.body ? start() : document.addEventListener('DOMContentLoaded', start);
   })();
   document.addEventListener('DOMContentLoaded', mark);
+  /* ---------- Mac : une bulle d'outils répond sur toute sa hauteur (38 pt), pas seulement sur le bouton (32 pt) ---------- */
+  if (isMac) {
+    const near = e => {
+      const g = e.target; if (e.button || !(g instanceof Element) || !g.matches('.tb-group')) return null;
+      return [...g.querySelectorAll('.tb')].find(b => { const r = b.getBoundingClientRect(); return r.width && !b.disabled && e.clientX >= r.left - 3 && e.clientX <= r.right + 3; }) || null;
+    };
+    addEventListener('mousedown', e => { if (near(e)) e.preventDefault(); }, true);   // la sélection du texte reste en place
+    addEventListener('click', e => { const b = e.isTrusted && near(e); if (b) { e.preventDefault(); e.stopImmediatePropagation(); b.click(); } }, true);
+  }
   /* ---------- Mac plein écran : pas de boutons de fenêtre, donc pas de marge en haut ---------- */
   if (isMac) {
     const fsMark = () => {
