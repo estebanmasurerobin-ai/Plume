@@ -55,7 +55,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library > .lib-body{margin-left:0!important;padding-left:calc(var(--ps-w) + var(--lib-pad,24px))!important}
 @media (max-width:600px){html{--lib-pad:16px}}
 /* Code sur iPhone : la barre reste sous l'heure, d'où qu'on l'ouvre */
-@media (max-width:600px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio > .st-bar{border-top:var(--app-sat,env(safe-area-inset-top,0px)) solid transparent!important}}
+@media (max-width:600px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #studio > .st-bar.st-bar.st-bar{border-top:var(--app-sat,env(safe-area-inset-top,0px)) solid transparent!important;padding-top:9px!important}}
 /* Mac, tout sur une ligne : le titre commence après les boutons de la fenêtre */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-bar-one:not(.plume-fs) .library > .lib-head{padding-left:96px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-bar-one:not(.plume-fs) #lib-title{max-width:calc(50vw - var(--bar-half) - 112px)!important}
@@ -257,7 +257,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 /* vue liste : petite vignette, même ligne teintée pour le fichier ouvert */
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="list"] .lib-row-ico.lib-mini{width:24px!important;height:30px!important;border-radius:5px!important;overflow:hidden!important;padding:0!important;background:var(--bg)!important;box-shadow:0 0 0 .5px var(--glass-line),0 1px 3px rgba(0,0,0,.12)!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library .lib-mini .cv-src{padding:3px 2px;font-size:2px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library[data-view="list"] :is(.lib-mini,.cn-cover) .cv-title b{display:none}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library[data-view="list"] :is(.lib-mini,.cn-cover) :is(.cv-title b,.cv-lab){display:none}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="list"] .cn-card.on .cn-cover{box-shadow:0 0 0 .5px var(--glass-line),0 1px 3px rgba(0,0,0,.12)!important;outline:0!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library[data-view="list"] .cn-card .cn-card-open > span:not(.cn-cover){max-width:100%!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) .library[data-view="list"] .lib-row[data-code] > .lib-more{margin-right:8px!important}
@@ -277,8 +277,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-short body main.page{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-short #editor{min-height:min(60vh,var(--plume-short))!important}
 /* Vignettes : trois par ligne sur iPhone, et la même taille réduite (deux tiers) sur iPad et Mac, dans toutes les sections */
-html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.lib-grid,.cn-libgrid,.lib-list:has(> .lib-row[data-code])){grid-template-columns:repeat(auto-fill,minmax(116px,1fr))!important;gap:18px 12px!important}
-@media (max-width:600px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.lib-grid,.cn-libgrid,.lib-list:has(> .lib-row[data-code])){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.lib-grid,.cn-libgrid,.lib-list:has(> .lib-row[data-code])){grid-template-columns:repeat(auto-fill,minmax(max(112px,calc((100% - 200px)/8)),1fr))!important;gap:30px 28px!important}
+@media (max-width:600px){html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.lib-grid,.cn-libgrid,.lib-list:has(> .lib-row[data-code])){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px 12px!important}}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] :is(.lib-open,.lib-page,.cn-cover,.lib-row-ico,.cv-code,.cv-code > .cv){border-radius:13px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .lib-page{padding:10px 9px;font-size:5.8px}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q) #library.library[data-view="grid"] .lib-page b{font-size:8px;margin:1px 0 3px}
