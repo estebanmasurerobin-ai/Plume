@@ -2331,6 +2331,8 @@ html.carnet-on .pop,html.carnet-on .toast,html.carnet-on #toast{z-index:120!impo
 .cn-card{position:relative;display:flex;flex-direction:column}
 .cn-card-open{border:0;background:none;padding:0;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:4px;color:var(--fg);font:var(--ui-font)}
 .cn-cover{display:block;aspect-ratio:3/4;border-radius:10px 16px 16px 10px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 70%,#fff),var(--accent));box-shadow:inset 6px 0 0 rgba(0,0,0,.12),0 6px 18px rgba(0,0,0,.14);transition:transform .5s var(--spring,ease)}
+.cn-cover:has(> img[data-thumb][hidden]){background:#fff}
+.cn-cover img[hidden]{display:none!important}
 .cn-cover img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .cn-card-open:active .cn-cover{transform:scale(.97)}
 .cn-card-open b{font:600 14.5px var(--ui-font);margin-top:6px;overflow:hidden;text-overflow:clip;white-space:nowrap}
@@ -3954,7 +3956,9 @@ function placePop(){
   // Sans clavier, on ignore les petits mouvements de la zone visible (élan, rebond en bout de page) :
   // sinon le menu tremblait pendant qu'on fait défiler le texte.
   const vv = window.visualViewport, kb = vv && innerHeight - vv.height > 120;
-  const vt = kb ? vv.offsetTop : 0, vb = kb ? vv.offsetTop + vv.height : innerHeight;
+  const st0 = placePop.top || (placePop.top = Object.assign(document.createElement('i'), { style: 'position:fixed;visibility:hidden;pointer-events:none;height:env(safe-area-inset-top,0px)' })); if (!st0.isConnected) document.body.append(st0);
+  // jamais sous l'encoche ni sous l'heure
+  const vt = Math.max(kb ? vv.offsetTop : 0, st0.offsetHeight), vb = kb ? vv.offsetTop + vv.height : innerHeight;
   // marge du bas : zone sûre + coins arrondis de l'écran (iPhone/iPad), pour qu'aucun menu ne soit coupé dans l'angle
   const sb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-safe-b')) || 0, mb = kb ? 8 : Math.max(8 + sb, matchMedia('(pointer:coarse)').matches ? 34 : 8);
   if (r.top > (vt + vb) / 2 && r.bottom + 6 + h > vb - mb) {
@@ -11552,7 +11556,12 @@ const carnet = (() => {
     if (tx !== lastTx[id]) { lastTx[id] = tx; kv.set('ctext:' + id, tx); }
     const l = list(), m = l.find(x => x.id === id); if (m) { m.updated = Date.now(); m.pages = d.pages.length; if (m.kind !== 'pdf' || !m.size) m.size = js.length; if (pos != null) m.pos = pos; saveList(l); }
     if (data !== d || gone.has(id)) return;
-    try { const TW = 540, s0 = TW / (isBoard() && data === d ? sizeOf(0).w : d.pages[0].w), tile = data === d ? await thumbTile(0, TW * 1.5) : null, c = await pageCanvas(0, s0, tile), u = c.toDataURL('image/jpeg', .86); /* couverture nette (écran Retina), PDF redessiné depuis le fichier */ if (data === d && !gone.has(id) && list().some(x => x.id === id)) await kv.set('cthumb:' + id, u); } catch(e) {}
+    await saveThumb(id, d);
+  }
+  // aperçu de la première page, montré tout de suite si la bibliothèque est à l'écran
+  const showThumb = (id, u) => document.querySelectorAll(`#library img[data-thumb="${CSS.escape(id)}"]`).forEach(im => { im.src = u; im.hidden = false; });
+  async function saveThumb(id, d){
+    try { const TW = 540, s0 = TW / (isBoard() && data === d ? sizeOf(0).w : d.pages[0].w), tile = data === d ? await thumbTile(0, TW * 1.5) : null, c = await pageCanvas(0, s0, tile), u = c.toDataURL('image/jpeg', .86); /* couverture nette (écran Retina), PDF redessiné depuis le fichier */ if (data === d && !gone.has(id) && list().some(x => x.id === id)) { await kv.set('cthumb:' + id, u); showThumb(id, u); } } catch(e) {}
   }
   const isBoard = () => !!(cur && cur.mode === 'board');
   let cam = { x: 0, y: 0 }; // tableau blanc : point du monde en haut à gauche de l'écran
@@ -12324,6 +12333,8 @@ const carnet = (() => {
     el.querySelector('#cn-zoom').textContent = Math.round(z * 100) + ' %';
     layout(); updateMini(true); syncTools(); syncUndo(); syncPencil(); setSide(store.get('plume-cn-side') === '1' && innerWidth > 900 && !isBoard());
     requestAnimationFrame(() => { if (isBoard()) { sc.scrollTop = sc.scrollLeft = 0; } else sc.scrollTop = (m.pos || 0) * z; pnum(); });
+    // carnet ou PDF jamais modifié : il lui faut quand même un aperçu
+    const d0 = data; setTimeout(async () => { if (data === d0 && !(await kv.get('cthumb:' + id)) && data === d0) saveThumb(id, d0); }, 700);
   }
   function open(){ const l = list().filter(c => c.kind !== 'pdf'), last = store.get('plume-cn-last-cn') || store.get('plume-cn-last'); if (l.find(c => c.id === last)) return openCarnet(last); if (l.length) return openCarnet(l[0].id); return openCarnet(create('Mon carnet', 'seyes', 'pages')); }
   function close(){ if (!el || el.hidden) return; el.querySelector('.cn-ta')?.blur(); cancelAct(); flush(); clearSel(); closePop?.(); el.hidden = true; freeCanvases(); document.documentElement.classList.remove('carnet-on'); document.title = 'Plume'; }
@@ -12629,7 +12640,7 @@ function renderCarnetLib(q){
     ${kindFolders(q, fid => cnList().filter(c => (c.kind === 'pdf') === isPdf && (c.folder || null) === fid).length)}
     ${l.length || !q ? `<h3>${q ? 'Résultats' : isPdf ? 'PDF' : 'Carnets'}</h3>` : ''}
     <div class="cn-libgrid">${l.map(c => `<div class="cn-card${c.id === store.get(isPdf ? 'plume-cn-last-pdf' : 'plume-cn-last-cn') ? ' on' : ''}" data-cid="${esc(c.id)}"><button class="cn-card-open" data-copen="${esc(c.id)}"><span class="cn-cover"><img alt="" data-thumb="${esc(c.id)}"></span><b>${esc(c.name)}</b><span>${c.pages || 1} page${(c.pages || 1) > 1 ? 's' : ''} · ${prefs.libSort === 'size' ? fmtSize(sz(c)) : isPdf ? 'PDF' : c.mode === 'board' ? 'tableau' : c.mode === 'infini' ? 'infini' : c.mode === 'long' ? 'page longue' : esc(pname(c.paper))} · ${esc(libDate(c.updated))}</span></button><button class="lib-more" data-cmore="${esc(c.id)}" aria-label="Actions">${DOTS}</button></div>`).join('') || `<p class="lib-empty">${q ? isPdf ? 'Aucun PDF trouvé.' : 'Aucun carnet trouvé.' : libFolder ? (isPdf ? 'Aucun PDF dans ce dossier.' : 'Aucun carnet dans ce dossier.') : isPdf ? 'Aucun PDF pour l\'instant. Ouvre un PDF pour le lire et l\'annoter au stylet.' : 'Aucun carnet pour l\'instant. Crée-en un pour écrire au Pencil.'}</p>`}</div>${binHTML(isPdf ? 'pdf' : 'carnets', q)}`;
-  libBody.querySelectorAll('[data-thumb]').forEach(im => carnet.thumbOf(im.dataset.thumb).then(u => { if (u) im.src = u; else im.remove(); }));
+  libBody.querySelectorAll('[data-thumb]').forEach(im => carnet.thumbOf(im.dataset.thumb).then(u => { if (u) im.src = u; else im.hidden = true; }));
 }
 libBody.addEventListener('click', e => {
   if (libKind !== 'carnets' && libKind !== 'pdf') return;
@@ -13940,7 +13951,7 @@ window.plumePencil = plumePencil;
 // élément par élément, avec un souvenir des suppressions pour qu'un fichier effacé ne revienne pas.
 // Rien n'est jamais supprimé localement au premier passage.
 const plumeSync = (() => {
-  const LS = /^plume-(docs|doc:.+|folders|trash|codes|code:.+|carnets|bin|theme|accent|prefs|code-prefs|stats|pomo|cn-tools|ink-smooth|ink-smooth2|ui-colour|pencil-dt|ai|openai-model|cover-def|libbar)$/;
+  const LS = /^plume-(docs|doc:.+|folders|trash|codes|code:.+|carnets|bin|theme|accent|prefs|code-prefs|stats|pomo|cn-tools|ink-smooth|ink-smooth2|ui-colour|pencil-dt|ai|openai-model|cover-def|cover:.+|libbar)$/, COVER = /^plume-cover(:|-def$)/;
   const LISTS = { 'plume-docs': 1, 'plume-codes': 1, 'plume-carnets': 1, 'plume-folders': 1, 'plume-trash': 1, 'plume-bin': 1 };
   const KV = /^(carnet|cimg|cthumb|ctext):/;
   const PART = 60000, META = 'plume-sync-meta';
@@ -13982,6 +13993,8 @@ const plumeSync = (() => {
     kvo.set = (k, v) => { const p = s0(k, v); if (!applying && KV.test(k)) p.then(() => touched('kv:' + k, null, v)); return p; };
     kvo.del = k => { const p = d0(k); if (!applying && KV.test(k)) p.then(() => touched('kv:' + k, 1, null)); return p; };
   }
+  // rang d'une couverture : date du choix, puis contenu (ordre identique sur tous les appareils)
+  const coverRank = v => { let at = 0; try { const o = JSON.parse(v); at = typeof o.at === 'object' ? Math.max(0, ...Object.values(o.at || {})) : o.at || 0; } catch(e) {} return String(at).padStart(15, '0') + v; };
   const readLocal = async key => isKV(key) ? (kvo ? (await kvo.get(key.slice(3))) ?? null : null) : lsGet(key);
 
   // ---------- envoi : une écriture à la fois, regroupée après 2 s de calme ----------
@@ -14052,8 +14065,11 @@ const plumeSync = (() => {
   async function apply(id){
     const m = remote.get(id); if (!m || typeof m.k !== 'string') return;
     const key = m.k; if (!(LS.test(key) || (isKV(key) && KV.test(key.slice(3))))) return;
-    if ((meta.t[key] || 0) >= m.t && !LISTS[key]) return;
+    // couvertures choisies sur deux appareils avant d'être synchronisées (même date « 1 ») : le même choix gagne partout
+    const tie = COVER.test(key) && meta.t[key] === m.t && !m.del && lsGet(key) != null;
+    if ((meta.t[key] || 0) >= m.t && !LISTS[key] && !tie) return;
     const a = assemble(id); if (!a) return;
+    if (tie) { const l = lsGet(key); if (a.s === l) return; if (coverRank(l) >= coverRank(a.s)) { meta.t[key] = now(); pending.set(key, 1); return; } }
     let v = a.del ? null : a.s;
     if (v != null && m.j) { try { v = JSON.parse(v); } catch(e) { return; } }
     applying++;
@@ -14085,7 +14101,7 @@ const plumeSync = (() => {
         for (const k of ks) if (k.startsWith('kv:carnet:')) try { window.plumeCarnet?.remote?.(k.slice(10)); } catch(e) {}
         if (ks.includes('plume-theme')) { theme = lsGet('plume-theme') || 'auto'; applyTheme(); syncStatusColor(); }
         if (ks.includes('plume-accent') || ks.includes('plume-ui-colour')) applyAccent();
-        if (ks.some(k => /^plume-(docs|codes|carnets|folders|trash)$/.test(k) || isKV(k)) && typeof renderLibrary === 'function' && !library.hidden) renderLibrary();
+        if (ks.some(k => /^plume-(docs|codes|carnets|folders|trash|bin|prefs)$/.test(k) || COVER.test(k) || isKV(k)) && typeof renderLibrary === 'function' && !library.hidden) renderLibrary();
       } finally { applying--; }
     }, 250);
   }

@@ -134,6 +134,11 @@ final class PlumeSchemeHandler: NSObject, WKURLSchemeHandler {
         if let r = html.range(of: miniOld) {
             html.replaceSubrange(r, with: "if (!full && cv._p) { cv.style.transformOrigin = '0 0'; cv.style.transform = `translate(${(cv._p.ox - ox) * k}px,${(cv._p.oy - oy) * k}px) scale(${k / cv._p.k})`; if (moved) miniSoon(); } else if (full || moved) { cv._p = { k, ox, oy }; cv.style.transform = 'none'; const d = Math.min(2, devicePixelRatio || 1);")
         }
+        // Widgets (plume-widgets.js) : ce qu'il faut pour ouvrir une section, un fichier précis ou en créer un
+        let widgetHook = "window.plumeStudio = studio;\n"
+        if let r = html.range(of: widgetHook) {
+            html.replaceSubrange(r, with: "window.plumeStudio = studio;\nwindow.__plumeWidgetAPI = { showLib: k => showLibraryOf(k), closeLib: () => closeLibrary(), newDoc: () => newDoc(), cnUpd: (id, fn) => cnUpd(id, fn), active: () => activeId, libOpen: () => !library.hidden };\n")
+        }
         let cnHook = "  async function printCarnet(){"
         if let r = html.range(of: cnHook) {
             html.replaceSubrange(r, with: "  window.__plumeCn = { active: () => (cur && data && el) ? { id: cur.id, name: cur.name || 'Carnet', kind: cur.kind === 'pdf' ? 'pdf' : 'cn', open: !el.hidden } : null, pdf: async () => { await flush(); const parts = []; lightOut = true; try { for (let i = 0; i < data.pages.length; i++) { const { w, h } = sizeOf(i), s = Math.min(2, Math.sqrt(12e6 / (w * h))), c = await pageCanvas(i, s), b = await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); parts.push({ bytes: new Uint8Array(await b.arrayBuffer()), iw: c.width, ih: c.height, pw: w * .75, ph: h * .75 }); await new Promise(r => setTimeout(r, 0)); } } finally { lightOut = false; } return new Blob([makePDF(parts)], { type: 'application/pdf' }); } };\n" + cnHook)

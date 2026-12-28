@@ -15,6 +15,7 @@ import AppKit
 ///  - plumeColor { c }                    → couleur de fond de la page, pour les zones autour
 ///  - plumeStore { op, name, from, b64 }  → copie automatique dans le dossier Plume de l'app Fichiers (iPhone/iPad)
 ///  - plumeFS    { op, … }                → synchro entre appareils par un dossier iCloud Drive (SyncFolder)
+///  - plumeWidget { op, … }               → fichiers récents pour les widgets, page prête (WidgetLink)
 @MainActor
 final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
     let webView: WKWebView
@@ -63,6 +64,12 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
             cfg.userContentController.addUserScript(
                 WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
+        // Widgets : liste des fichiers récents pour eux, et ce qu'un toucher dans un widget demande (WidgetLink)
+        if let url = Bundle.main.url(forResource: "plume-widgets", withExtension: "js"),
+           let js = try? String(contentsOf: url, encoding: .utf8) {
+            cfg.userContentController.addUserScript(
+                WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
 
         #if os(macOS)
         webView = PlumeMacWebView(frame: .zero, configuration: cfg)
@@ -71,6 +78,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         #endif
         super.init()
         sync = SyncFolder(webView: webView)
+        WidgetLink.shared.attach(webView)
         model.runJS = { [weak self] src in self?.js(src) }
         #if os(macOS)
         // Plein écran : plus de boutons de fenêtre, la page monte tout en haut (pas de bande vide)
@@ -84,7 +92,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         #endif
 
         let weakHandler = WeakScriptHandler(self)
-        for name in ["plumeSave", "plumeAI", "plumePrint", "plumeColor", "plumeStore", "plumeFS", "plumeLib", "plumeGlass", "plumeGlassImg"] {
+        for name in ["plumeSave", "plumeAI", "plumePrint", "plumeColor", "plumeStore", "plumeFS", "plumeLib", "plumeGlass", "plumeGlassImg", "plumeWidget"] {
             cfg.userContentController.add(weakHandler, name: name)
         }
 
@@ -129,6 +137,8 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
             Self.store(body)
         case "plumeFS":
             sync.handle(body)
+        case "plumeWidget":
+            WidgetLink.shared.receive(body)
         case "plumeGlass":
             // Texte JSON : { tint: [r, g, b, a], items: [{ id, x, y, w, h, r, o, v, iw, ih, holes, clip, z }, …] }
             if let str = message.body as? String { model?.glass.update(str) }
@@ -315,6 +325,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         model?.glass.reset()   // la page repart de zéro : ses nouvelles images ne doivent pas être prises pour des anciennes
+        WidgetLink.shared.pageReloading()
         webView.reload()
     }
 
