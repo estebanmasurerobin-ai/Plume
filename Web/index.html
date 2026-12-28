@@ -1140,10 +1140,10 @@ body.lib-open .pop{z-index:80}
 .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:22px 18px}
 .lib-card{display:flex;flex-direction:column;gap:8px;min-width:0}
 .lib-open{border:0;padding:0;background:none;cursor:pointer;border-radius:12px;display:block;width:100%}
-.lib-page{aspect-ratio:3/4;border-radius:12px;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.12),0 6px 18px rgba(0,0,0,.08),0 0 0 .5px var(--glass-line);
+.lib-page{aspect-ratio:174/225;box-sizing:border-box;border-radius:12px;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.12),0 6px 18px rgba(0,0,0,.08),0 0 0 .5px var(--glass-line);
   padding:14px 13px;overflow:hidden;text-align:left;font-family:var(--doc-font);font-size:8.5px;line-height:1.45;color:var(--fg);transition:transform .32s,box-shadow .32s}
 .lib-page b{display:block;font-size:12px;margin:2px 0 4px;line-height:1.2}
-.lib-open:hover .lib-page{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.12),0 14px 30px rgba(0,0,0,.1),0 0 0 .5px var(--glass-line)}
+button.lib-open:hover .lib-page{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.12),0 14px 30px rgba(0,0,0,.1),0 0 0 .5px var(--glass-line)}
 .lib-card.on .lib-page{box-shadow:0 0 0 3px var(--accent),0 6px 18px rgba(0,0,0,.1)}
 .lib-meta{display:flex;align-items:flex-start;gap:4px}
 .lib-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -2530,7 +2530,7 @@ body.lib-open main.page,body.lib-open .doc-tabs,body.lib-open #tabbar,body.lib-o
 .ai-tool:active:not(:disabled){background:linear-gradient(120deg,rgba(209,107,181,.30),rgba(255,92,122,.26) 35%,rgba(255,122,69,.24) 65%,rgba(255,213,74,.26))}
 .ai-tool:disabled{opacity:.4;cursor:default}
 .library.lib-selecting .lib-row.sel{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:14px}
-.library.lib-selecting .lib-card.on:not(.sel) .lib-page{box-shadow:none!important;outline:0!important;border-color:transparent!important}
+.library.lib-selecting .lib-card.on:not(.sel) .lib-page,.library.lib-selecting .cn-card.on:not(.sel) .cn-cover,.library.lib-selecting .lib-row.on:not(.sel) .cv-code{box-shadow:0 6px 18px rgba(0,0,0,.1),0 0 0 .5px var(--glass-line)!important;outline:0!important}
 .library.lib-selecting .lib-card.sel .lib-page,.library.lib-selecting .cn-card.sel .cn-cover{box-shadow:0 0 0 3px var(--accent)!important}
 .library.lib-selecting :is(.lib-card,.lib-row:not(.lib-frow),.cn-card) .lib-more{visibility:hidden}
 
@@ -2570,7 +2570,6 @@ body.lib-open main.page,body.lib-open .doc-tabs,body.lib-open #tabbar,body.lib-o
 .library[data-view="list"] .cn-card-open b{margin:0;flex:1;min-width:0}
 .library[data-view="list"] .cn-card-open > span:last-child{flex:none;max-width:45%;overflow:hidden;text-overflow:clip;white-space:nowrap}
 .library[data-view="list"] .cn-card .lib-more{top:50%;transform:translateY(-50%);background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-@media (max-width:600px){ .library[data-view="list"] .cn-card-open > span:last-child{display:none} }
 .library[data-view="grid"] .lib-list:has(> .lib-row[data-code]){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;background:none!important;box-shadow:none!important;overflow:visible}
 .library[data-view="grid"] .lib-list > .lib-row[data-code]{position:relative;flex-direction:column;align-items:stretch;padding:0;border-radius:18px;background:var(--lg-cap),var(--fill);box-shadow:var(--lg-cap-shadow)!important;min-height:120px}
 .library[data-view="grid"] .lib-row[data-code] .lib-row-main{flex-direction:column;align-items:flex-start;padding:16px 14px 14px!important;gap:10px}
@@ -2822,7 +2821,6 @@ html[data-pgbd="ombre"] .pg-sheet::before{content:'';border:1px solid color-mix(
 .lay-sec .chips{flex-wrap:wrap}
 /* dernier fichier ouvert : entouré, dans toutes les sections (comme Documents) */
 .cn-card.on .cn-cover{box-shadow:0 0 0 3px var(--accent),0 6px 18px rgba(0,0,0,.1)!important}
-.library.lib-selecting .cn-card.on:not(.sel) .cn-cover{box-shadow:none!important}
 #carnet .cn-pnum{display:inline-flex;align-items:center;gap:0;padding:0!important;overflow:hidden}
 #carnet .cn-pnum > span{padding:6px 12px;font-variant-numeric:tabular-nums;cursor:pointer}
 #carnet .cn-pnum > .cn-psep{width:1px;align-self:stretch;margin:6px 0;background:color-mix(in srgb,var(--fg) 18%,transparent)}
@@ -3936,7 +3934,8 @@ function closePop(){
 function openPop(btn, html, bind){
   if (popOwner === btn || (popOwner instanceof Element && btn.dataset?.a && popOwner.dataset.a === btn.dataset.a && (!popOwner.isConnected || popOwner.closest('.library') === btn.closest('.library')))) { closePop(); return; }
   closePop(); closeMath(false); hideSelbar();
-  pop.onclick = null; pop.innerHTML = html; pop.hidden = false; popOwner = btn; popAt = Date.now(); btn.setAttribute('aria-expanded','true');
+  if (btn instanceof Element && !btn.getClientRects().length && openPop.last?.isConnected) btn = openPop.last;   // bouton caché (iPhone) : le menu s'ouvre sous celui qui l'a demandé
+  pop.onclick = null; pop.innerHTML = html; pop.hidden = false; popOwner = openPop.last = btn; popAt = Date.now(); btn.setAttribute('aria-expanded','true');
   bind && bind(pop);
   pop.scrollTop = 0;   // un menu s'ouvre toujours en haut, même si le précédent avait défilé
   placePop();
@@ -6531,7 +6530,7 @@ const tabbar = $('#tabbar');
 let docs = [], activeId = null, closeArm = null, closeArmT = 0;
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function loadDocs(){ try { docs = JSON.parse(store.get('plume-docs') || '[]'); } catch(e) { docs = []; } if (!Array.isArray(docs)) docs = []; docs.forEach(d => { if (d && typeof d.title === 'string' && d.title.length === 33 && d.title.endsWith('…')) d.title = d.title.slice(0, -1).trim();
-  if (d && typeof d.title === 'string' && d.title.length > 28 && d.title.length < 33) {   // ancien nom coupé à 32 lettres : on reprend la ligne entière
+  if (d && !d.ctitle && typeof d.title === 'string' && d.title.length > 28 && d.title.length < 33) {   // ancien nom coupé à 32 lettres : on reprend la ligne entière
     const el = new DOMParser().parseFromString(store.get('plume-doc:' + d.id) || '', 'text/html').querySelector('h1,h2,h3,p,li,blockquote,div'), t = (el?.textContent.split('\n').find(x => x.trim()) || '').replace(/[\u200b\s]+/g, ' ').trim();
     if (t.length > d.title.length && t.startsWith(d.title)) d.title = t.slice(0, 80);
   } }); }
@@ -8671,6 +8670,23 @@ function setBlock(tag){
    (les plus récents d'abord), avec un aperçu, de quoi en créer un, en ouvrir un depuis Fichiers,
    et les documents supprimés récemment, qu'on peut récupérer. */
 const library = $('#library'), libBody = $('#lib-body'), libQ = $('#lib-q');
+// Codes, carnets et PDF supprimés : la fiche va dans « plume-bin », le contenu reste en place jusqu'à la suppression définitive (30 au plus)
+const binList = () => { try { const t = JSON.parse(store.get('plume-bin') || '[]'); return Array.isArray(t) ? t.filter(x => x && x.id) : []; } catch(e) { return []; } };
+function binPut(k, m){
+  const all = [{ id: m.id, k, at: Date.now(), m }, ...binList().filter(x => x.id !== m.id)], keep = all.filter((t, i) => i < 30 || Date.now() - (t.at || 0) < 864e5);
+  if (!store.set('plume-bin', JSON.stringify(keep))) { freeSpace(); if (!store.set('plume-bin', JSON.stringify(keep))) { toast('Mémoire pleine : le fichier est gardé.'); return false; } }
+  all.filter(t => !keep.includes(t)).forEach(binWipe); return true;
+}
+function binWipe(t){ if (t.k === 'code') { if (!codeList().some(f => f.id === t.id)) try { localStorage.removeItem('plume-code:' + t.id); } catch(e) {} } else if (!cnList().some(c => c.id === t.id)) carnet.wipe(t.id); }
+function binBack(id){
+  const t = binList().find(x => x.id === id); if (!t) return;
+  const key = t.k === 'code' ? 'plume-codes' : 'plume-carnets', l = t.k === 'code' ? codeList() : cnList(), m = { ...t.m, updated: Date.now() }; if (m.folder && !folderOf(m.folder)) delete m.folder;
+  if (!l.some(x => x.id === id)) l.unshift(m);
+  if (!store.set(key, JSON.stringify(l))) { toast('Mémoire pleine : impossible de récupérer ce fichier.'); return; }
+  if (t.k !== 'code') carnet.revive(id);
+  store.set('plume-bin', JSON.stringify(binList().filter(x => x.id !== id))); toast('Fichier récupéré');
+}
+const binHTML = (k, q) => { const l = q || libFolder ? [] : binList().filter(t => t.k === k); return l.length ? `<h3>Supprimés récemment</h3><div class="lib-trash">${l.map(t => `<div class="lib-tr"><div><b>${esc(t.m.name || 'Sans titre')}</b><span>${t.at ? esc(libDate(t.at)) : ''}</span></div><button class="btn sm" data-bin-back="${esc(t.id)}">Récupérer</button><button class="btn sm danger" data-bin-del="${esc(t.id)}">Supprimer</button></div>`).join('')}</div>` : ''; };
 const trashList = () => { try { const t = JSON.parse(store.get('plume-trash') || '[]'); return Array.isArray(t) ? t : []; } catch(e) { return []; } };
 // Comme Pages : « Nouveau document » demande d'abord Vierge ou un modèle.
 function newDocChooser(btn){
@@ -8792,6 +8808,9 @@ function applyCovers(){
   libBody.querySelectorAll('.lib-row[data-code]').forEach(c => { const v = coverOf(c.dataset.code, 'code') || { t: 'source' }; c.querySelector('.cv-code')?.remove();
     const f = codeList().find(x => x.id === c.dataset.code), o = c.querySelector('.lib-row-main'); if (!o) return;
     o.insertAdjacentHTML('afterbegin', `<span class="cv-code">${coverHTML(v, (f?.name || '').replace(/\.[a-z0-9]+$/i, ''), 'code', c.dataset.code)}</span>`); c.classList.add('has-cv'); });
+  if (library.dataset.view === 'list') libBody.querySelectorAll('.lib-row[data-id],.lib-row[data-code]').forEach(c => { const id = c.dataset.id || c.dataset.code, kind = c.dataset.id ? 'docs' : 'code', v = coverOf(id, kind), ico = c.querySelector('.lib-row-ico'); if (!ico) return;
+    ico.classList.add('lib-mini'); if (v) { ico.innerHTML = coverHTML(v, '', kind, id); return; }
+    ico.innerHTML = '<span class="cv cv-src"></span>'; ico.firstChild.textContent = kind === 'docs' ? (renderLibrary.cache?.get(id)?.text || '').slice(0, 260) : (store.get('plume-code:' + id) || '').split('\n').slice(0, 14).join('\n'); });
   requestAnimationFrame(() => fitCoverTitles(libBody));
 }
 { let fT = 0, fW = innerWidth; addEventListener('resize', () => { if (innerWidth === fW) return; fW = innerWidth; clearTimeout(fT); fT = setTimeout(() => { if (typeof libBody !== 'undefined' && libBody) fitCoverTitles(libBody); }, 150); }); }
@@ -8822,7 +8841,7 @@ function coverMenu(btn, id, kind, title){
     <button class="mi cv-mi" role="menuitemradio" data-cv="title"${on('title')}>Titre</button>
     <button class="mi cv-mi" role="menuitemradio" data-cv="motif"${on('motif')}>Couverture</button>
     <button class="mi cv-mi" role="menuitemradio" data-cv="image"${on('image')}>Image</button>
-    <div class="mh">${kind === 'carnets' ? 'Couvertures de carnet' : 'Styles de couverture'}</div>
+    <div class="mh">Styles de couverture</div>
     <div class="cv-grid">${CV_STYLES.map(([k, n]) => `<button class="cv-sw${v.t === 'style' && v.s === k ? ' on' : ''}" data-cs="${k}" title="${n}" aria-label="${n}"><span class="cv cv-st cv-${k}"><span class="cv-lab"><b>Aa</b></span></span><small>${n}</small></button>`).join('')}</div>`, p => p.onclick = async e => {
       const s = e.target.closest('[data-cs]'), c = e.target.closest('[data-cv]');
       if (s) { setCover(id, { t: 'style', s: s.dataset.cs }); closePop(); renderLibrary(); return; }
@@ -8882,8 +8901,8 @@ function renderLibrary0(){
       <button class="lib-act" data-a="folder"><span class="lib-ico">${ICO(IC.folder)}</span><span>Nouveau dossier<small>pour ranger tes fichiers</small></span></button>
     </div>`}
     ${libTools()}
-    ${subs.length ? `<h3>${q ? 'Dossiers trouvés' : 'Dossiers'}</h3><div class="${view === 'list' ? 'lib-list' : 'lib-fgrid'}">${subs.map(ftile).join('')}</div>` : ''}
-    ${q ? '<h3>Résultats</h3>' : subs.length ? `<h3>${libFolder ? 'Documents de ce dossier' : 'Documents'}</h3>` : ''}
+    ${subs.length ? `<h3>Dossiers</h3><div class="${view === 'list' ? 'lib-list' : 'lib-fgrid'}">${subs.map(ftile).join('')}</div>` : ''}
+    ${q ? list.length ? '<h3>Résultats</h3>' : '' : subs.length ? `<h3>${libFolder ? 'Documents de ce dossier' : 'Documents'}</h3>` : ''}
     ${list.length ? (view === 'list' ? `<div class="lib-list">${list.map(row).join('')}</div>` : `<div class="lib-grid">${list.map(card).join('')}</div>`)
       : `<p class="lib-none">${q ? 'Aucun document ne correspond.' : libFolder ? 'Ce dossier est vide. Crée un document ici, ou déplace-en un depuis son menu ⋯.' : 'Aucun document.'}</p>`}
     ${!q && !libFolder && trash.length ? `<h3>Supprimés récemment</h3><div class="lib-trash">${trash.map((t, i) => `<div class="lib-tr"><div><b>${esc(t.title || 'Sans titre')}</b><span>${t.at ? esc(libDate(t.at)) : ''}</span></div><button class="btn sm" data-restore="${i}">Récupérer</button><button class="btn sm danger" data-purge="${i}">Supprimer</button></div>`).join('')}</div>` : ''}`;
@@ -8906,7 +8925,7 @@ function folderPicker(anchor, title, current, exclude, done){
     .map(f => `<button class="mi" data-to="${esc(f.id)}" aria-checked="${f.id === current}" style="padding-left:${16 + depth * 18}px">${ICO(IC.folder)}${esc(f.name)}</button>` + tree(f.id, depth + 1)).join('');
   closePop();
   openPop(anchor, `<div class="mh">${esc(title)}</div>
-    <button class="mi" data-to="" aria-checked="${!current}">${ICO('M4 10.5L12 4l8 6.5V20h-5v-6h-6v6H4z')}Documents (racine)</button>${tree(null, 0)}
+    <button class="mi" data-to="" aria-checked="${!current}">${ICO('M4 10.5L12 4l8 6.5V20h-5v-6h-6v6H4z')}Aucun dossier</button>${tree(null, 0)}
     <div class="hr"></div><button class="mi" data-to="__new">${ICO(IC.newtab)}Nouveau dossier</button>`, p => p.onclick = e => {
       const b = e.target.closest('[data-to]'); if (!b) return;
       if (b.dataset.to === '__new') { askName(anchor, 'Nouveau dossier', '', name => { const f = { id: newId(), name, parent: libFolder || null, created: Date.now() }; folders.push(f); saveFolders(); done(f.id); }); return; }
@@ -9285,7 +9304,10 @@ function libSettings(btn, onlyApp){
 }
 function kindFolders(q, count){
   const subs = (q ? folders.filter(f => f.name.toLowerCase().includes(q)) : subFolders(libFolder)).sort((a, b) => collator.compare(a.name, b.name));
-  return subs.length ? `<h3>Dossiers</h3><div class="lib-fgrid">${subs.map(f => { const n = count(f.id); return `<div class="lib-fcard"><button class="lib-fopen" data-folder="${esc(f.id)}"><span class="lib-fico">${ICO(IC.folder)}</span><b>${esc(f.name)}</b><span>${n} élément${n > 1 ? 's' : ''}</span></button><button class="lib-more" data-fmore="${esc(f.id)}" aria-label="Actions du dossier">${DOTS}</button></div>`; }).join('')}</div>` : '';
+  const rows = prefs.libView === 'list';
+  return subs.length ? `<h3>Dossiers</h3><div class="${rows ? 'lib-list' : 'lib-fgrid'}">${subs.map(f => { const n = count(f.id), el = `${n} élément${n > 1 ? 's' : ''}`, more = `<button class="lib-more" data-fmore="${esc(f.id)}" aria-label="Actions du dossier">${DOTS}</button>`; return rows
+    ? `<div class="lib-row lib-frow"><button class="lib-row-main" data-folder="${esc(f.id)}"><span class="lib-row-ico lib-fico">${ICO(IC.folder)}</span><span class="lib-t"><b>${esc(f.name)}</b><span>${el}</span></span></button>${more}</div>`
+    : `<div class="lib-fcard"><button class="lib-fopen" data-folder="${esc(f.id)}"><span class="lib-fico">${ICO(IC.folder)}</span><b>${esc(f.name)}</b><span>${el}</span></button>${more}</div>`; }).join('')}</div>` : '';
 }
 const codeList = () => { try { const l = JSON.parse(store.get('plume-codes') || '[]'); return Array.isArray(l) ? l : []; } catch(e) { return []; } };
 function renderKindLib(){
@@ -9307,7 +9329,7 @@ function renderKindLib(){
       <div class="lib-list">${list.map(f => { const t = txt(f), n = t ? t.split('\n').length : 0; return `<div class="lib-row${f.id === store.get('plume-code-cur') ? ' on' : ''}" data-code="${esc(f.id)}">
         <button class="lib-open lib-row-main" data-code-open="${esc(f.id)}"><span class="lib-row-ico" style="color:${LANG_COL[f.lang] || '#888'}">${ICO('M8.5 8L4.5 12l4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13')}</span>
         <span class="lib-t"><b>${esc(f.name)}</b><span>${esc(studio.LANGS[f.lang]?.name || '')} · ${prefs.libSort === 'size' ? fmtSize(new Blob([t]).size) : `${n} ligne${n > 1 ? 's' : ''}`} · ${esc(libDate(f.updated))}</span></span></button>
-        <button class="lib-more" data-code-more="${esc(f.id)}" aria-label="Actions">${DOTS}</button></div>`; }).join('') || `<p class="lib-empty">${q ? 'Aucun code trouvé.' : libFolder ? 'Aucun fichier de code dans ce dossier.' : 'Aucun fichier de code pour l\'instant.'}</p>`}</div>`;
+        <button class="lib-more" data-code-more="${esc(f.id)}" aria-label="Actions">${DOTS}</button></div>`; }).join('') || `<p class="lib-empty">${q ? 'Aucun code trouvé.' : libFolder ? 'Aucun fichier de code dans ce dossier.' : 'Aucun fichier de code pour l\'instant.'}</p>`}</div>${binHTML('code', q)}`;
     return;
   }
   if (libKind === 'pdf') { kindHead('PDF'); libQ.placeholder = 'Rechercher dans les PDF'; } else { kindHead('Carnets'); libQ.placeholder = 'Rechercher dans les carnets'; }
@@ -9315,19 +9337,23 @@ function renderKindLib(){
   else libBody.innerHTML = '<p class="lib-empty">Les carnets arrivent bientôt.</p>';
 }
 // Renommer, déplacer, supprimer un élément de la bibliothèque (codes, carnets)
-function itemMenu(btn, { name, rename, move, folder, remove, open, cover }){
+function itemMenu(btn, { name, rename, move, folder, remove, open, cover, dup, file }){
   openPop(btn, `<div class="mh">${esc(name)}</div>
     <button class="mi" data-im="open">Ouvrir${ICO(IC.open)}</button>
     <button class="mi" data-im="rename">Renommer${ICO('M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4')}</button>
     ${cover ? `<button class="mi" data-im="cover">Vignette${ICO(CV_ICO)}</button>` : ''}
     <button class="mi" data-im="move">Déplacer vers${ICO(IC.folder)}</button>
+    <button class="mi" data-im="dup">Dupliquer${ICO(IC.copy)}</button>
+    <button class="mi" data-im="file">Enregistrer dans Fichiers${ICO(IC.share)}</button>
     <div class="hr"></div><button class="mi danger" data-im="del">Supprimer${ICO(IC.trash)}</button>`, p => p.onclick = e => {
     const k = e.target.closest('[data-im]')?.dataset.im; if (!k) return;
     if (k === 'open') { closePop(); open(); }
     else if (k === 'cover') cover(btn);
     else if (k === 'rename') askName(btn, 'Renommer', name, n => { rename(n); renderLibrary(); });
-    else if (k === 'move') folderPicker(btn, 'Déplacer vers', folder || null, null, to => { move(to); renderLibrary(); toast('Déplacé'); });
-    else if (k === 'del') { if (!armDel(e.target.closest('[data-im]'))) return; closePop(); remove(); renderLibrary(); }
+    else if (k === 'move') folderPicker(btn, 'Déplacer vers', folder || null, null, to => { move(to); renderLibrary(); toast(to ? `Déplacé dans « ${folderOf(to)?.name} »` : 'Sorti du dossier'); });
+    else if (k === 'dup') { closePop(); Promise.resolve(dup()).then(ok => { renderLibrary(); toast(ok === false ? 'Copie impossible.' : 'Fichier dupliqué'); }); }
+    else if (k === 'file') { closePop(); file(); }
+    else if (k === 'del') { closePop(); Promise.resolve(remove()).then(() => renderLibrary()); }
   });
 }
 libBody.addEventListener('click', e => {
@@ -9338,7 +9364,9 @@ libBody.addEventListener('click', e => {
   const o = t.closest('[data-code-open]'); if (o) { closeLibrary(); studio.openFile(o.dataset.codeOpen); return; }
   const m = t.closest('[data-code-more]'); if (m) { const id = m.dataset.codeMore, f = codeList().find(x => x.id === id); if (!f) return;
     const upd = fn => { const l = codeList(), x = l.find(y => y.id === id); if (x) { fn(x); store.set('plume-codes', JSON.stringify(l)); } };
-    itemMenu(m, { name: f.name, folder: f.folder, open: () => { closeLibrary(); studio.openFile(id); }, rename: n => upd(x => { const ext = (/\.[a-z0-9]+$/i.exec(x.name) || [''])[0]; x.name = /\.[a-z0-9]+$/i.test(n) ? n : n + ext; }), move: to => upd(x => { x.folder = to || undefined; }), remove: () => studio.remove(id), cover: b => coverMenu(b, id, 'code', f.name) }); }
+    itemMenu(m, { name: f.name, folder: f.folder, open: () => { closeLibrary(); studio.openFile(id); }, rename: n => upd(x => { const ext = (/\.[a-z0-9]+$/i.exec(x.name) || [''])[0]; x.name = /\.[a-z0-9]+$/i.test(n) ? n : n + ext; }), move: to => upd(x => { x.folder = to || undefined; }), remove: () => studio.remove(id),
+      dup: () => { const l = codeList(), nid = newId(); if (!store.set('plume-code:' + nid, store.get('plume-code:' + id) || '')) return false; l.unshift({ ...f, id: nid, updated: Date.now(), created: Date.now() }); store.set('plume-codes', JSON.stringify(l)); },
+      file: () => deliver([new File([store.get('plume-code:' + id) || ''], f.name, { type: 'text/plain' })]), cover: b => coverMenu(b, id, 'code', f.name) }); }
 }, true);
 libBody.addEventListener('click', e => {
   const a = e.target.closest('[data-a]')?.dataset.a;
@@ -9386,6 +9414,8 @@ libBody.addEventListener('click', e => {
   }
   const open = e.target.closest('[data-open]')?.dataset.open;
   if (open) { closeLibrary(); openDoc(open); return; }
+  const bb = e.target.closest('[data-bin-back]'); if (bb) { binBack(bb.dataset.binBack); renderLibrary(); return; }
+  const bd = e.target.closest('[data-bin-del]'); if (bd) { const t = binList().find(x => x.id === bd.dataset.binDel); store.set('plume-bin', JSON.stringify(binList().filter(x => x.id !== bd.dataset.binDel))); if (t) binWipe(t); renderLibrary(); return; }
   const r = e.target.closest('[data-restore]');
   if (r) {
     const trash = trashList(), t = trash.splice(+r.dataset.restore, 1)[0]; store.set('plume-trash', JSON.stringify(trash));
@@ -9416,10 +9446,10 @@ libBody.addEventListener('click', e => {
         const m = ev.target.closest('[data-m]')?.dataset.m; if (!m) return;
         if (m === 'rename') { askName(more, 'Renommer', d.title, n => { d.ctitle = n; d.title = n; d.updated = d.updated || Date.now(); saveDocs(); renderTabs?.(); renderLibrary(); }); return; }
         if (m === 'cover') { coverMenu(more, id, 'docs', d.title); return; }
-        if (m === 'move') { folderPicker(more, 'Déplacer vers', d.folder || null, null, to => { if (to) d.folder = to; else delete d.folder; saveDocs(); renderLibrary(); toast(to ? `Déplacé dans « ${folderOf(to)?.name} »` : 'Déplacé dans Documents'); }); return; }
+        if (m === 'move') { folderPicker(more, 'Déplacer vers', d.folder || null, null, to => { if (to) d.folder = to; else delete d.folder; saveDocs(); renderLibrary(); toast(to ? `Déplacé dans « ${folderOf(to)?.name} »` : 'Sorti du dossier'); }); return; }
         closePop();
         if (m === 'open') { closeLibrary(); openDoc(id); }
-        if (m === 'dup') { if (id === activeId) save(); const nid = newId(), src = store.get('plume-doc:' + id) || ''; let ok = store.set('plume-doc:' + nid, src); if (!ok && freeSpace()) ok = store.set('plume-doc:' + nid, src); if (!ok) { toast('Mémoire pleine : impossible de dupliquer ce document.'); return; } const nd = { id: nid, title: d.title, goal: d.goal || 0, updated: Date.now(), created: Date.now() }; if (d.noCheck) nd.noCheck = true; if (d.track) nd.track = true; if (d.folder) nd.folder = d.folder; docs.push(nd); saveDocs(); renderLibrary(); toast('Document dupliqué'); }
+        if (m === 'dup') { if (id === activeId) save(); const nid = newId(), src = store.get('plume-doc:' + id) || ''; let ok = store.set('plume-doc:' + nid, src); if (!ok && freeSpace()) ok = store.set('plume-doc:' + nid, src); if (!ok) { toast('Mémoire pleine : impossible de dupliquer ce document.'); return; } const nd = { id: nid, title: d.title, goal: d.goal || 0, updated: Date.now(), created: Date.now() }; if (d.noCheck) nd.noCheck = true; if (d.track) nd.track = true; if (d.folder) nd.folder = d.folder; docs.push(nd); saveDocs(); renderLibrary(); toast('Fichier dupliqué'); }
         if (m === 'file') { if (id === activeId) save(); const box = document.createElement('div'); box.innerHTML = store.get('plume-doc:' + id) || ''; box.querySelectorAll('.math:empty').forEach(x => x.textContent = x.dataset.display === '1' ? `$$${x.dataset.tex}$$` : `$${x.dataset.tex}$`); deliver([fileFor(box.innerHTML, d.title)]); }
         if (m === 'del') { if (trashDoc(id) !== false) toast('Document supprimé. Il reste récupérable dans « Supprimés récemment ».'); renderLibrary(); }
       });
@@ -9797,7 +9827,7 @@ const wlPop = document.createElement('div'); wlPop.className = 'wl-pop'; wlPop.h
 let wl = null; // { node, start, q, items, i }
 const fold2 = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 // Un titre trop long est raccourci : « [[titre complet]] » doit quand même le trouver.
-const wlSame = (d, f) => { const t = fold2(d.title); return t === f || (t.length > 30 && f.startsWith(t.replace(/…$/, ''))); };
+const wlSame = (d, f) => { const t = fold2(d.title); return t === f || ((t.length >= 80 || t.length > 30 && t.endsWith('…')) && f.startsWith(t.replace(/…$/, ''))); };
 function wlMatches(q){
   const f = fold2(q.trim());
   const list = docs.filter(d => d.id !== activeId).map(d => ({ d, t: fold2(d.title) }))
@@ -12232,7 +12262,23 @@ const carnet = (() => {
     const d = Object.assign({ pages: pages || [{ w: m.mode === 'infini' ? INF_W : A4.w, h: m.mode === 'infini' || m.mode === 'long' ? 4000 : A4.h, items: [] }] }, extra || {}); m.pages = d.pages.length; saveList(l);
     kv.set('carnet:' + id, JSON.stringify(d)); store.set('plume-cn-last', id); return id;
   }
-  function remove(id){ gone.add(id); kv.get('carnet:' + id).then(t => { try { (JSON.parse(t).pages || []).forEach(P => { if (P.bg) kv.del('cimg:' + P.bg); P.items.forEach(it => it.t === 'img' && kv.del('cimg:' + it.key)); }); } catch(e) {} kv.del('carnet:' + id); kv.del('cthumb:' + id); kv.del('ctext:' + id); }); saveList(list().filter(c => c.id !== id)); if (cur && cur.id === id) close(); toast('Carnet supprimé'); }
+  // efface pour de bon le contenu (corbeille vidée)
+  function wipe(id){ kv.get('carnet:' + id).then(t => { try { (JSON.parse(t).pages || []).forEach(P => { if (P.bg) kv.del('cimg:' + P.bg); P.items.forEach(it => it.t === 'img' && kv.del('cimg:' + it.key)); }); } catch(e) {} kv.del('carnet:' + id); kv.del('cthumb:' + id); kv.del('ctext:' + id); }); }
+  const revive = id => { gone.delete(id); };
+  // copie complète : les images sont copiées aussi, sinon supprimer l'un viderait l'autre
+  async function duplicate(id){
+    if (cur && cur.id === id && data) await flush();
+    const m = list().find(c => c.id === id), t = await kv.get('carnet:' + id); if (!m) return false;
+    const d = t ? JSON.parse(t) : null, nid = newId(), img = async k => { const v = await kv.get('cimg:' + k), nk = newId() + k.slice(-4); if (v != null) await kv.set('cimg:' + nk, v); return nk; };
+    for (const P of d?.pages || []) { if (P.bg) P.bg = await img(P.bg); for (const it of P.items || []) if (it.t === 'img' && it.key) it.key = await img(it.key); }
+    if (d) await kv.set('carnet:' + nid, JSON.stringify(d)); for (const k of ['cthumb:', 'ctext:']) { const v = await kv.get(k + id); if (v != null) await kv.set(k + nid, v); }
+    const l = list(); l.unshift({ ...m, id: nid, updated: Date.now(), created: Date.now() }); saveList(l); return true;
+  }
+  async function remove(id){
+    if (cur && cur.id === id && data) await flush();
+    const m = list().find(c => c.id === id); if (!m || !binPut(m.kind === 'pdf' ? 'pdf' : 'carnets', m)) return false;
+    gone.add(id); saveList(list().filter(c => c.id !== id)); if (cur && cur.id === id) close(); toast(`${m.kind === 'pdf' ? 'PDF' : 'Carnet'} supprimé. Il reste récupérable dans « Supprimés récemment ».`); return true;
+  }
   let openTok = 0;
   async function openCarnet(id){
     const tok = ++openTok;  // ouvertures rapprochées : seule la dernière s'affiche
@@ -12286,18 +12332,18 @@ const carnet = (() => {
       ${isInf() ? '' : `<div class="mh">Défilement des pages</div><div class="chips" data-dir="1"><button class="mi" data-v="v" aria-checked="${!horiz()}">Vers le bas</button><button class="mi" data-v="h" aria-checked="${horiz()}">Vers le côté</button></div>`}
       ${isBoard() ? '' : `<button class="mi" data-m="pdfin">Ajouter les pages d'un PDF</button>`}
       <div class="hr"></div>
-      <button class="mi" data-m="new">Nouveau carnet${ICO(IC.newtab)}</button>
+      <button class="mi" data-m="new">Nouveau ${cur.kind === 'pdf' ? 'PDF' : 'carnet'}${ICO(IC.newtab)}</button>
       <div class="hr"></div>${window.plumeLookUI ? plumeLookUI() : ''}
       <div class="mh">Double-tap de l'Apple Pencil<span class="hint"> dans l'app installée</span></div><div class="chips" data-pdt>${[['eraser','Gomme'],['previous','Dernier outil'],['palette','Couleurs'],['none','Rien']].map(([v, n]) => `<button class="mi" data-v="${v}" aria-checked="${(store.get('plume-pencil-dt') || 'eraser') === v}">${n}</button>`).join('')}</div>
       <label class="mi mi-switch">Écrire seulement au Pencil<span class="hint">le doigt fait défiler</span><input type="checkbox" class="switch" id="cn-po" ${pencilOnly() ? 'checked' : ''}></label>
       <label class="mi mi-switch">Numéro de page<span class="hint">en bas de l'écran</span><input type="checkbox" class="switch" id="cn-pn" ${store.get('plume-cn-pnum') !== '0' ? 'checked' : ''}></label>
       <div class="hr"></div>
-      <button class="mi danger" data-m="del">Supprimer ce carnet${ICO(IC.trash)}</button>`, p => {
+      <button class="mi danger" data-m="del">Supprimer ce ${cur.kind === 'pdf' ? 'PDF' : 'carnet'}${ICO(IC.trash)}</button>`, p => {
       p.onchange = e => { if (e.target.id === 'cn-po') { store.set('plume-cn-pencil2', e.target.checked ? '1' : '0'); syncPencil(); } if (e.target.id === 'cn-pn') { store.set('plume-cn-pnum', e.target.checked ? '1' : '0'); document.documentElement.toggleAttribute('data-cn-nopnum', !e.target.checked); } };
       inkUI(p);
       p.onclick = e => { const pd = e.target.closest('[data-pdt] [data-v]'); if (pd) { store.set('plume-pencil-dt', pd.dataset.v); pd.parentElement.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-checked', x === pd)); return; } const dv = e.target.closest('[data-dir] [data-v]'); if (dv) { const l = list(), m = l.find(c => c.id === cur.id); cur.dir = dv.dataset.v; if (m) { m.dir = cur.dir; saveList(l); } dv.parentElement.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-checked', x === dv)); const v = visiblePage(); layout(); requestAnimationFrame(() => pageEls[v]?.scrollIntoView({ block: 'start', inline: 'start' })); return; }
         const k = e.target.closest('[data-m]')?.dataset.m; if (!k) return; if (k === 'del' && !armDel(e.target.closest('[data-m]'))) return;
-        if (k === 'paper') { closePop(); paperMenu(btn); return; } if (k === 'new') { closePop(); newMenu(btn); return; }
+        if (k === 'paper') { closePop(); paperMenu(btn); return; } if (k === 'new') { closePop(); if (cur.kind === 'pdf') { const id = create('PDF sans titre', 'blanc', 'pages'), l = list(), m = l.find(c => c.id === id); if (m) { m.kind = 'pdf'; saveList(l); } openCarnet(id); } else newMenu(btn); return; }
         if (k === 'settings') { closePop(); setTimeout(() => window.plumeAppSettings?.(btn), 60); return; }
         closePop();
         if (k === 'find') { setTimeout(() => findMenu(el.querySelector('#cn-name')), 380); return; }
@@ -12499,7 +12545,7 @@ const carnet = (() => {
     else { data = d; undoS = []; redoS = []; syncUndo(); }
     bbC = null; const st = sc ? sc.scrollTop : 0; clearSel(); layout(); if (isBoard()) updateMini(true); requestAnimationFrame(() => { if (sc && !isBoard()) sc.scrollTop = st; pnum(); });
   }
-  return { remote: remoteChanged, print: () => printCarnet(), open, openLast, openCarnet, close, create, remove, list, importPDF, importImages, newMenu, pencilDoubleTap, thumbOf: id => kv.get('cthumb:' + id), isOpen: () => !!el && !el.hidden, kind: () => cur ? (cur.kind === 'pdf' ? 'pdf' : 'carnets') : null, PAPERS };
+  return { remote: remoteChanged, print: () => printCarnet(), open, openLast, openCarnet, close, create, remove, wipe, revive, duplicate, exportPDF, list, importPDF, importImages, newMenu, pencilDoubleTap, thumbOf: id => kv.get('cthumb:' + id), isOpen: () => !!el && !el.hidden, kind: () => cur ? (cur.kind === 'pdf' ? 'pdf' : 'carnets') : null, PAPERS };
 })();
 
 window.plumeCarnet = carnet;
@@ -12561,7 +12607,7 @@ function renderCarnetLib(q){
     ${libTools()}
     ${kindFolders(q, fid => cnList().filter(c => (c.kind === 'pdf') === isPdf && (c.folder || null) === fid).length)}
     ${l.length || !q ? `<h3>${q ? 'Résultats' : isPdf ? 'PDF' : 'Carnets'}</h3>` : ''}
-    <div class="cn-libgrid">${l.map(c => `<div class="cn-card${c.id === store.get(isPdf ? 'plume-cn-last-pdf' : 'plume-cn-last-cn') ? ' on' : ''}" data-cid="${esc(c.id)}"><button class="cn-card-open" data-copen="${esc(c.id)}"><span class="cn-cover"><img alt="" data-thumb="${esc(c.id)}"></span><b>${esc(c.name)}</b><span>${c.pages || 1} page${(c.pages || 1) > 1 ? 's' : ''} · ${prefs.libSort === 'size' ? fmtSize(sz(c)) : isPdf ? 'PDF' : c.mode === 'board' ? 'tableau' : c.mode === 'infini' ? 'infini' : c.mode === 'long' ? 'page longue' : esc(pname(c.paper))} · ${esc(libDate(c.updated))}</span></button><button class="lib-more" data-cmore="${esc(c.id)}" aria-label="Actions">${DOTS}</button></div>`).join('') || `<p class="lib-empty">${q ? 'Aucun carnet trouvé.' : libFolder ? (isPdf ? 'Aucun PDF dans ce dossier.' : 'Aucun carnet dans ce dossier.') : isPdf ? 'Aucun PDF pour l\'instant. Ouvre un PDF pour le lire et l\'annoter au stylet.' : 'Aucun carnet pour l\'instant. Crée-en un pour écrire au Pencil.'}</p>`}</div>`;
+    <div class="cn-libgrid">${l.map(c => `<div class="cn-card${c.id === store.get(isPdf ? 'plume-cn-last-pdf' : 'plume-cn-last-cn') ? ' on' : ''}" data-cid="${esc(c.id)}"><button class="cn-card-open" data-copen="${esc(c.id)}"><span class="cn-cover"><img alt="" data-thumb="${esc(c.id)}"></span><b>${esc(c.name)}</b><span>${c.pages || 1} page${(c.pages || 1) > 1 ? 's' : ''} · ${prefs.libSort === 'size' ? fmtSize(sz(c)) : isPdf ? 'PDF' : c.mode === 'board' ? 'tableau' : c.mode === 'infini' ? 'infini' : c.mode === 'long' ? 'page longue' : esc(pname(c.paper))} · ${esc(libDate(c.updated))}</span></button><button class="lib-more" data-cmore="${esc(c.id)}" aria-label="Actions">${DOTS}</button></div>`).join('') || `<p class="lib-empty">${q ? isPdf ? 'Aucun PDF trouvé.' : 'Aucun carnet trouvé.' : libFolder ? (isPdf ? 'Aucun PDF dans ce dossier.' : 'Aucun carnet dans ce dossier.') : isPdf ? 'Aucun PDF pour l\'instant. Ouvre un PDF pour le lire et l\'annoter au stylet.' : 'Aucun carnet pour l\'instant. Crée-en un pour écrire au Pencil.'}</p>`}</div>${binHTML(isPdf ? 'pdf' : 'carnets', q)}`;
   libBody.querySelectorAll('[data-thumb]').forEach(im => carnet.thumbOf(im.dataset.thumb).then(u => { if (u) im.src = u; else im.remove(); }));
 }
 libBody.addEventListener('click', e => {
@@ -12573,7 +12619,7 @@ libBody.addEventListener('click', e => {
   if (t.closest('[data-cn="pdf"]')) { const i = document.createElement('input'); i.type = 'file'; i.style.display = 'none'; document.body.append(i); setTimeout(() => i.remove(), 600000); i.accept = 'application/pdf,.pdf'; i.onchange = () => { if (i.files[0]) { const f = libFolder; closeLibrary(); carnet.importPDF(i.files[0], false, id => { if (f) cnUpd(id, m => { m.folder = f; }); }); } }; i.click(); return; }
   const o = t.closest('[data-copen]'); if (o) { closeLibrary(); carnet.openCarnet(o.dataset.copen); return; }
   const m = t.closest('[data-cmore]'); if (m) { const id = m.dataset.cmore, c = cnList().find(x => x.id === id); if (!c) return;
-    itemMenu(m, { name: c.name, folder: c.folder, open: () => { closeLibrary(); carnet.openCarnet(id); }, rename: n => cnUpd(id, x => { x.name = n.slice(0, 80); }), move: to => cnUpd(id, x => { x.folder = to || undefined; }), remove: () => carnet.remove(id), cover: b => coverMenu(b, id, c.kind === 'pdf' ? 'pdf' : 'carnets', c.name) }); }
+    itemMenu(m, { name: c.name, folder: c.folder, open: () => { closeLibrary(); carnet.openCarnet(id); }, rename: n => cnUpd(id, x => { x.name = n.slice(0, 80); }), move: to => cnUpd(id, x => { x.folder = to || undefined; }), remove: () => carnet.remove(id), dup: () => carnet.duplicate(id), file: async () => { closeLibrary(); await carnet.openCarnet(id); carnet.exportPDF(); }, cover: b => coverMenu(b, id, c.kind === 'pdf' ? 'pdf' : 'carnets', c.name) }); }
 }, true);
 
 // ---------- Barre des sections : vrai rebord Liquid Glass ----------
@@ -12704,7 +12750,7 @@ library.addEventListener('click', e => {
 }, true);
 document.addEventListener('keydown', e => { if (libSel && e.key === 'Escape' && !document.querySelector('.pop:not([hidden])')) { e.preventDefault(); e.stopImmediatePropagation(); libSelExit(); } }, true);
 // Ce que fait chaque section avec un élément choisi
-function selApply(ids, how, to){
+async function selApply(ids, how, to){
   if (libKind === 'docs') {
     if (how === 'move') { docs.forEach(d => { if (ids.includes(d.id)) d.folder = to || undefined; }); saveDocs(); }
     else ids.forEach(id => trashDoc(id));
@@ -12713,7 +12759,7 @@ function selApply(ids, how, to){
     else ids.forEach(id => studio.remove(id));
   } else {
     if (how === 'move') { const l = cnList(); l.forEach(c => { if (ids.includes(c.id)) c.folder = to || undefined; }); store.set('plume-carnets', JSON.stringify(l)); }
-    else ids.forEach(id => carnet.remove(id));
+    else for (const id of ids) await carnet.remove(id);
   }
 }
 selBar.addEventListener('click', e => {
@@ -12724,10 +12770,9 @@ selBar.addEventListener('click', e => {
   if (k === 'move') { folderPicker(b, `Déplacer ${n} élément${el} vers`, null, null, to => { selApply(ids, 'move', to); libSelExit(); renderLibrary(); toast(`${n} élément${el} déplacé${el}`); }); return; }
   if (k === 'del') {
     closePop();
-    const soft = libKind === 'docs';
-    openPop(b, `<div class="mh">Supprimer ${n} élément${el} ?</div><p class="lib-warn">${soft ? `Tu pourras ${n > 1 ? 'les' : 'le'} récupérer dans « Supprimés récemment ».` : 'Cette suppression est définitive.'}</p>
-      <button class="mi danger" data-ok>Supprimer ${n} élément${el}${ICO(IC.trash)}</button>`, p => p.onclick = ev => {
-        if (!ev.target.closest('[data-ok]')) return; closePop(); selApply(ids, 'del'); libSelExit(); renderLibrary(); toast(`${n} élément${el} supprimé${el}`); });
+        openPop(b, `<div class="mh">Supprimer ${n} élément${el} ?</div><p class="lib-warn">Tu pourras ${n > 1 ? 'les' : 'le'} récupérer dans « Supprimés récemment ».</p>
+      <button class="mi danger" data-ok>Supprimer ${n} élément${el}${ICO(IC.trash)}</button>`, p => p.onclick = async ev => {
+        if (!ev.target.closest('[data-ok]')) return; closePop(); await selApply(ids, 'del'); libSelExit(); renderLibrary(); toast(`${n} élément${el} supprimé${el}`); });
   }
 });
 
@@ -13254,9 +13299,10 @@ if 'matplotlib.pyplot' in sys.modules:
     saveFiles(l); loadCur(); renderLibrary?.(); });
   }
   function remove(id){
-    const l = files().filter(f => f.id !== id); saveFiles(l); try { localStorage.removeItem('plume-code:' + id); } catch(e) {}
+    if (curId === id) flush(); const f0 = files().find(f => f.id === id); if (!f0 || !binPut('code', f0)) return false;
+    const l = files().filter(f => f.id !== id); saveFiles(l);
     if (curId === id) { curId = l[0]?.id || null; store.set('plume-code-cur', curId || ''); loadCur(); }
-    toast('Fichier de code supprimé');
+    toast('Fichier supprimé. Il reste récupérable dans « Supprimés récemment ».');
   }
   function langMenu(btn, done){
     openPop(btn, `<div class="mh">Langage</div>${Object.entries(LANGS).map(([k, v]) => `<button class="mi" data-lg="${k}" aria-checked="${k === lang()}">${v.name}<span class="hint">.${v.ext}${v.run ? ' · s\'exécute' : v.preview ? ' · aperçu' : ''}</span></button>`).join('')}`,
@@ -13268,7 +13314,7 @@ if 'matplotlib.pyplot' in sys.modules:
       ${l.slice(0, 30).map(f => `<button class="mi" data-open="${esc(f.id)}" aria-checked="${f.id === curId}">${esc(f.name)}<span class="hint">${esc(LANGS[f.lang]?.name || '')}</span></button>`).join('') || '<div class="mi" style="color:var(--ui)">Aucun fichier</div>'}
       <div class="hr"></div>
       <button class="mi" data-a="new">Nouveau fichier${ICO(IC.newtab)}</button>
-      <button class="mi" data-a="open">Ouvrir depuis l'ordinateur${ICO(IC.open)}</button>
+      <button class="mi" data-a="open">Ouvrir depuis Fichiers${ICO(IC.open)}</button>
       ${curId ? `<button class="mi" data-a="rename">Renommer</button>
       <div class="hr"></div>
       <button class="mi" data-a="raw">Enregistrer le fichier (.${LANGS[lang()].ext})${ICO(IC.share)}</button>
@@ -13873,8 +13919,8 @@ window.plumePencil = plumePencil;
 // élément par élément, avec un souvenir des suppressions pour qu'un fichier effacé ne revienne pas.
 // Rien n'est jamais supprimé localement au premier passage.
 const plumeSync = (() => {
-  const LS = /^plume-(docs|doc:.+|folders|trash|codes|code:.+|carnets|theme|accent|prefs|code-prefs|stats|pomo|cn-tools|ink-smooth|ink-smooth2|ui-colour|pencil-dt|ai|openai-model|cover-def|libbar)$/;
-  const LISTS = { 'plume-docs': 1, 'plume-codes': 1, 'plume-carnets': 1, 'plume-folders': 1, 'plume-trash': 1 };
+  const LS = /^plume-(docs|doc:.+|folders|trash|codes|code:.+|carnets|bin|theme|accent|prefs|code-prefs|stats|pomo|cn-tools|ink-smooth|ink-smooth2|ui-colour|pencil-dt|ai|openai-model|cover-def|libbar)$/;
+  const LISTS = { 'plume-docs': 1, 'plume-codes': 1, 'plume-carnets': 1, 'plume-folders': 1, 'plume-trash': 1, 'plume-bin': 1 };
   const KV = /^(carnet|cimg|cthumb|ctext):/;
   const PART = 60000, META = 'plume-sync-meta';
   const P = Storage.prototype, oSet = P.setItem, oRem = P.removeItem, oGet = P.getItem;

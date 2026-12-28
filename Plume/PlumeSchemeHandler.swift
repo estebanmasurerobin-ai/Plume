@@ -124,9 +124,7 @@ final class PlumeSchemeHandler: NSObject, WKURLSchemeHandler {
             ("setPref('libSort', so.dataset.s); libViewSwap();", "setPref(libMixed() ? 'libSortIn' : 'libSort', so.dataset.s); libViewSwap();"),
             ("  if (libKind !== 'code') return;\n", "  if (libKind !== 'code' && !e.target.closest('[data-code-open],[data-code-more]')) return;\n"),
             ("  if (libKind !== 'carnets' && libKind !== 'pdf') return;\n", "  if (libKind !== 'carnets' && libKind !== 'pdf' && !e.target.closest('[data-copen],[data-cmore]')) return;\n"),
-            ("function selApply(ids, how, to){\n", "// Sélection mélangée : chaque catégorie s'occupe de ses propres fichiers\nfunction selApply(ids, how, to){ const N = window.__plumeLibNav; for (const k of ['pdf', 'docs', 'code', 'carnets']) { const own = new Set(N.files(k).map(f => f.id)), l = ids.filter(id => own.has(id)); if (l.length) N.as(k, () => selApplyKind(l, how, to)); } }\nfunction selApplyKind(ids, how, to){\n"),
-            ("const soft = libKind === 'docs';", "const soft = ids.every(id => docs.some(d => d.id === id)), part = !soft && ids.some(id => docs.some(d => d.id === id));"),
-            (": 'Cette suppression est définitive.'}</p>\n      <button class=\"mi danger\" data-ok>Supprimer ${n} élément", ": part ? 'Seuls les documents pourront être récupérés dans « Supprimés récemment ». Le reste est supprimé définitivement.' : 'Cette suppression est définitive.'}</p>\n      <button class=\"mi danger\" data-ok>Supprimer ${n} élément")
+            ("async function selApply(ids, how, to){\n", "// Sélection mélangée : chaque catégorie s'occupe de ses propres fichiers\nasync function selApply(ids, how, to){ const N = window.__plumeLibNav; for (const k of ['pdf', 'docs', 'code', 'carnets']) { const own = new Set(N.files(k).map(f => f.id)), l = ids.filter(id => own.has(id)); if (l.length) await N.as(k, () => selApplyKind(l, how, to)); } }\nasync function selApplyKind(ids, how, to){\n"),
         ] {
             if let r = html.range(of: old) { html.replaceSubrange(r, with: new) }
         }
