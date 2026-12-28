@@ -92,15 +92,55 @@ struct GlassItem: Identifiable, Equatable {
     }
 }
 
+/// Défilement des menus, tenu par l'app : seul ce qui glisse est redessiné, jamais tout le calque
+@MainActor
+final class LiveScroll: ObservableObject {
+    @Published private(set) var y: [Int: CGFloat] = [:]
+    private var page: [Int: CGFloat] = [:]   // dernière position dite par la page
+    var driving: Int?                        // menu que le doigt ou l'élan fait avancer
+
+    func move(_ id: Int, to v: CGFloat) { if y[id] != v { y[id] = v } }
+
+    /// La page a déplacé elle-même le contenu (autre menu ouvert dans la même bulle, sélection…) : on la suit
+    func follow(_ items: [GlassItem], was: [GlassItem]) {
+        let before = Set(was.lazy.filter { $0.scroll != nil }.map(\.id))
+        for it in items {
+            guard let s = it.scroll else { if page[it.id] != nil { page[it.id] = nil; y[it.id] = nil }; continue }
+            let new = !before.contains(it.id)
+            if new || page[it.id] != s {
+                if new || (driving != it.id && abs((y[it.id] ?? 0) - s) > 1) { move(it.id, to: s) }
+                page[it.id] = s
+            }
+        }
+    }
+    func reset() { y = [:]; page = [:]; driving = nil }
+}
+
 @MainActor
 final class GlassStore: ObservableObject {
+    let live = LiveScroll()
+    /// La bibliothèque, un carnet ou le code couvre le document : il ne doit pas défiler derrière
+    var covered = false { didSet { if covered != oldValue { onLock?() } } }
+    var menuOpen: Bool { items.contains { $0.kind == 1 } }
+    var onLock: (() -> Void)?
     @Published var items: [GlassItem] = []
     /// Teinte du verre : couleur des panneaux + force (réglage d'opacité des barres : 0 = verre seul)
     @Published var tint: [Double] = [1, 1, 1, 0]
     /// Image des icônes et textes de chaque bulle (id → version, image)
     @Published var images: [Int: (v: Int, img: PlatformImage, accent: PlatformImage?)] = [:]
 
+    private var decoding = 0, waiting: String?, generation = 0
+
+    /// Page rechargée : on oublie toutes ses bulles
+    func reset() {
+        generation += 1; decoding = 0; waiting = nil
+        images = [:]; items = []; live.reset()
+    }
+
     func update(_ json: String) {
+        FrameRate.shared.boost()
+        // une grande image se prépare : la bulle arrive avec elle, jamais avant
+        if decoding > 0 { waiting = json; return }
         guard let d = json.data(using: .utf8),
               let obj = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return }
         let its = (obj["items"] as? [[String: Any]] ?? []).compactMap(GlassItem.init)
@@ -108,6 +148,7 @@ final class GlassStore: ObservableObject {
             let tv = t.map(\.doubleValue)
             if tv != tint { tint = tv }
         }
+        live.follow(its, was: items)
         if its != items {
             // un menu ou la barre latérale arrive, part ou change de taille : une seule animation de l'app, sur l'image finie
             func moving(_ l: [GlassItem], _ k: Int) -> [Int: CGSize] { Dictionary(l.filter { $0.kind == k }.map { ($0.id, $0.rect.size) }, uniquingKeysWith: { a, _ in a }) }
@@ -120,6 +161,7 @@ final class GlassStore: ObservableObject {
                 items = its
             }
         }
+        onLock?()
         // images gardées même quand la bulle sort de l'écran (elle revient sans clignoter) ; ménage seulement
         // s'il y en a beaucoup
         if images.count > 160 {
@@ -142,12 +184,14 @@ final class GlassStore: ObservableObject {
         }
         // petite image (boutons, barres) : décodée tout de suite, elle est prête AVANT que la bulle change
         // (jamais l'ancienne image, ex. la couleur de l'onglet précédent, montrée avec la nouvelle bulle)
-        if png.count + png2.count < 3_000_000 {
+        if png.count + png2.count < 60_000 {
             guard let ready = decode(png) else { return }
             if let cur = images[id], cur.v >= v { return }
             images[id] = (v, ready, decode(png2))
             return
         }
+        decoding += 1
+        let gen = generation
         Self.decodeQueue.async { [weak self] in
             func decode(_ b64: String) -> PlatformImage? {
                 guard !b64.isEmpty, let data = Data(base64Encoded: b64), let img = PlatformImage(data: data) else { return nil }
@@ -157,12 +201,12 @@ final class GlassStore: ObservableObject {
                 return img
                 #endif
             }
-            guard let ready = decode(png) else { return }
-            let accent = decode(png2)
+            let ready = decode(png), accent = decode(png2)
             DispatchQueue.main.async { [weak self] in
-                guard let self else { return }
-                if let cur = self.images[id], cur.v >= v { return }
-                self.images[id] = (v, ready, accent)
+                guard let self, self.generation == gen else { return }
+                self.decoding -= 1
+                if let ready, (self.images[id]?.v ?? 0) < v { self.images[id] = (v, ready, accent) }
+                if self.decoding == 0, let j = self.waiting { self.waiting = nil; self.update(j) }
             }
         }
     }
@@ -203,14 +247,14 @@ struct GlassLayer: View {
                         Color.clear
                         ForEach(its) { it in
                             let entry = store.images[it.id]
-                            GlassIcons(item: it, imageVersion: entry?.v ?? 0, image: entry?.img, accent: entry?.accent).equatable().transition(it.entrance)
+                            GlassIcons(item: it, live: store.live, imageVersion: entry?.v ?? 0, image: entry?.img, accent: entry?.accent).equatable().transition(it.entrance)
                         }
                     }
                     .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
                     .allowsHitTesting(false)
                     #if os(iOS)
                     ForEach(its.filter { !$0.segs.isEmpty }) { it in
-                        AppleSegments(item: it, runJS: runJS).transition(it.entrance)
+                        AppleSegments(item: it, live: store.live, runJS: runJS).transition(it.entrance)
                     }
                     #endif
                 }
@@ -260,9 +304,10 @@ extension GlassItem {
 @available(iOS 26.0, *)
 private struct AppleSegments: View {
     let item: GlassItem
+    @ObservedObject var live: LiveScroll
     let runJS: (String) -> Void
     var body: some View {
-        let sy = item.scroll ?? 0
+        let sy = item.scroll.map { live.y[item.id] ?? $0 } ?? 0
         ZStack(alignment: .topLeading) {
             ForEach(item.segs) { s in
                 let y = s.rect.minY - sy
@@ -299,33 +344,26 @@ private struct AppleSegment: UIViewRepresentable {
     }
     func makeCoordinator() -> Coordinator { Coordinator() }
 
-    func makeUIView(context: Context) -> UISegmentedControl {
-        let c = UISegmentedControl()
+    func makeUIView(context: Context) -> LensSegments {
+        let c = LensSegments()
         c.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
         return c
     }
-    func sizeThatFits(_ p: ProposedViewSize, uiView: UISegmentedControl, context: Context) -> CGSize? {
+    func sizeThatFits(_ p: ProposedViewSize, uiView: LensSegments, context: Context) -> CGSize? {
         CGSize(width: p.width ?? seg.rect.width, height: p.height ?? seg.rect.height)
     }
-    func updateUIView(_ c: UISegmentedControl, context: Context) {
+    func updateUIView(_ c: LensSegments, context: Context) {
         let co = context.coordinator, old = co.seg
         co.runJS = runJS
         guard old != seg else { return }
         co.seg = seg
-        if old?.labels != seg.labels {
-            c.removeAllSegments()
-            for (i, l) in seg.labels.enumerated() { c.insertSegment(withTitle: l, at: i, animated: false) }
-        }
-        if old?.widths != seg.widths || old?.labels != seg.labels {
-            // mêmes proportions que dans la page, sur toute la largeur
-            let sum = seg.widths.reduce(0, +)
-            for (i, w) in seg.widths.enumerated() where sum > 0 { c.setWidth(floor(w / sum * (seg.rect.width - 4)), forSegmentAt: i) }
-        }
-        let font = UIFont.systemFont(ofSize: seg.font, weight: .medium)
-        c.setTitleTextAttributes([.font: font, .foregroundColor: UIColor.label], for: .normal)
-        c.setTitleTextAttributes([.font: font, .foregroundColor: PlumeModel.color(css: seg.color).map { UIColor($0) } ?? .tintColor], for: .selected)
+        // mêmes proportions que dans la page, sur toute la largeur
+        let sum = max(1, seg.widths.reduce(0, +)), tint = PlumeModel.color(css: seg.color).map { UIColor($0) } ?? .tintColor
+        c.set(words: seg.labels, widths: seg.widths.map { floor($0 / sum * (seg.rect.width - 4)) },
+              font: .systemFont(ofSize: seg.font, weight: .medium), tints: seg.labels.map { _ in tint })
         if c.selectedSegmentIndex != seg.selected, Date() > co.until || old?.labels != seg.labels {
             c.selectedSegmentIndex = seg.selected < 0 ? UISegmentedControl.noSegment : seg.selected
+            c.follow()
         }
     }
 }
@@ -378,6 +416,7 @@ private struct GlassPiece: View, Equatable {
 /// (fond gris discret, couleur d'accent seulement dans la bulle ; touchée = goutte de verre bien plus large).
 private struct GlassIcons: View, Equatable {
     let item: GlassItem
+    let live: LiveScroll
     let imageVersion: Int
     let image: PlatformImage?
     let accent: PlatformImage?
@@ -423,7 +462,7 @@ private struct GlassIcons: View, Equatable {
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: item.thumbs.map(\.hold))
         .animation(.linear(duration: 0.03), value: item.thumbs)   // la page donne 60 positions par seconde : l'écran à 120 Hz reçoit aussi celles d'entre deux
-        .offset(y: -(item.scroll ?? 0))
+        .modifier(Slide(item: item, live: live))
         .frame(width: item.rect.width, height: item.rect.height, alignment: .topLeading)
         .mask(alignment: .topLeading) { Below(top: item.scroll == nil ? nil : item.head) }
         .overlay(alignment: .topLeading) {
@@ -491,6 +530,15 @@ private struct ThumbMask: Shape {
             p.addPath(Path(roundedRect: r, cornerRadius: r.height / 2, style: .continuous))
         }
         return p
+    }
+}
+
+/// Contenu d'un menu qui défile : seul ce décalage change à chaque image de l'écran
+private struct Slide: ViewModifier {
+    let item: GlassItem
+    @ObservedObject var live: LiveScroll
+    func body(content: Content) -> some View {
+        content.offset(y: -(item.scroll.map { live.y[item.id] ?? $0 } ?? 0))
     }
 }
 

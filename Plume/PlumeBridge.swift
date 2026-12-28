@@ -102,6 +102,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         let pencil = UIPencilInteraction()
         pencil.delegate = self
         webView.addInteraction(pencil)
+        webView.addGestureRecognizer(TouchWatcher())
         #else
         webView.setValue(false, forKey: "drawsBackground")
         #endif
@@ -139,6 +140,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
             }
         case "plumeLib":
             if let m = model {
+                m.glass.covered = body["cover"] as? Bool ?? false
                 let open = body["open"] as? Bool ?? false
                 let kind = body["kind"] as? String ?? m.libKind
                 // iPad et Mac : la barre latérale de la page remplace la barre du bas
@@ -171,7 +173,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
     /// Verre d'Apple partout ; sur iPhone et iPad, les choix glissants des menus sont aussi les vrais sélecteurs d'Apple
     private static var glassFlags: String {
         #if os(iOS)
-        "window.__plumeNG = true; window.__plumeSeg = true;"
+        "window.__plumeNG = true; window.__plumeSeg = true; window.__plumeScroll = true;"
         #else
         "window.__plumeNG = true;"
         #endif
@@ -302,6 +304,9 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
 
     /// Aperçus automatiques (simulateur, GitHub) : -plumePreviewJS "<js>" au lancement est exécuté 4 s après le chargement.
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        #if os(iOS)
+        FrameMeter.runIfAsked(webView)
+        #endif
         guard let js = UserDefaults.standard.string(forKey: "plumePreviewJS"), !js.isEmpty else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak webView] in
             webView?.evaluateJavaScript(js, completionHandler: nil)
@@ -309,6 +314,7 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        model?.glass.reset()   // la page repart de zéro : ses nouvelles images ne doivent pas être prises pour des anciennes
         webView.reload()
     }
 

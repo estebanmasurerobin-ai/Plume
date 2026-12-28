@@ -576,22 +576,7 @@ private struct AppleWords: UIViewRepresentable {
     @ObservedObject var model: PlumeModel
     let labels: [String], kinds: [String], widths: [CGFloat]
 
-    final class Control: UISegmentedControl {
-        var colors: [UIColor] = [] { didSet { if colors != oldValue { shown = -1; paint(selectedSegmentIndex) } } }
-        var widths: [CGFloat] = []
-        private var shown = -1
-        func paint(_ i: Int) {
-            guard i != shown, colors.indices.contains(i) else { return }
-            shown = i
-            setTitleTextAttributes([.font: UIFont.systemFont(ofSize: 18, weight: .semibold), .foregroundColor: colors[i]], for: .selected)
-        }
-        private func follow(_ t: Set<UITouch>) {
-            guard let x = t.first?.location(in: self).x else { return }
-            var edge: CGFloat = 0, i = 0
-            for (n, w) in widths.enumerated() { i = n; edge += w; if x < edge { break } }
-            paint(i)
-        }
-        override func touchesMoved(_ t: Set<UITouch>, with e: UIEvent?) { super.touchesMoved(t, with: e); follow(t) }
+    final class Control: LensSegments {
         override func layoutSubviews() {
             super.layoutSubviews()
             // le fond gris du sélecteur disparaît : la capsule de verre est déjà sa barre
@@ -603,7 +588,6 @@ private struct AppleWords: UIViewRepresentable {
         let model: PlumeModel, kinds: [String]
         init(_ m: PlumeModel, _ k: [String]) { model = m; kinds = k }
         @objc func changed(_ c: Control) {
-            c.paint(c.selectedSegmentIndex)
             let k = kinds[c.selectedSegmentIndex]
             if k != model.libKind { model.pick(kind: k) }
         }
@@ -611,11 +595,8 @@ private struct AppleWords: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(model, kinds) }
 
     func makeUIView(context: Context) -> Control {
-        let c = Control(items: labels)
-        c.widths = widths
-        for (i, w) in widths.enumerated() { c.setWidth(w, forSegmentAt: i) }
+        let c = Control()
         c.backgroundColor = .clear
-        c.setTitleTextAttributes([.font: UIFont.systemFont(ofSize: 18, weight: .medium), .foregroundColor: UIColor.label], for: .normal)
         c.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
         return c
     }
@@ -625,8 +606,8 @@ private struct AppleWords: UIViewRepresentable {
     func updateUIView(_ c: Control, context: Context) {
         let style: UIUserInterfaceStyle = model.isDark ? .dark : .light
         if c.overrideUserInterfaceStyle != style { c.overrideUserInterfaceStyle = style }
-        c.colors = model.tabColors.map { UIColor($0) }
-        if let i = kinds.firstIndex(of: model.libKind), c.selectedSegmentIndex != i { c.selectedSegmentIndex = i; c.paint(i) }
+        c.set(words: labels, widths: widths, font: .systemFont(ofSize: 18, weight: .medium), tints: model.tabColors.map { UIColor($0) })
+        if let i = kinds.firstIndex(of: model.libKind), c.selectedSegmentIndex != i { c.selectedSegmentIndex = i; c.follow() }
     }
 }
 #endif

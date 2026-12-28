@@ -75,7 +75,7 @@ body{font-family:var(--ui-font);font-size:14px;transition:background-color .32s,
   display:inline-flex;align-items:center;gap:2px;flex:none;max-width:220px;height:28px;padding:0 4px 0 12px;
   border:0;border-radius:7px;background:transparent;color:var(--ui);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;
 }
-.tab .t{overflow:hidden;text-overflow:ellipsis}
+.tab .t{overflow:hidden;text-overflow:clip}
 .tab:hover{background:var(--hover);color:var(--fg)}
 .tab[aria-selected="true"]{background:var(--press);color:var(--fg);font-weight:500}
 .tab .x{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;font-size:15px;line-height:1;opacity:0}
@@ -100,7 +100,7 @@ body{font-family:var(--ui-font);font-size:14px;transition:background-color .32s,
 .tb svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tb .chev{width:10px;height:10px;opacity:.55}
 .tb.sel{justify-content:space-between;color:var(--fg)}
-.tb.sel .lbl{max-width:8.5em;overflow:hidden;text-overflow:ellipsis}
+.tb.sel .lbl{max-width:8.5em;overflow:hidden;text-overflow:clip}
 #para-btn .lbl{min-width:4.6em;text-align:left}
 #size-btn .lbl{min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums}
 .glyph{font-family:var(--doc-font);font-size:17px;line-height:1}
@@ -948,7 +948,9 @@ body.painting .paint-pill{display:flex}
 
 /* ================= Menus plus grands et plus lisibles =================
    Lignes hautes, texte en 17, symboles plus gros, comme les menus d'iPadOS. */
-.pop{min-width:min(300px,calc(100vw - 16px));box-sizing:border-box;padding:8px;border-radius:24px;max-height:min(78vh,680px)}
+.pop{min-width:min(300px,calc(100vw - 16px));box-sizing:border-box;padding:8px;border-radius:24px;max-height:none}
+/* Annuler et Rétablir : toujours juste après le bouton bibliothèque, même quand les outils passent devant (iPhone) */
+#carnet .cn-srow > .tb-group:has(> #cn-undo){order:-2}
 .mi{min-height:48px;padding:0 16px;font-size:17px;gap:14px;border-radius:14px}
 .mi .mi-ic{width:22px;height:22px}
 .mi .hint{font-size:13px}
@@ -984,7 +986,7 @@ body.painting .paint-pill{display:flex}
 .ol-tw svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .29s}
 .ol-tw.closed svg{transform:rotate(-90deg)}
 button.ol-tw:hover{background:var(--fill)}
-.ol-i{flex:1;min-width:0;text-align:left;border:0;background:transparent;color:var(--fg);font:inherit;padding:9px 8px 9px 2px;cursor:pointer;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ol-i{flex:1;min-width:0;text-align:left;border:0;background:transparent;color:var(--fg);font:inherit;padding:9px 8px 9px 2px;cursor:pointer;line-height:1.3;overflow:hidden;text-overflow:clip;white-space:nowrap}
 .ol-row.l1 .ol-i{font-size:16px;font-weight:650}
 .ol-row.l2 .ol-i{font-size:15px;font-weight:500}
 .ol-row.l3 .ol-i{font-size:14.5px;color:var(--ui)}
@@ -1145,7 +1147,7 @@ body.lib-open .pop{z-index:80}
 .lib-card.on .lib-page{box-shadow:0 0 0 3px var(--accent),0 6px 18px rgba(0,0,0,.1)}
 .lib-meta{display:flex;align-items:flex-start;gap:4px}
 .lib-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.lib-t b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib-t b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:clip;white-space:nowrap}
 .lib-t span{font-size:12px;color:var(--ui)}
 .lib-more{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--ui);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .lib-more:hover{background:var(--fill)}
@@ -1154,7 +1156,7 @@ body.lib-open .pop{z-index:80}
 .lib-tr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px}
 .lib-tr:hover{background:var(--fill)}
 .lib-tr > div{flex:1;min-width:0;display:flex;flex-direction:column}
-.lib-tr b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lib-tr span{font-size:12px;color:var(--ui)}
+.lib-tr b{font-weight:500;overflow:hidden;text-overflow:clip;white-space:nowrap}.lib-tr span{font-size:12px;color:var(--ui)}
 .lib-none{color:var(--ui)}
 @media (max-width:600px){ .lib-head{flex-wrap:wrap} #lib-q{order:3;flex-basis:100%;max-width:none} .lib-grid{grid-template-columns:repeat(2,1fr)} .lib-body,.lib-head{padding-left:16px;padding-right:16px} }
 
@@ -1367,7 +1369,7 @@ button.status{font-size:14px;padding:0 8px;height:40px}
 /* ================= Barre selon la largeur de l'écran =================
    Grand écran (iPad 13 pouces, Mac) : noms complets du style et de la police, et « Formule »
    écrit en toutes lettres. Plus étroit : T, Ag et ∑ seuls, pour garder une seule ligne. */
-.tb .full{display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .full{display:none;white-space:nowrap;overflow:hidden;text-overflow:clip}
 #para-btn .full{font-family:var(--doc-font);font-size:17px;min-width:4.6em;text-align:left}
 #para-btn .full[data-lv="h1"]{font-weight:800}#para-btn .full[data-lv="h2"]{font-weight:700}#para-btn .full[data-lv="h3"]{font-weight:600}
 #font-btn .full{font-size:16px;max-width:8.5em;min-width:5.5em;text-align:left}
@@ -1392,7 +1394,7 @@ button.status{font-size:14px;padding:0 8px;height:40px}
 #editor a[href^="#doc:"]::before{content:"↗ ";font-size:.75em;opacity:.7}
 .wl-pop{position:fixed;z-index:46;min-width:240px;max-width:min(380px,calc(100vw - 16px));padding:6px;border-radius:16px;display:flex;flex-direction:column;gap:1px;
   background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--lg-edge),var(--lg-shadow);animation:pop-in .26s ease}
-.wl-i{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--fg);font:inherit;font-size:15.5px;text-align:left;padding:9px 12px;border-radius:10px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-i{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--fg);font:inherit;font-size:15.5px;text-align:left;padding:9px 12px;border-radius:10px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:clip}
 .wl-i svg{flex:none;width:18px;height:18px;stroke:var(--ui);fill:none;stroke-width:1.6;stroke-linejoin:round}
 .wl-i.on,.wl-i:hover{background:var(--fill2)}
 .wl-plus{flex:none;width:18px;text-align:center;color:var(--accent);font-weight:700}
@@ -1668,7 +1670,7 @@ html:not(.grips) .grip{display:none!important}
 #lib-title{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
 .lib-crumb{border:0;background:none;font:inherit;color:var(--accent);cursor:pointer;padding:0;font-size:inherit;font-weight:inherit}
 .lib-sep{color:var(--ui);font-weight:400;margin:0 2px}
-.lib-here{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib-here{overflow:hidden;text-overflow:clip;white-space:nowrap}
 .lib-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 4px;flex-wrap:wrap}
 .lib-sort{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:9px 14px;font:inherit;font-size:14.5px;color:var(--fg);cursor:pointer;background:var(--lg-cap),var(--fill);box-shadow:var(--lg-cap-shadow)}
 .lib-sort b{font-weight:600}
@@ -1679,7 +1681,7 @@ html:not(.grips) .grip{display:none!important}
 .lib-fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
 .lib-fcard{position:relative;display:flex;align-items:stretch;border-radius:18px;background:var(--lg-cap),var(--fill);box-shadow:var(--lg-cap-shadow)}
 .lib-fopen{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:0;background:none;padding:14px 4px 14px 16px;cursor:pointer;font:inherit;color:var(--fg);text-align:left}
-.lib-fopen b{font-size:15px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib-fopen b{font-size:15px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}
 .lib-fopen span{font-size:12px;color:var(--ui)}
 .lib-fico .mi-ic{width:30px;height:30px;margin:0 0 4px;color:var(--accent)}
 .lib-fcard .lib-more{align-self:flex-start;margin:8px 6px 0 0}
@@ -1691,7 +1693,7 @@ html:not(.grips) .grip{display:none!important}
 .lib-row-ico .mi-ic{width:24px;height:24px;margin:0;color:var(--ui)}
 .lib-row-ico.lib-fico .mi-ic{color:var(--accent);width:26px;height:26px}
 .lib-row .lib-t{display:flex;flex-direction:column;gap:2px;min-width:0}
-.lib-row .lib-t b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib-row .lib-t b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:clip;white-space:nowrap}
 .lib-row .lib-t span{font-size:12.5px;color:var(--ui)}
 .lib-row:hover{background:color-mix(in srgb,var(--fg) 4%,transparent)}
 .lib-ask{display:flex;gap:8px;padding:4px 8px 8px}
@@ -1752,7 +1754,7 @@ html:not(.grips) .grip{display:none!important}
 /* Taille et « Ag » de largeur fixe : la barre ne bouge plus quand le curseur change de police ou de taille */
 #size-btn .lbl{width:1.3em;flex:none;text-align:center;justify-content:center}
 #font-btn .lbl{width:32px;flex:none;overflow:hidden;justify-content:center}
-@media (min-width:1340px){ #font-btn .full{min-width:0!important;max-width:none!important;width:8.5em;flex:none;overflow:hidden;text-overflow:ellipsis} }
+@media (min-width:1340px){ #font-btn .full{min-width:0!important;max-width:none!important;width:8.5em;flex:none;overflow:hidden;text-overflow:clip} }
 /* Panneau de formule : jamais sous le clavier à l'écran */
 .mathpanel{max-height:min(calc(100% - var(--bar-h,56px) - 16px),calc(var(--vv-h,100vh) - var(--bar-h,56px) - 16px))!important}
 /* Téléphone à l'horizontale (écran bas) : une seule ligne d'outils qui défile */
@@ -1896,7 +1898,7 @@ html{-webkit-tap-highlight-color:transparent}
 .st-bar #st-run{color:#34c759}
 .st-bar #st-stop{color:#ff3b30}
 .st-bar .tb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.st-state{flex:1;font:13px var(--ui-font);color:var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-state{flex:1;font:13px var(--ui-font);color:var(--ui);white-space:nowrap;overflow:hidden;text-overflow:clip}
 .st-main{flex:1;min-height:0;display:grid;grid-template-rows:var(--st-k) 8px 1fr}
 @media (min-width:900px){ .st-main{grid-template-rows:none;grid-template-columns:var(--st-k) 8px 1fr} }
 .st-ed{min-height:0;min-width:0;position:relative}
@@ -1960,7 +1962,7 @@ html.pages .grip{display:none!important}
 html.pg-nonum{--pg-nonum:1}
 
 /* Fichiers de code : menus */
-.st-bar #st-file .lbl{max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-bar #st-file .lbl{max-width:22ch;overflow:hidden;text-overflow:clip;white-space:nowrap}
 .st-bar .tb.sel{padding:0 12px!important;gap:6px}
 .st-bar #st-run.st-norun{color:var(--ui);opacity:.55}
 .st-bar .tb svg.chev{width:10px!important;height:10px!important;stroke-width:1.6}
@@ -1985,7 +1987,7 @@ html.studio-on .pop,html.studio-on .toast{z-index:120!important}
 .pop .chips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
 .pop .chips::-webkit-scrollbar{display:none}
 .pop .mi{white-space:nowrap}
-.pop .mi .hint{overflow:hidden;text-overflow:ellipsis}
+.pop .mi .hint{overflow:hidden;text-overflow:clip}
 
 .lib-kinds{margin:0 auto 0 12px;flex:none}
 .lib-kinds .tb{height:36px!important;padding:0 14px!important;font:500 14px var(--ui-font)}
@@ -2082,7 +2084,7 @@ main.page.view-in{animation:view-in-o .42s cubic-bezier(.22,1,.36,1) both}
 .st-ol-i:hover{background:var(--hover)}.st-ol-i.on{background:var(--fill,rgba(120,120,128,.16));color:var(--accent)}
 .st-ol-k{flex:none;min-width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font:600 11px var(--mono);color:#fff;background:#8e8e93;padding:0 3px}
 .st-ol-k.k-fn{background:#af52de}.st-ol-k.k-class{background:#ff9500}.st-ol-k.k-x{background:#34c759}
-.st-ol-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-ol-n{flex:1;min-width:0;overflow:hidden;text-overflow:clip;white-space:nowrap}
 .st-ol-l{flex:none;font:12px var(--mono);color:var(--ui)}
 .st-ol-none{color:var(--ui);font:14px/1.45 var(--ui-font);padding:8px 10px}
 @media (max-width:899px){ .st-side{position:absolute;z-index:5;left:0;top:0;bottom:0;box-shadow:var(--lg-cap-shadow),0 12px 40px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)} .st-edw{position:relative} }
@@ -2153,7 +2155,7 @@ html.carnet-on .pop,html.carnet-on .toast,html.carnet-on #toast{z-index:120!impo
 .cn-bar .tb{height:36px;font:500 14px var(--ui-font)}
 .cn-bar .tb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .cn-bar #cn-name{padding:0 14px!important;max-width:220px}
-.cn-bar #cn-name .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cn-bar #cn-name .lbl{overflow:hidden;text-overflow:clip;white-space:nowrap}
 .cn-bar #cn-zoom{padding:0 10px!important;font-variant-numeric:tabular-nums;min-width:58px}
 .cn-tools{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block:3px}
 .cn-tools::-webkit-scrollbar{display:none}
@@ -2331,12 +2333,13 @@ html.carnet-on .pop,html.carnet-on .toast,html.carnet-on #toast{z-index:120!impo
 .cn-cover{display:block;aspect-ratio:3/4;border-radius:10px 16px 16px 10px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 70%,#fff),var(--accent));box-shadow:inset 6px 0 0 rgba(0,0,0,.12),0 6px 18px rgba(0,0,0,.14);transition:transform .5s var(--spring,ease)}
 .cn-cover img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .cn-card-open:active .cn-cover{transform:scale(.97)}
-.cn-card-open b{font:600 14.5px var(--ui-font);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cn-card-open b{font:600 14.5px var(--ui-font);margin-top:6px;overflow:hidden;text-overflow:clip;white-space:nowrap}
 .cn-card-open > span:last-child{font:12px var(--ui-font);color:var(--ui)}
 .cn-card .lib-more{position:absolute;right:6px;top:6px;background:var(--lg-cap,rgba(255,255,255,.8))!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #carnet-print{display:none}
 @media (prefers-reduced-motion: reduce){ .cn-side{animation:none} }
 .look-sync{padding:2px 12px 8px;font-size:12.5px;line-height:1.35;color:var(--muted,#8e8e93);max-width:260px}
+.look-note::before{content:none!important}   /* la pastille ne concerne que la synchronisation */
 :root[data-sync="ok"] .look-sync::before{content:"● ";color:#34c759}
 :root[data-sync="sync"] .look-sync::before,:root[data-sync="start"] .look-sync::before,:root[data-sync="wait"] .look-sync::before{content:"● ";color:#ff9f0a}
 :root[data-sync="error"] .look-sync::before{content:"● ";color:#ff3b30}
@@ -2356,8 +2359,8 @@ html.carnet-on .pop,html.carnet-on .toast,html.carnet-on #toast{z-index:120!impo
 .kp-it{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:8px 12px;border-radius:12px;cursor:pointer;transition:background .25s ease}
 .kp-it svg{width:20px;height:20px;flex:none;opacity:.75}
 .kp-it span{display:flex;flex-direction:column;min-width:0}
-.kp-it b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kp-it small{font-size:12px;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp-it b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.kp-it small{font-size:12px;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:clip}
 .kp-it[aria-selected="true"]{background:var(--accent);color:#fff}
 .kp-it[aria-selected="true"] svg,.kp-it[aria-selected="true"] small{opacity:.9}
 .kp-empty{padding:22px;text-align:center;opacity:.55}
@@ -2392,7 +2395,7 @@ html.carnet-on .pop,html.carnet-on .toast,html.carnet-on #toast{z-index:120!impo
 .dict-pill[hidden]{display:none}
 .dict-pill i{width:10px;height:10px;border-radius:50%;background:#ff3b30;flex:none;animation:dict-p 1.4s ease-in-out infinite}
 @keyframes dict-p{50%{transform:scale(1.5);opacity:.5}}
-.dict-pill span{font-size:14px;opacity:.75;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dict-pill span{font-size:14px;opacity:.75;overflow:hidden;white-space:nowrap;text-overflow:clip}
 .dict-pill button{border:0;border-radius:999px;padding:6px 12px;background:var(--accent);color:#fff;font:inherit;font-size:13px;cursor:pointer}
 #dict-btn{display:none}
 .has-dictation #dict-btn{display:inline-grid}
@@ -2505,7 +2508,7 @@ html.carnet-on .pop,html.carnet-on .toast,html.carnet-on #toast{z-index:120!impo
 .lib-selbar .sb:active{background:var(--fill)}
 .lib-selbar .sb:disabled{color:var(--ui);opacity:.5;cursor:default}
 .lib-selbar .sb-del:not(:disabled){color:#ff3b30}
-.lib-selbar .sb-n{flex:1;min-width:0;text-align:center;font:500 14px/1.2 var(--ui-font);color:var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib-selbar .sb-n{flex:1;min-width:0;text-align:center;font:500 14px/1.2 var(--ui-font);color:var(--ui);overflow:hidden;text-overflow:clip;white-space:nowrap}
 @media (max-width:480px){.lib-selbar .sb span{display:none}.lib-selbar .sb{padding:0 12px}}
 /* éléments choisis : coche ronde, fond de la couleur de la section */
 .library.lib-selecting :is(.lib-card,.lib-row:not(.lib-frow),.cn-card){position:relative}
@@ -2565,7 +2568,7 @@ body.lib-open main.page,body.lib-open .doc-tabs,body.lib-open #tabbar,body.lib-o
 .library[data-view="list"] .cn-card-open{flex-direction:row;align-items:center;gap:12px;padding:8px 52px 8px 12px;min-height:56px}
 .library[data-view="list"] .cn-cover{width:34px;flex:none;border-radius:4px 7px 7px 4px;box-shadow:inset 3px 0 0 rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.12)}
 .library[data-view="list"] .cn-card-open b{margin:0;flex:1;min-width:0}
-.library[data-view="list"] .cn-card-open > span:last-child{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.library[data-view="list"] .cn-card-open > span:last-child{flex:none;max-width:45%;overflow:hidden;text-overflow:clip;white-space:nowrap}
 .library[data-view="list"] .cn-card .lib-more{top:50%;transform:translateY(-50%);background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (max-width:600px){ .library[data-view="list"] .cn-card-open > span:last-child{display:none} }
 .library[data-view="grid"] .lib-list:has(> .lib-row[data-code]){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;background:none!important;box-shadow:none!important;overflow:visible}
@@ -2580,7 +2583,7 @@ body.lib-open main.page,body.lib-open .doc-tabs,body.lib-open #tabbar,body.lib-o
 :root:not(#z) #lib-look{display:none!important}
 :root:not(#z) .lib-hbtns:not(:has(> :not(#lib-look))){display:none!important}
 :root:not(#z):not(#y) .lib-tools{justify-content:space-between!important;align-items:center!important;flex-wrap:nowrap!important;margin:18px 0 10px!important}
-.lib-tools .lib-tt{margin:0!important;font:700 20px/1.2 var(--ui-font);letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .35s}
+.lib-tools .lib-tt{margin:0!important;font:700 20px/1.2 var(--ui-font);letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:clip;white-space:nowrap;transition:opacity .35s}
 :root:not(#z):not(#y) .lib-caps{gap:2px!important;padding:4px!important;background:color-mix(in srgb,var(--panel,#fff) 55%,transparent)!important;-webkit-backdrop-filter:blur(24px) saturate(190%)!important;backdrop-filter:blur(24px) saturate(190%)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 .5px var(--glass-line,rgba(0,0,0,.1)),0 6px 20px rgba(0,0,0,.1)!important;transition:transform .5s cubic-bezier(.2,.9,.25,1.15)}
 :root:not(#z):not(#y) .lib-caps:active{transform:scale(1.03)}
@@ -2841,10 +2844,8 @@ html[data-pgbd="ombre"] .pg-sheet::before{content:'';border:1px solid color-mix(
   :root:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s) #studio .sec-bar-toggle{top:calc(var(--sec-bh,60px) + 8px)!important}
   body:not(.lib-open) .rd-player{bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}
 }
-/* Changement de section : la couleur (halo, boutons) glisse doucement vers celle de la nouvelle section */
+/* Changement de section : la nouvelle couleur est là tout de suite (un fondu ici redessinait toute la page à chaque image) */
 @property --accent{syntax:'<color>';inherits:true;initial-value:#007aff}
-:root{transition:--accent .5s cubic-bezier(.4,0,.2,1)}
-@media (prefers-reduced-motion: reduce){ :root{transition:none} }
 .ai-cfg{display:flex;flex-direction:column;gap:8px;padding:0 4px 6px}
 .ai-cfg input{font:15px var(--ui-font);padding:9px 12px;border-radius:12px;border:0;background:var(--fill,rgba(120,120,128,.14));color:var(--fg);outline:none;width:100%;box-sizing:border-box}
 /* Lecteur à voix haute (voix du système : macOS, iOS, iPadOS) */
@@ -3273,7 +3274,7 @@ html,body{overscroll-behavior:none}
 .lib-page.has-cv,.cn-cover.has-cv{position:relative}
 .cv{display:flex;align-items:center;justify-content:center;width:100%;height:100%;box-sizing:border-box;border-radius:inherit;overflow:hidden;position:relative}
 .cv-img img{width:100%;height:100%;object-fit:cover;display:block}
-.cv-none{background:var(--bg)}
+.cv-motif{background-size:cover;background-position:center}
 .cv-title{padding:14%;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--sec,var(--accent)) 16%,var(--bg)),color-mix(in srgb,var(--sec,var(--accent)) 34%,var(--bg)))}
 .cv-title b{font-family:var(--doc-font,Georgia,serif);font-size:clamp(17px,2.2vw,26px);line-height:1.12;font-weight:700;color:var(--fg);display:block;max-height:none;overflow:hidden;overflow-wrap:normal;word-break:normal;hyphens:none;white-space:normal;letter-spacing:-.01em}
 .cv-k-docs{--sec:#FF9500}.cv-k-pdf{--sec:#FF3B30}.cv-k-code{--sec:#34C759}.cv-k-carnets{--sec:#5AC8FA}
@@ -3343,10 +3344,11 @@ html,body{overscroll-behavior:none}
   <nav class="tabbar" id="tabbar" role="tablist" aria-label="Documents ouverts"></nav>
   <div class="tools" role="toolbar" aria-label="Mise en forme">
     <button class="tb" id="docs-btn" title="Documents : tous tes documents, en ouvrir un, en créer un" aria-label="Documents"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></button>
-    <button class="tb" id="outline-btn" title="Plan : tous les titres du document" aria-label="Plan du document" aria-pressed="false"><svg class="ph" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5.25 4h13.5C20.55 4 22 5.46 22 7.25v9.5c0 1.8-1.46 3.25-3.25 3.25H5.25A3.25 3.25 0 0 1 2 16.75v-9.5C2 5.45 3.46 4 5.25 4m0 1.5c-.97 0-1.75.78-1.75 1.75v9.5c0 .97.78 1.75 1.75 1.75H8.6v-13zm4.85 0v13h8.65c.97 0 1.75-.78 1.75-1.75v-9.5c0-.97-.78-1.75-1.75-1.75z"/><rect x="4.4" y="7.4" width="2.9" height="1.3" rx=".65"/><rect x="4.4" y="10" width="2.9" height="1.3" rx=".65"/><rect x="4.4" y="12.6" width="2.9" height="1.3" rx=".65"/></svg></button>
     <span class="sep"></span>
     <button class="tb" id="undo-btn" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg class="ph" viewBox="0 0 24 24"><path d="M4.75 2c.38 0 .7.28.74.65l.01.1v5.69l4.57-4.56a6.4 6.4 0 0 1 8.88-.18l.19.18a6.4 6.4 0 0 1 0 9.06l-8.85 8.84a.75.75 0 0 1-1.06-1.06l8.85-8.84a4.9 4.9 0 0 0-6.77-7.1l-.18.16L6.56 9.5h5.69c.38 0 .7.28.74.65l.01.1c0 .38-.28.7-.65.74l-.1.01h-7.5a.75.75 0 0 1-.74-.65l-.01-.1v-7.5c0-.41.34-.75.75-.75"/></svg></button>
     <button class="tb" id="redo-btn" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><svg class="ph" viewBox="0 0 24 24"><path d="M19.25 2c-.38 0-.7.28-.74.65l-.01.1v5.69l-4.57-4.56a6.4 6.4 0 0 0-8.88-.18l-.19.18a6.4 6.4 0 0 0 0 9.06l8.85 8.84a.75.75 0 0 0 1.06-1.06l-8.85-8.84a4.9 4.9 0 0 1 6.77-7.1l.18.16 4.57 4.56h-5.69c-.38 0-.7.28-.74.65l-.01.1c0 .38.28.7.65.74l.1.01h7.5c.38 0 .7-.28.74-.65l.01-.1v-7.5a.75.75 0 0 0-.75-.75"/></svg></button>
+    <span class="sep"></span>
+    <button class="tb" id="outline-btn" title="Plan : tous les titres du document" aria-label="Plan du document" aria-pressed="false"><svg class="ph" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5.25 4h13.5C20.55 4 22 5.46 22 7.25v9.5c0 1.8-1.46 3.25-3.25 3.25H5.25A3.25 3.25 0 0 1 2 16.75v-9.5C2 5.45 3.46 4 5.25 4m0 1.5c-.97 0-1.75.78-1.75 1.75v9.5c0 .97.78 1.75 1.75 1.75H8.6v-13zm4.85 0v13h8.65c.97 0 1.75-.78 1.75-1.75v-9.5c0-.97-.78-1.75-1.75-1.75z"/><rect x="4.4" y="7.4" width="2.9" height="1.3" rx=".65"/><rect x="4.4" y="10" width="2.9" height="1.3" rx=".65"/><rect x="4.4" y="12.6" width="2.9" height="1.3" rx=".65"/></svg></button>
     <span class="sep"></span>
     <button class="tb sel" id="para-btn" data-menu="para" title="Style de paragraphe"><span class="lbl" data-lv="p">T</span><span class="full">Texte</span><svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg></button>
     <button class="tb sel" id="font-btn" data-menu="font" title="Police"><span class="lbl">Ag</span><span class="full">Literata</span><svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg></button>
@@ -3355,7 +3357,7 @@ html,body{overscroll-behavior:none}
     <button class="tb" data-cmd="bold" title="Gras (Ctrl+B)" aria-pressed="false"><span class="glyph" style="font-weight:700">B</span></button>
     <button class="tb" data-cmd="italic" title="Italique (Ctrl+I)" aria-pressed="false"><svg class="ph" viewBox="0 0 24 24"><path d="M18.75 4a.75.75 0 0 1 0 1.5h-3.48l-4.93 13h3.41a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1 0-1.5h3.48l4.93-13h-3.41a.75.75 0 0 1 0-1.5z"/></svg></button>
     <button class="tb" id="u-btn" data-menu="under" title="Soulignement (Ctrl+U)"><span class="glyph" style="text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px">U</span><svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg></button>
-    <button class="tb" id="more-btn" data-menu="more" title="Plus de mise en forme : barré, indice, exposant, alignement, pinceau…" aria-label="Plus de mise en forme"><svg class="ph" viewBox="0 0 24 24"><path d="M10.21 17.11 15.04 3.5a.75.75 0 0 1 1.37-.11l.05.1L21.96 19a.75.75 0 0 1-1.38.6l-.04-.1-1.6-4.5h-6.39l-1.58 4.45a.8.8 0 0 1-.35.45l-.1.05a.75.75 0 0 1-.92-.33l-.05-.1-1-2.52h-4.1l-1 2.52a.75.75 0 0 1-.88.45l-.1-.03a.75.75 0 0 1-.45-.87l.03-.1 3.76-9.5a.75.75 0 0 1 1.34-.1l.05.1zL15.04 3.5zm-3.7-5.32L5.03 15.5h2.92zM15.74 6l-2.67 7.51h5.33z"/></svg><svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg></button>
+    <button class="tb" id="more-btn" data-menu="more" title="Plus de mise en forme : barré, indice, exposant, alignement, pinceau" aria-label="Plus de mise en forme"><svg class="ph" viewBox="0 0 24 24"><path d="M10.21 17.11 15.04 3.5a.75.75 0 0 1 1.37-.11l.05.1L21.96 19a.75.75 0 0 1-1.38.6l-.04-.1-1.6-4.5h-6.39l-1.58 4.45a.8.8 0 0 1-.35.45l-.1.05a.75.75 0 0 1-.92-.33l-.05-.1-1-2.52h-4.1l-1 2.52a.75.75 0 0 1-.88.45l-.1-.03a.75.75 0 0 1-.45-.87l.03-.1 3.76-9.5a.75.75 0 0 1 1.34-.1l.05.1zL15.04 3.5zm-3.7-5.32L5.03 15.5h2.92zM15.74 6l-2.67 7.51h5.33z"/></svg><svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg></button>
     <button class="tb" id="align-btn" title="Alignement : gauche, centré, à droite ou justifié" aria-label="Alignement du texte"><svg class="lu" viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
     <span class="sep"></span>
     <button class="tb swatched" id="color-btn" data-menu="color" title="Couleur du texte"><span class="glyph">A</span><span class="bar-sw"></span></button>
@@ -3364,8 +3366,8 @@ html,body{overscroll-behavior:none}
     
     <button class="tb" id="math-btn" title="Formule LaTeX (Ctrl+M)" aria-label="Formule"><svg class="lu" viewBox="0 0 24 24"><path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/></svg><span class="tb-label">Formule</span></button>
     <button class="tb" id="code-btn" hidden title="Bloc de code" aria-label="Bloc de code"><svg class="ph" viewBox="0 0 24 24"><path d="M15.05 1.5a.75.75 0 0 1 1.4.5l-7.5 20.5a.75.75 0 0 1-1.4-.5zM6.2 6.22a.75.75 0 0 1 1.08 1.04L2.8 12l4.5 4.73a.75.75 0 0 1-1.08 1.04l-5-5.25a.75.75 0 0 1 0-1.04zm10.52-.02a.75.75 0 0 1 1.06.02l5 5.25c.28.3.28.75 0 1.04l-5 5.25a.75.75 0 0 1-1.08-1.04L21.2 12l-4.5-4.73a.75.75 0 0 1 .02-1.06"/></svg></button>
-    <button class="tb" id="studio-btn" title="Code : cellule à exécuter (Python, JavaScript…) ou bloc de code" aria-label="Code"><svg class="ph" viewBox="0 0 24 24"><path d="M15.05 1.5a.75.75 0 0 1 1.4.5l-7.5 20.5a.75.75 0 0 1-1.4-.5zM6.2 6.22a.75.75 0 0 1 1.08 1.04L2.8 12l4.5 4.73a.75.75 0 0 1-1.08 1.04l-5-5.25a.75.75 0 0 1 0-1.04zm10.52-.02a.75.75 0 0 1 1.06.02l5 5.25c.28.3.28.75 0 1.04l-5 5.25a.75.75 0 0 1-1.08-1.04L21.2 12l-4.5-4.73a.75.75 0 0 1 .02-1.06"/></svg></button>
-    <button class="tb" id="insert-btn" data-menu="insert" title="Insérer : lien, image, tableau, listes, séparateur…" aria-label="Insérer"><svg class="ph" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m0 1.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17M12 7c.41 0 .75.34.75.75v3.5h3.5a.75.75 0 0 1 0 1.5h-3.5v3.5a.75.75 0 0 1-1.5 0v-3.5h-3.5a.75.75 0 0 1 0-1.5h3.5v-3.5c0-.41.34-.75.75-.75"/></svg><svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg></button>
+    <button class="tb" id="studio-btn" title="Code : cellule à exécuter (Python, JavaScript) ou bloc de code" aria-label="Code"><svg class="ph" viewBox="0 0 24 24"><path d="M15.05 1.5a.75.75 0 0 1 1.4.5l-7.5 20.5a.75.75 0 0 1-1.4-.5zM6.2 6.22a.75.75 0 0 1 1.08 1.04L2.8 12l4.5 4.73a.75.75 0 0 1-1.08 1.04l-5-5.25a.75.75 0 0 1 0-1.04zm10.52-.02a.75.75 0 0 1 1.06.02l5 5.25c.28.3.28.75 0 1.04l-5 5.25a.75.75 0 0 1-1.08-1.04L21.2 12l-4.5-4.73a.75.75 0 0 1 .02-1.06"/></svg></button>
+    <button class="tb" id="insert-btn" data-menu="insert" title="Insérer : lien, image, tableau, listes, séparateur" aria-label="Insérer"><svg class="ph" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m0 1.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17M12 7c.41 0 .75.34.75.75v3.5h3.5a.75.75 0 0 1 0 1.5h-3.5v3.5a.75.75 0 0 1-1.5 0v-3.5h-3.5a.75.75 0 0 1 0-1.5h3.5v-3.5c0-.41.34-.75.75-.75"/></svg><svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg></button>
   </div>
   <div class="meta">
     <button class="status" id="status" aria-live="polite" title="Statistiques et objectif de mots"></button>
@@ -3381,7 +3383,7 @@ html,body{overscroll-behavior:none}
     <button class="tb" id="dict-btn" title="Dicter (⌘⇧D)" aria-label="Dicter" aria-pressed="false"><svg class="ph" viewBox="0 0 24 24"><path d="M18.25 11c.38 0 .7.28.74.65l.01.1v.5a6.75 6.75 0 0 1-6.25 6.73v2.27a.75.75 0 0 1-1.5.1v-2.37A6.75 6.75 0 0 1 5 12.48v-.73a.75.75 0 0 1 1.5-.1v.6a5.25 5.25 0 0 0 5.03 5.25h.72a5.25 5.25 0 0 0 5.25-5.03v-.72c0-.41.34-.75.75-.75M12 2a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4m0 1.5A2.5 2.5 0 0 0 9.5 6v6a2.5 2.5 0 0 0 5 0V6A2.5 2.5 0 0 0 12 3.5"/></svg></button>
     <span class="sep"></span>
     <button class="tb" id="fs-btn" title="Plein écran" hidden></button>
-    <button class="tb" id="share-btn" title="Partager ou exporter : Word, PDF, Markdown…" aria-label="Partager"><svg class="ph" viewBox="0 0 24 24"><path d="M12.53 2.22a.75.75 0 0 0-1.06 0L6.22 7.47a.75.75 0 0 0 1.06 1.06l3.97-3.97v10.69a.75.75 0 0 0 1.5 0V4.56l3.97 3.97a.75.75 0 1 0 1.06-1.06zM3.75 11c.41 0 .75.34.75.75v6c0 .97.78 1.75 1.75 1.75h11.5c.97 0 1.75-.78 1.75-1.75v-6a.75.75 0 0 1 1.5 0v6c0 1.8-1.46 3.25-3.25 3.25H6.25A3.25 3.25 0 0 1 3 17.75v-6c0-.41.34-.75.75-.75"/></svg></button>
+    <button class="tb" id="share-btn" title="Partager ou exporter : Word, PDF, Markdown" aria-label="Partager"><svg class="ph" viewBox="0 0 24 24"><path d="M12.53 2.22a.75.75 0 0 0-1.06 0L6.22 7.47a.75.75 0 0 0 1.06 1.06l3.97-3.97v10.69a.75.75 0 0 0 1.5 0V4.56l3.97 3.97a.75.75 0 1 0 1.06-1.06zM3.75 11c.41 0 .75.34.75.75v6c0 .97.78 1.75 1.75 1.75h11.5c.97 0 1.75-.78 1.75-1.75v-6a.75.75 0 0 1 1.5 0v6c0 1.8-1.46 3.25-3.25 3.25H6.25A3.25 3.25 0 0 1 3 17.75v-6c0-.41.34-.75.75-.75"/></svg></button>
     <button class="tb" data-menu="doc" title="Document"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/></svg></button>
   </div>
 </header>
@@ -3393,7 +3395,7 @@ html,body{overscroll-behavior:none}
 <main class="page">
   <div class="sheet">
     <span class="grip l" title="Glisser pour élargir ou rétrécir le texte · double-clic : largeur normale"></span>
-    <article id="editor" contenteditable="true" spellcheck="true" lang="fr" data-placeholder="Commencez à écrire…" aria-label="Texte"></article>
+    <article id="editor" contenteditable="true" spellcheck="true" lang="fr" data-placeholder="Commencez à écrire" aria-label="Texte"></article>
     <span class="grip r" title="Glisser pour élargir ou rétrécir le texte · double-clic : largeur normale"></span>
   </div>
 </main>
@@ -3504,7 +3506,7 @@ html,body{overscroll-behavior:none}
   <textarea id="tex-input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="\frac{a}{b} + \sqrt{x^2 + 1}"></textarea>
   <div class="preview" id="tex-preview"><span class="muted">L'aperçu s'affiche ici.</span></div>
   <div class="mp-row">
-    <label><input type="checkbox" id="tex-display"> Centrée sur sa propre ligne</label>
+    <label><input type="checkbox" class="switch sm" id="tex-display"> Centrée sur sa propre ligne</label>
     <span class="grow"></span>
     <button class="btn danger" id="tex-delete" hidden>Supprimer</button>
     <button class="btn" id="tex-cancel">Annuler</button>
@@ -3934,6 +3936,7 @@ function openPop(btn, html, bind){
   closePop(); closeMath(false); hideSelbar();
   pop.onclick = null; pop.innerHTML = html; pop.hidden = false; popOwner = btn; popAt = Date.now(); btn.setAttribute('aria-expanded','true');
   bind && bind(pop);
+  pop.scrollTop = 0;   // un menu s'ouvre toujours en haut, même si le précédent avait défilé
   placePop();
   // Le menu jaillit du bouton : point d'origine de l'animation sous le bouton.
   try { const rb = btn.getBoundingClientRect(), rp = pop.getBoundingClientRect(); pop.style.transformOrigin = `${Math.round(rb.left + rb.width / 2 - rp.left)}px ${Math.round(rb.top + rb.height / 2 - rp.top)}px`; } catch(e) {}
@@ -4046,7 +4049,7 @@ const MENUS = {
       <div class="grid" style="grid-template-columns:repeat(5,28px)">${COLORS.map(([k,n]) =>
         `<button class="sw" data-v="${k}" title="${n}" aria-label="${n}" style="background:var(--c-${k})"></button>`).join('')}</div>
       <div class="hr"></div>
-      <label class="custom"><input type="color" id="custom-color" value="#1f5fd1"> Autre couleur…</label>`,
+      <label class="custom"><input type="color" id="custom-color" value="#1f5fd1"> Autre couleur</label>`,
     p => {
       p.onclick = e => {
         const b = e.target.closest('[data-v]'); if (!b) return;
@@ -4100,7 +4103,7 @@ const MENUS = {
   insert(btn){
     openPop(btn, `
       <button class="mi" data-i="link">Lien<span class="hint">Ctrl ⇧ K</span>${ICO(IC.link)}</button>
-      <button class="mi" data-i="image">Image…${ICO(IC.image)}</button>
+      <button class="mi" data-i="image">Image${ICO(IC.image)}</button>
       <button class="mi" data-i="table">Tableau${ICO(IC.table)}</button>
       <div class="hr"></div>
       <button class="mi" data-i="ul">Liste à puces${ICO('M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01')}</button>
@@ -4387,7 +4390,7 @@ function preview(){
   pvT = setTimeout(() => {
     const tex = texIn.value.trim();
     if (!tex) { texPrev.innerHTML = '<span class="muted">L\'aperçu s\'affiche ici.</span>'; return; }
-    if (!mathReady) { texPrev.innerHTML = '<span class="muted">Chargement du moteur LaTeX…</span>'; return; }
+    if (!mathReady) { texPrev.innerHTML = '<span class="muted">Chargement du moteur LaTeX</span>'; return; }
     tex2svg(tex, texDisp.checked).then(n => texPrev.replaceChildren(n)).catch(() => {});
   }, 120);
 }
@@ -4872,7 +4875,7 @@ function openAnyFile(f){
   if (/\.(md|markdown|html?|xhtml)$/i.test(f.name)) { studio.importFile(f); return; } // pages web et Markdown : du code (studio, avec aperçu)
   if (!/\.(docx|docm|doc|pages|rtf|txt|text)$/i.test(f.name)) { toast(`« ${f.name} » : Documents n'ouvre que ce que Pages ouvre (Pages, Word, RTF, texte), pour ne pas dénaturer le fichier.`); return; }
   if (/\.pages$/i.test(f.name) && !f.size) { toast('Ce fichier Pages est un dossier : dans Pages, Fichier › Avancé › « Enregistrer comme fichier unique ».'); return; }
-  toast(`Ouverture de « ${f.name} »…`);
+  toast(`Ouverture de « ${f.name} »`);
   fileToHTML(f).then(h => {
     if (h == null) { openTextFile(f); return; }
     return shrinkImages(sanitize(h) || '<p><br></p>').then(html => { openImported(html, f.name); if (/\.pages$/i.test(f.name)) setTimeout(() => toast('Pages : seul le texte a pu être lu (format fermé d\'Apple), sans la mise en forme. Pour tout garder : dans Pages, Fichier › Exporter vers › Word, puis ouvre le .docx ici.', 9000), 1600); });
@@ -5536,7 +5539,7 @@ MENUS.ai = btn => {
   { const s1 = getSelection(); aiKeepRange = s1.rangeCount && editor.contains(s1.getRangeAt(0).commonAncestorContainer) ? s1.getRangeAt(0).cloneRange() : null; }
   refreshAI();
   const note = aiState === 'none' ? (aiProvider() === 'claude' ? "<p class=\"ai-note\">Claude fonctionne quand cette page est ouverte dans Claude, avec ton compte connecté. Pour une autre IA : Réglages › Intelligence artificielle.</p>" : aiProvider() === 'chatgpt' ? '<p class="ai-note">ChatGPT est choisi, mais sa clé manque : Réglages › Intelligence artificielle.</p>' : '<p class="ai-note">Apple Intelligence est choisie : elle fonctionne dans l\'app Plume installée (Mac, iPad, iPhone). Plume ne change pas d\'IA tout seul.</p>')
-    : aiState === 'loading' ? '<p class="ai-note">Connexion à Claude…</p>' : '';
+    : aiState === 'loading' ? '<p class="ai-note">Connexion à Claude</p>' : '';
   const chips = [['tout','Tout'],['orth','Orthographe'],['style','Style'],['idees','Idées']]
     .map(([k,n]) => `<button data-f="${k}" aria-pressed="${k===aiFocus}">${n}</button>`).join('');
   const chev = '<svg class="ai-chev" viewBox="0 0 10 10"><path d="M3.5 2l3 3-3 3"/></svg>';
@@ -5545,19 +5548,19 @@ MENUS.ai = btn => {
       <button class="ai-item" data-go="review-toggle" aria-expanded="${reviewOpen}"${ok ? '' : ' disabled'}><span class="spark">✦</span>Relecture${chev}</button>
       <div class="ai-sub" ${reviewOpen ? '' : 'hidden'}>
         <div class="ai-chips">${chips}</div>
-        <button class="btn primary" data-go="review"${aiBusy ? ' disabled' : ''}>${aiBusy ? 'Claude travaille…' : sel ? 'Relire la sélection' : 'Relire tout le texte'}</button>
+        <button class="btn primary" data-go="review"${aiBusy ? ' disabled' : ''}>${aiBusy ? 'Claude travaille' : sel ? 'Relire la sélection' : 'Relire tout le texte'}</button>
       </div>
       <button class="ai-item" data-go="write"${ok ? '' : ' disabled'}><span class="spark cool">✦</span>Insérer du texte<span class="hint">Ctrl K</span></button>
       <button class="ai-item" data-go="ask"${ok ? '' : ' disabled'}><span class="spark cool">✦</span>Demander à Claude</button>
       <div class="mh ai-mh">${sel ? 'Réécrire la sélection' : 'Réécrire tout le texte'}</div>
-      <div class="ai-tools">${[['rewrite','Réécrire'],['formel','Formel'],['decontracte','Décontracté'],['pro','Professionnel'],['concis','Concis'],['autre','Autre…']].map(([k, n]) => `<button class="ai-tool" data-w="${k}"${ok && has ? '' : ' disabled'}>${n}</button>`).join('')}</div>
+      <div class="ai-tools">${[['rewrite','Réécrire'],['formel','Formel'],['decontracte','Décontracté'],['pro','Professionnel'],['concis','Concis'],['autre','Autre']].map(([k, n]) => `<button class="ai-tool" data-w="${k}"${ok && has ? '' : ' disabled'}>${n}</button>`).join('')}</div>
       <div class="ai-tools">${[['resume','Résumé'],['points','Points clés'],['liste','Liste'],['tableau','Tableau']].map(([k, n]) => `<button class="ai-tool" data-w="${k}"${ok && has ? '' : ' disabled'}>${n}</button>`).join('')}</div>
       <button class="ai-item" data-go="plan"${ok ? '' : ' disabled'}><span class="spark">✦</span>Faire un plan<span class="hint">${has ? 'de ton texte' : 'sur un sujet'}</span></button>
       <button class="ai-item" data-go="reorg"${ok && has ? '' : ' disabled'}><span class="spark">✦</span>Réorganiser le document<span class="hint">aperçu avant</span></button>
     </div>`, p => p.onclick = e => {
       const f = e.target.closest('[data-f]');
       if (f) { aiFocus = f.dataset.f; p.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === f)); return; }
-      const w = e.target.closest('[data-w]'); if (w && !w.disabled) { closePop(); if (w.dataset.w === 'autre') window.plumeAsk ? window.plumeAsk(btn, 'Modifier le texte', 'Décris ta modification : plus poétique, au passé, pour un enfant de 10 ans…', q => aiDocTask('autre', btn, q)) : 0; else aiDocTask(w.dataset.w, btn); return; }
+      const w = e.target.closest('[data-w]'); if (w && !w.disabled) { closePop(); if (w.dataset.w === 'autre') window.plumeAsk ? window.plumeAsk(btn, 'Modifier le texte', 'Décris ta modification : plus poétique, au passé, pour un enfant de 10 ans', q => aiDocTask('autre', btn, q)) : 0; else aiDocTask(w.dataset.w, btn); return; }
       const g = e.target.closest('[data-go]'); if (!g || g.disabled) return;
       const k = g.dataset.go;
       if (k === 'review-toggle') {
@@ -5601,7 +5604,7 @@ function aiDocTask(kind, btn, custom){
     const btns = kind === 'plan' ? [['copy', 'Copier'], ['new', 'Nouveau document'], ['ins', 'Insérer', 1]]
       : kind === 'reorg' ? [['new', 'Nouveau document'], ['rep', 'Remplacer le texte', 1]]
       : [['copy', 'Copier'], ['after', 'Ajouter après'], ['rep', 'Remplacer', 1]];
-    openPop(btn, `<div class="mh"><span class="spark">✦</span> ${esc(title)}${onSel ? '<span class="hint">sélection</span>' : ''}</div><div class="ai-ans ai-prev"><p class="wait">Claude travaille…</p></div><div class="cn-gbtns">${btns.map(([k, n, main]) => `<button class="mi${main ? ' cn-ok' : ''}" data-t="${k}" disabled>${n}</button>`).join('')}</div>`, p => {
+    openPop(btn, `<div class="mh"><span class="spark">✦</span> ${esc(title)}${onSel ? '<span class="hint">sélection</span>' : ''}</div><div class="ai-ans ai-prev"><p class="wait">Claude travaille</p></div><div class="cn-gbtns">${btns.map(([k, n, main]) => `<button class="mi${main ? ' cn-ok' : ''}" data-t="${k}" disabled>${n}</button>`).join('')}</div>`, p => {
       p.classList.add('ai-pop'); const body = p.querySelector('.ai-ans');
       p.onclick = e => { const t = e.target.closest('[data-t]'); if (!t || t.disabled || !out) return; const k = t.dataset.t;
         closePop(); const html = sanitize(mdToHTML(out));
@@ -5623,7 +5626,7 @@ function aiDocTask(kind, btn, custom){
         .catch(e => { if (e && e.name === 'AbortError') return; body.innerHTML = `<p class="wait">${esc(aiError(e, title))}</p>`; });
     });
   };
-  if (kind === 'plan' && !editor.textContent.trim()) window.plumeAsk ? window.plumeAsk(btn, 'Faire un plan', 'Sujet ou consigne : « La mémoire est-elle une faculté du passé ? »…', go) : go('');
+  if (kind === 'plan' && !editor.textContent.trim()) window.plumeAsk ? window.plumeAsk(btn, 'Faire un plan', 'Sujet ou consigne : « La mémoire est-elle une faculté du passé ? »', go) : go('');
   else go('');
 }
 
@@ -5656,7 +5659,7 @@ function updateDock(){
   const n = pendingCount();
   const spark = '<span class="spark">✦</span>';
   if (aiBusy) {
-    dock.innerHTML = `<span class="msg">${spark}${esc(dockMsg || 'Claude relit ton texte…')}</span><button class="btn" data-a="stop">Arrêter</button>`;
+    dock.innerHTML = `<span class="msg">${spark}${esc(dockMsg || 'Claude relit ton texte')}</span><button class="btn" data-a="stop">Arrêter</button>`;
   } else if (n) {
     dock.innerHTML = `<span class="msg">${spark}${plural(n, 'proposition')} dans le texte${dockMsg ? ' · ' + esc(dockMsg) : ''}</span>`
       + `<button class="btn" data-a="all-ok">Tout accepter</button><button class="btn" data-a="all-no">Tout refuser</button>`
@@ -5769,7 +5772,7 @@ async function runAi(){
   [...editor.querySelectorAll('.ai-sg')].forEach(s => resolveSg(s, false, true)); editor.normalize();
   const cut = text.length > 15000; if (cut) text = text.slice(0, 15000);
   aiCtl = new AbortController(); aiBusy = true;
-  dockMsg = 'Claude relit ton texte…'; updateDock();
+  dockMsg = 'Claude relit ton texte'; updateDock();
   let pending = '', placed = 0, lost = 0, clean = false;
   const addLine = line => {
     line = line.trim(); if (!line.startsWith('{')) return;
@@ -5781,7 +5784,7 @@ async function runAi(){
     if (s.type === 'idee') ok = !!s.explication.trim() && insertIdea(ex, s.explication.trim());
     else ok = !!ex && ex !== rep && insertSg(s.type, ex, rep, s.explication);
     if (ok) placed++; else lost++;
-    dockMsg = `${plural(placed, 'proposition')}… Claude continue.`; updateDock();
+    dockMsg = `${plural(placed, 'proposition')}. Claude continue.`; updateDock();
   };
   try {
     await sampleFn(aiPrompt(text, !!sel), {
@@ -5881,7 +5884,7 @@ function openClaude(mode, opts = {}){
   cpRange = saved ? saved.cloneRange() : null;
   cpSel = selectedText();
   cpCtx.hidden = !cpSel;
-  cpCtx.textContent = cpSel ? `À propos de : « ${cpSel.length > 240 ? cpSel.slice(0, 240) + '…' : cpSel} »` : '';
+  cpCtx.textContent = cpSel ? `À propos de : « ${cpSel.length > 240 ? cpSel.slice(0, 240)  : cpSel} »` : '';
   setCpMode(mode);
   cp.hidden = false;
   cpIn.value = opts.prompt || ''; cpIn.focus();
@@ -5947,7 +5950,7 @@ ${docContext()}
   if (cpTurns.length > 12) cpTurns = cpTurns.slice(-12);
   while (cpTurns[0] && cpTurns[0].role !== 'user') cpTurns.shift();
   const qEl = document.createElement('div'); qEl.className = 'q'; qEl.textContent = q;
-  const aEl = document.createElement('div'); aEl.className = 'a'; aEl.innerHTML = '<span class="wait">Claude réfléchit…</span>';
+  const aEl = document.createElement('div'); aEl.className = 'a'; aEl.innerHTML = '<span class="wait">Claude réfléchit</span>';
   cpAns.append(qEl, aEl); cpIn.value = '';
   cpBusy = true; cpLast = ''; cpCtl = new AbortController(); updateCp();
   aEl.scrollIntoView({ block: 'nearest' });
@@ -5993,7 +5996,7 @@ async function writeInDoc(q, sel, range){
   if (aiBusy) { toast('Claude travaille déjà. Attends la fin ou arrête-le.'); return; }
   const block = makeBlock(), body = block.querySelector('.ai-body');
   placeBlock(block, range);
-  aiCtl = new AbortController(); aiBusy = true; dockMsg = 'Claude écrit dans ton texte…'; updateDock();
+  aiCtl = new AbortController(); aiBusy = true; dockMsg = 'Claude écrit dans ton texte'; updateDock();
   const prompt = `Tu es Claude, intégré à Plume, un éditeur de texte. Tu écris directement dans le document de l'utilisateur, à l'endroit de son curseur.
 
 Sa demande : ${q}
@@ -6027,7 +6030,7 @@ async function reformulate(){
   }
   const txt = r.toString().replace(/​/g, '').trim(); if (!txt) return;
   const para = (blockOf(r.startContainer)?.textContent || '').replace(/​/g, '').slice(0, 3000);
-  aiCtl = new AbortController(); aiBusy = true; dockMsg = 'Claude reformule…'; updateDock();
+  aiCtl = new AbortController(); aiBusy = true; dockMsg = 'Claude reformule'; updateDock();
   try {
     const res = await sampleFn.json(`Reformule ce passage pour le rendre plus clair et plus fluide, en gardant le sens, le ton, le niveau de langue et la langue.
 
@@ -6130,7 +6133,7 @@ function renderSide(){
       const cl = el.querySelector('.ai-body').cloneNode(true);
       cl.querySelectorAll('.math').forEach(m => m.replaceWith(` ${m.dataset.tex} `));
       cl.querySelectorAll('p,h2,h3,li').forEach(x => x.append(' '));
-      const t = cl.textContent.replace(/\s+/g, ' ').trim(); ins.textContent = t.length > 160 ? t.slice(0, 160) + '…' : t; txt.append(ins); }
+      const t = cl.textContent.replace(/\s+/g, ' ').trim(); ins.textContent = t.length > 160 ? t.slice(0, 160)  : t; txt.append(ins); }
     else if (idea) { ins.className = 'cool'; ins.textContent = el.querySelector('ins').textContent; txt.append(ins); }
     else { const d = document.createElement('del'); d.textContent = el.querySelector('del').textContent; ins.textContent = el.querySelector('ins').textContent; txt.append(d, ' → ', ins); }
     c.append(pill, txt);
@@ -6422,8 +6425,8 @@ function renderNotes(){
     const c = document.createElement('article'); c.className = 'nt-card'; c.dataset.id = id;
     const q = document.createElement('p'); q.className = 'nt-quote';
     const t = noteSpans(id).map(e => e.textContent).join(' ').replace(/​/g, '').trim();
-    q.textContent = '« ' + (t.length > 140 ? t.slice(0, 140) + '…' : t) + ' »';
-    const ta = document.createElement('textarea'); ta.className = 'nt-text'; ta.rows = 1; ta.placeholder = 'Écris ta note…';
+    q.textContent = '« ' + (t.length > 140 ? t.slice(0, 140)  : t) + ' »';
+    const ta = document.createElement('textarea'); ta.className = 'nt-text'; ta.rows = 1; ta.placeholder = 'Écris ta note';
     ta.value = noteText(id); ta.setAttribute('aria-label', 'Note sur « ' + t.slice(0, 40) + ' »');
     const acts = document.createElement('div'); acts.className = 'nt-acts';
     acts.innerHTML = '<button class="btn" data-a="del">Supprimer la note</button>';
@@ -6525,7 +6528,7 @@ function locate(q){
 const tabbar = $('#tabbar');
 let docs = [], activeId = null, closeArm = null, closeArmT = 0;
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-function loadDocs(){ try { docs = JSON.parse(store.get('plume-docs') || '[]'); } catch(e) { docs = []; } if (!Array.isArray(docs)) docs = []; }
+function loadDocs(){ try { docs = JSON.parse(store.get('plume-docs') || '[]'); } catch(e) { docs = []; } if (!Array.isArray(docs)) docs = []; docs.forEach(d => { if (d && typeof d.title === 'string' && d.title.length === 33 && d.title.endsWith('…')) d.title = d.title.slice(0, -1).trim(); }); }
 function saveDocs(){ docs.forEach(d => { if (!d.created) d.created = d.updated || Date.now(); }); store.set('plume-docs', JSON.stringify(docs)); }
 function docTitle(){
   const c = editor.cloneNode(true); resolveSuggestions(c);
@@ -6533,7 +6536,7 @@ function docTitle(){
   c.querySelectorAll('br').forEach(b => b.replaceWith('\n'));
   for (const el of c.querySelectorAll('h1,h2,h3,p,li,blockquote,div')) {
     const t = (el.textContent.split('\n').find(x => x.trim()) || '').replace(/[​\s]+/g, ' ').trim();
-    if (t) return t.length > 32 ? t.slice(0, 32) + '…' : t;
+    if (t) return t.length > 32 ? t.slice(0, 32)  : t;
   }
   return 'Sans titre';
 }
@@ -6941,7 +6944,7 @@ function docRoot(p){
     <button class="mi" data-a="studio">Code, console et Markdown<span class="hint">Python, JavaScript</span>${ICO('M4.5 7l4 5-4 5M11 17h8.5')}</button>
     <div class="hr"></div>
     <button class="mi" data-xa="palette">Toutes les commandes<span class="hint">⌘K</span>${ICO('M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8')}</button>
-    <button class="mi" data-xa="tpl">Nouveau depuis un modèle…${ICO('M5 4h14v16H5zM8 8h8M8 12h8M8 16h5')}</button>
+    <button class="mi" data-xa="tpl">Nouveau depuis un modèle${ICO('M5 4h14v16H5zM8 8h8M8 12h8M8 16h5')}</button>
     <button class="mi" data-xa="present">Présentation<span class="hint">un titre = une diapo</span>${ICO('M3 5h18v11H3zM12 16v4M8 20h8')}</button>
     <button class="mi" data-xa="read">Lire à voix haute${ICO('M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7')}</button>
     <button class="mi" data-xa="pomo">Pomodoro et statistiques${ICO('M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M10 2h4')}</button>
@@ -6949,8 +6952,8 @@ function docRoot(p){
     ${matchMedia('(max-width:600px)').matches ? `<div class="hr"></div>
     ${document.documentElement.classList.contains('no-ai') ? '' : `<button class="mi" data-a="ai">Claude<span class="hint">✦</span></button>`}` : ''}
     <label class="mi mi-switch">Afficher les corrections<span class="hint">ce document</span><input type="checkbox" class="switch" id="check-toggle"${checksOn() ? ' checked' : ''}></label>
-    <label class="mi mi-switch">Vérifier le style<span class="hint">mots faibles, clichés…</span><input type="checkbox" class="switch" id="style-toggle"${prefs.style ? ' checked' : ''}></label>
-    <label class="mi mi-switch">Nature des mots<span class="hint">noms, verbes, adjectifs…</span><input type="checkbox" class="switch" id="pos-toggle"${prefs.pos ? ' checked' : ''}></label>
+    <label class="mi mi-switch">Vérifier le style<span class="hint">mots faibles, clichés</span><input type="checkbox" class="switch" id="style-toggle"${prefs.style ? ' checked' : ''}></label>
+    <label class="mi mi-switch">Nature des mots<span class="hint">noms, verbes, adjectifs</span><input type="checkbox" class="switch" id="pos-toggle"${prefs.pos ? ' checked' : ''}></label>
     <label class="mi mi-switch">Paternité<span class="hint">texte de l'IA en gris</span><input type="checkbox" class="switch" id="auth-toggle"${prefs.authorship !== false ? ' checked' : ''}></label>
     <div class="hr"></div>
     <button class="mi mi-sub" data-p="file">Fichier${ICO(IC.folder)}</button>
@@ -6983,9 +6986,9 @@ function docRoot(p){
 }
 function docFile(){
   popPage('Fichier', `
-    <button class="mi" data-f="open">Ouvrir un fichier…<span class="hint">Word, Pages, PDF, ODT, RTF, ePub…</span>${ICO(IC.open)}</button>
-    <button class="mi" data-f="save">Enregistrer dans Fichiers…${ICO(IC.share)}</button>
-    <button class="mi" data-f="saveall">Enregistrer tous les documents…${ICO(IC.all)}</button>
+    <button class="mi" data-f="open">Ouvrir un fichier<span class="hint">Word, Pages, PDF, ODT, RTF, ePub</span>${ICO(IC.open)}</button>
+    <button class="mi" data-f="save">Enregistrer dans Fichiers${ICO(IC.share)}</button>
+    <button class="mi" data-f="saveall">Enregistrer tous les documents${ICO(IC.all)}</button>
     <div class="hr"></div>
     <div class="mh">Exporter</div>
     <button class="mi" data-f="pdf">PDF (imprimer)${ICO(IC.pdf)}</button>
@@ -6997,8 +7000,8 @@ function docFile(){
     <button class="mi" data-f="copyhtml">Copier le code HTML${ICO(IC.html)}</button>
     <div class="hr"></div>
     <div class="mh">Sauvegarde</div>
-    <button class="mi" data-f="backup">Sauvegarder tous les documents…${ICO(IC.backup)}</button>
-    <button class="mi" data-f="import">Restaurer une sauvegarde…${ICO(IC.restore)}</button>
+    <button class="mi" data-f="backup">Sauvegarder tous les documents${ICO(IC.backup)}</button>
+    <button class="mi" data-f="import">Restaurer une sauvegarde${ICO(IC.restore)}</button>
     <div class="hr"></div>
     <div class="mh">En fermant un document</div>
     <label class="mi mi-switch">Réenregistrer tout seul<span class="hint">bouton bibliothèque : documents venus d'un fichier, en .docx</span><input type="checkbox" class="switch" id="close-docx"${prefs.closeSave !== 'off' ? ' checked' : ''}></label>`,
@@ -7752,7 +7755,7 @@ function findInDocs(){
     for (const text of blocks) {
       const t = cs ? text : fold(text);
       for (let i = t.indexOf(qq); i >= 0; i = t.indexOf(qq, i + Math.max(1, qq.length))) {
-        const a = Math.max(0, i - 30), snip = (a ? '…' : '') + esc(text.slice(a, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length, i + q.length + 50));
+        const a = Math.max(0, i - 30), snip = esc(text.slice(a, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length, i + q.length + 50));
         if (out.length < 80) out.push({ id: d.id, title: d.title, k, snip });
         k++;
       }
@@ -8733,35 +8736,59 @@ const DOTS = '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle c
 let libKind = store.get('plume-lib-kind') || 'docs';
 let libSel = null; // ensemble des éléments choisis quand on est en mode « Sélectionner »
 function renderLibrary(){ if (library.hidden) { libSel = null; libSelPaint(); return; } library.dataset.view = prefs.libView === 'list' ? 'list' : 'grid'; renderLibrary0(); try { applyCovers(); } catch(e) {} libSelPaint(); }
-// ---------- Couvertures : Aperçu (par défaut), Aucune, Titre en grand, Image, ou un style de carnet ----------
-// Réglage par élément dans « plume-cover:<id> » (synchronisé comme le reste) : { t: 'none'|'title'|'image'|'style', s, img }.
+// ---------- Couvertures : Aperçu (par défaut), Titre, Motif (« Couverture »), Image, ou un style de carnet ----------
+// Réglage par élément dans « plume-cover:<id> » (synchronisé comme le reste) : { t: 'motif'|'title'|'image'|'style', s, img } (l'ancien « none », tout blanc, s'affiche en Motif).
 const CV_ICO = 'M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 6 3.5zM8 3.5v17M11 8.5h5';
 const CV_STYLES = [
   ['cuir', 'Cuir'], ['lin', 'Lin'], ['kraft', 'Kraft'], ['marbre', 'Marbre'], ['minuit', 'Minuit'], ['sauge', 'Sauge'],
   ['terracotta', 'Terracotta'], ['pois', 'Pois'], ['rayures', 'Rayures'], ['aurore', 'Aurore'], ['ardoise', 'Ardoise'], ['papier', 'Papier']];
 // Couverture par défaut de chaque section (Réglages) : s'applique à tout élément qui n'a pas sa propre couverture
 const coverDefs = () => { try { return JSON.parse(store.get('plume-cover-def') || '{}') || {}; } catch(e) { return {}; } };
-const coverDef = kind => { const v = coverDefs()[kind]; return v === 'title' || v === 'none' ? { t: v } : null; };
-const coverOf = (id, kind) => { let v = null; try { v = JSON.parse(store.get('plume-cover:' + id) || 'null'); } catch(e) {} if (v && v.t === 'auto') return null; return v && v.t ? v : (kind ? coverDef(kind) : null); };
+const coverDef = kind => { const v = coverDefs()[kind]; return v === 'title' ? { t: v } : v === 'motif' || v === 'none' ? { t: 'motif' } : null; };
+const coverOf = (id, kind) => { let v = null; try { v = JSON.parse(store.get('plume-cover:' + id) || 'null'); } catch(e) {} if (v && v.t === 'auto') return null; if (v && v.t === 'none') v = { t: 'motif' }; return v && v.t ? v : (kind ? coverDef(kind) : null); };
 const setCover = (id, v, kind) => { if ((!v || v.t === 'auto') && kind && coverDef(kind)) { store.set('plume-cover:' + id, JSON.stringify({ t: 'auto' })); return; } if (!v || v.t === 'auto') { try { localStorage.removeItem('plume-cover:' + id); } catch(e) {} } else if (!store.set('plume-cover:' + id, JSON.stringify(v))) toast('Mémoire pleine : couverture non enregistrée.'); };
-function coverHTML(v, title, kind){
+function coverHTML(v, title, kind, id){
   const t = esc(title || 'Sans titre');
   if (v.t === 'image' && v.img) return `<span class="cv cv-img"><img alt="" src="${esc(v.img)}"></span>`;
   if (v.t === 'title') return `<span class="cv cv-title cv-k-${kind}"><b>${t}</b></span>`;
   if (v.t === 'style') return `<span class="cv cv-st cv-${esc(v.s || 'cuir')}"><span class="cv-lab"><b>${t}</b></span></span>`;
-  return `<span class="cv cv-none cv-k-${kind}"></span>`;
+  return `<span class="cv cv-motif" style="background-image:url(&quot;${motif(id || title || '', kind)}&quot;)"></span>`;
+}
+// Motif : un dessin par fichier, toujours le même pour un fichier donné, dans les teintes de sa section
+const MOTIFS = new Map();
+function motif(id, kind){
+  const key = kind + id; if (MOTIFS.has(key)) return MOTIFS.get(key);
+  let h = 2166136261; for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const rnd = () => { h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+  rnd(); rnd();
+  const [hue, l0] = { docs: [32, 56], pdf: [4, 58], code: [138, 46], carnets: [200, 62] }[kind] || [210, 58];
+  const n = (a, b) => +(a + rnd() * (b - a)).toFixed(1), tint = (dh, l, a = 1) => `hsla(${Math.round(hue + dh)},85%,${Math.round(l)}%,${a})`;
+  const dh = n(-10, 10), W = 174, H = 225, light = a => `rgba(255,255,255,${a})`, dark = tint(dh - 14, l0 - 24, .5);
+  const wave = (y, amp, k, ph) => { let d = `M0 ${H}V${y}`; for (let x = 0; x <= W; x += 6) d += `L${x} ${(y + Math.sin(x / W * Math.PI * k + ph) * amp).toFixed(1)}`; return d + `V${H}Z`; };
+  const draw = [
+    () => [0, 1, 2, 3].map(i => `<path d="${wave(80 + i * 36 + n(-8, 8), n(8, 18), n(1.4, 2.8), n(0, 6))}" fill="${i % 2 ? light(.2) : tint(dh - 10, l0 - 8 - i * 5, .55)}"/>`).join(''),
+    () => { const x = n(20, 154), y = n(40, 185); return [150, 122, 95, 69, 44, 20].map((q, i) => `<circle cx="${x}" cy="${y}" r="${q}" fill="${i % 2 ? light(.2) : tint(dh - 12, l0 - 10, .35)}"/>`).join(''); },
+    () => `<circle cx="${n(50, 130)}" cy="${n(55, 85)}" r="${n(20, 32)}" fill="${light(.85)}"/>` + [0, 1, 2].map(i => { const x = n(-10, 120), y = 105 + i * 30; return `<path d="M${x - 90} ${H}L${x + 30} ${y}L${x + 150} ${H}ZM-10 ${H}V${y + 60}L${W + 10} ${y + 45}V${H}Z" fill="${tint(dh - 8 - i * 6, l0 - 8 - i * 9, .75)}"/>`; }).join(''),
+    () => { let o = ''; for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) { const q = Math.floor(rnd() * 4), X = x * 45 - 3, Y = y * 45, c = [light(.32), dark, light(.16), tint(dh + 14, l0 + 14, .8)][Math.floor(rnd() * 4)]; o += `<path transform="translate(${X} ${Y}) rotate(${q * 90} 22.5 22.5)" d="M0 0H45A45 45 0 0 1 0 45Z" fill="${c}"/>`; } return o; },
+    () => { const a = n(25, 65); let o = ''; for (let i = -4; i < 9; i++) o += `<rect x="${i * 34}" y="-150" width="${n(6, 24)}" height="560" fill="${i % 3 ? light(+(.1 + rnd() * .2).toFixed(2)) : dark}"/>`; return `<g transform="rotate(${a} 87 112)">${o}</g>`; },
+    () => [0, 1, 2, 3, 4].map(i => `<circle cx="${n(0, W)}" cy="${n(0, H)}" r="${n(26, 74)}" fill="${[light(.24), dark, tint(dh + 18, l0 + 12, .7)][i % 3]}"/>`).join(''),
+    () => { let o = ''; const f = n(.6, 2.2); for (let y = 0; y < 13; y++) for (let x = 0; x < 10; x++) o += `<circle cx="${x * 18 + 6}" cy="${y * 18 + 5}" r="${(4.2 + 3.6 * Math.sin((x * f + y) / 2.4)).toFixed(1)}" fill="${light(.42)}"/>`; return o; },
+    () => { let o = ''; const y0 = n(20, 60), am = n(10, 22), k = n(1.2, 2.6), ph = n(0, 6); for (let i = 0; i < 12; i++) { let d = ''; for (let x = 0; x <= W; x += 6) d += `${x ? 'L' : 'M'}${x} ${(y0 - 40 + i * 20 + Math.sin(x / W * Math.PI * k + ph + i * .18) * am).toFixed(1)}`; o += `<path d="${d}" fill="none" stroke="${light(i % 3 ? .34 : .75)}" stroke-width="${i % 3 ? 2 : 4}" stroke-linecap="round"/>`; } return o; }
+  ][Math.floor(rnd() * 8)]();
+  const u = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * 2}" height="${H * 2}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x2="${n(.2, 1)}" y2="1"><stop stop-color="${tint(dh + 10, l0 + 10)}"/><stop offset="1" stop-color="${tint(dh - 8, l0 - 8)}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g)"/>${draw}</svg>`).replace(/[()']/g, c => '%' + c.charCodeAt(0).toString(16));
+  MOTIFS.set(key, u); return u;
 }
 function applyCovers(){
   libBody.querySelectorAll('.lib-card[data-id]').forEach(c => { const v = coverOf(c.dataset.id, 'docs'), pg = c.querySelector('.lib-page'); if (!v || !pg) return;
-    const d = docs.find(x => x.id === c.dataset.id); pg.classList.add('has-cv'); pg.innerHTML = coverHTML(v, d?.title, 'docs'); });
-  libBody.querySelectorAll('.cn-card[data-cid]').forEach(c => { const m = (typeof cnList === 'function' ? cnList() : []).find(x => x.id === c.dataset.cid), v = coverOf(c.dataset.cid, m?.kind === 'pdf' ? 'pdf' : 'carnets'), cv = c.querySelector('.cn-cover'); if (!v || !cv) return; cv.classList.add('has-cv'); cv.innerHTML = coverHTML(v, m?.name, m?.kind === 'pdf' ? 'pdf' : 'carnets'); });
+    const d = docs.find(x => x.id === c.dataset.id); pg.classList.add('has-cv'); pg.innerHTML = coverHTML(v, d?.title, 'docs', c.dataset.id); });
+  libBody.querySelectorAll('.cn-card[data-cid]').forEach(c => { const m = (typeof cnList === 'function' ? cnList() : []).find(x => x.id === c.dataset.cid), v = coverOf(c.dataset.cid, m?.kind === 'pdf' ? 'pdf' : 'carnets'), cv = c.querySelector('.cn-cover'); if (!v || !cv) return; cv.classList.add('has-cv'); cv.innerHTML = coverHTML(v, m?.name, m?.kind === 'pdf' ? 'pdf' : 'carnets', c.dataset.cid); });
   libBody.querySelectorAll('.lib-row[data-code]').forEach(c => { const v = coverOf(c.dataset.code, 'code'); c.querySelector('.cv-code')?.remove(); if (!v) return;
     const f = codeList().find(x => x.id === c.dataset.code), o = c.querySelector('.lib-row-main'); if (!o) return;
-    o.insertAdjacentHTML('afterbegin', `<span class="cv-code">${coverHTML(v, (f?.name || '').replace(/\.[a-z0-9]+$/i, ''), 'code')}</span>`); c.classList.add('has-cv'); });
+    o.insertAdjacentHTML('afterbegin', `<span class="cv-code">${coverHTML(v, (f?.name || '').replace(/\.[a-z0-9]+$/i, ''), 'code', c.dataset.code)}</span>`); c.classList.add('has-cv'); });
   requestAnimationFrame(() => fitCoverTitles(libBody));
 }
 { let fT = 0, fW = innerWidth; addEventListener('resize', () => { if (innerWidth === fW) return; fW = innerWidth; clearTimeout(fT); fT = setTimeout(() => { if (typeof libBody !== 'undefined' && libBody) fitCoverTitles(libBody); }, 150); }); }
-// Titre en grand : sur plusieurs lignes, jamais un mot coupé ; si tout ne tient pas, le texte rapetisse puis finit par « … » après un mot entier
+// Titre en grand : sur plusieurs lignes, jamais un mot coupé ; si tout ne tient pas, le texte rapetisse puis s'arrête après un mot entier
 function fitCoverTitles(root){
   (root || document).querySelectorAll('.cv-title b, .cv-lab b').forEach(b => {
     if (!b.clientWidth) return; const box0 = b.closest('.cv-title,.cv-lab'), key = b.clientWidth + 'x' + box0.clientHeight; if (b._fit === key && b.dataset.full) return; // déjà ajusté pour cette taille : on ne touche à rien (sinon la copie du reflet se reconstruit)
@@ -8771,8 +8798,8 @@ function fitCoverTitles(root){
     const fits = () => b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= hmax(); b._fit = key;
     while (!fits() && fs > min) { fs -= 1; b.style.fontSize = fs + 'px'; }
     if (fits()) return; const w = full.split(/\s+/);
-    while (w.length > 1) { w.pop(); b.textContent = w.join(' ') + '…'; if (b.scrollHeight <= hmax()) break; }
-    if (b.scrollWidth > b.clientWidth + 1) { let t = w[0]; while (t.length > 1 && b.scrollWidth > b.clientWidth + 1) { t = t.slice(0, -1); b.textContent = t + '…'; } }
+    while (w.length > 1) { w.pop(); b.textContent = w.join(' ') ; if (b.scrollHeight <= hmax()) break; }
+    if (b.scrollWidth > b.clientWidth + 1) { let t = w[0]; while (t.length > 1 && b.scrollWidth > b.clientWidth + 1) { t = t.slice(0, -1); b.textContent = t ; } }
   });
 }
 function coverImage(){ return new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.style.display = 'none';
@@ -8784,11 +8811,11 @@ function coverMenu(btn, id, kind, title){
   closePop();
   const v = coverOf(id, kind) || { t: 'auto' }, on = k => v.t === k ? ' aria-checked="true"' : ' aria-checked="false"';
   const auto = kind === 'code' ? 'Icône (par défaut)' : 'Aperçu (par défaut)';
-  openPop(btn, `<div class="mh">Couverture</div>
+  openPop(btn, `<div class="mh">Vignette</div>
     <button class="mi cv-mi" role="menuitemradio" data-cv="auto"${on('auto')}>${auto}</button>
-    <button class="mi cv-mi" role="menuitemradio" data-cv="title"${on('title')}>Titre en grand</button>
-    <button class="mi cv-mi" role="menuitemradio" data-cv="image"${on('image')}>Image…</button>
-    <button class="mi cv-mi" role="menuitemradio" data-cv="none"${on('none')}>Aucune</button>
+    <button class="mi cv-mi" role="menuitemradio" data-cv="title"${on('title')}>Titre</button>
+    <button class="mi cv-mi" role="menuitemradio" data-cv="motif"${on('motif')}>Couverture</button>
+    <button class="mi cv-mi" role="menuitemradio" data-cv="image"${on('image')}>Image</button>
     <div class="mh">${kind === 'carnets' ? 'Couvertures de carnet' : 'Styles de couverture'}</div>
     <div class="cv-grid">${CV_STYLES.map(([k, n]) => `<button class="cv-sw${v.t === 'style' && v.s === k ? ' on' : ''}" data-cs="${k}" title="${n}" aria-label="${n}"><span class="cv cv-st cv-${k}"><span class="cv-lab"><b>Aa</b></span></span><small>${n}</small></button>`).join('')}</div>`, p => p.onclick = async e => {
       const s = e.target.closest('[data-cs]'), c = e.target.closest('[data-cv]');
@@ -8843,9 +8870,9 @@ function renderLibrary0(){
     : `<div class="lib-fcard"><button class="lib-fopen" data-folder="${esc(f.id)}"><span class="lib-fico">${ICO(IC.folder)}</span><b>${esc(f.name)}</b><span>${n} élément${n > 1 ? 's' : ''}</span></button><button class="lib-more" data-fmore="${esc(f.id)}" aria-label="Actions du dossier">${DOTS}</button></div>`; };
   libBody.innerHTML = `
     ${q ? '' : `<div class="lib-actions">
-      <button class="lib-act" data-a="new"><span class="lib-ico">${ICO(IC.newtab)}</span><span>Nouveau document…<small>vierge ou depuis un modèle</small></span></button>
-      <button class="lib-act" data-a="files"><span class="lib-ico">${ICO(IC.open)}</span><span>Ouvrir depuis Fichiers…<small>Pages, Word, RTF, texte</small></span></button>
-      <button class="lib-act" data-scan="doc"><span class="lib-ico">${ICO('M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10')}</span><span>Scanner…<small>photo d'une page → texte modifiable</small></span></button>
+      <button class="lib-act" data-a="new"><span class="lib-ico">${ICO(IC.newtab)}</span><span>Nouveau document<small>vierge ou depuis un modèle</small></span></button>
+      <button class="lib-act" data-a="files"><span class="lib-ico">${ICO(IC.open)}</span><span>Ouvrir depuis Fichiers<small>Pages, Word, RTF, texte</small></span></button>
+      <button class="lib-act" data-scan="doc"><span class="lib-ico">${ICO('M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10')}</span><span>Scanner<small>photo d'une page → texte modifiable</small></span></button>
       <button class="lib-act" data-a="folder"><span class="lib-ico">${ICO(IC.folder)}</span><span>Nouveau dossier<small>pour ranger tes fichiers</small></span></button>
     </div>`}
     ${libTools()}
@@ -8874,7 +8901,7 @@ function folderPicker(anchor, title, current, exclude, done){
   closePop();
   openPop(anchor, `<div class="mh">${esc(title)}</div>
     <button class="mi" data-to="" aria-checked="${!current}">${ICO('M4 10.5L12 4l8 6.5V20h-5v-6h-6v6H4z')}Documents (racine)</button>${tree(null, 0)}
-    <div class="hr"></div><button class="mi" data-to="__new">${ICO(IC.newtab)}Nouveau dossier…</button>`, p => p.onclick = e => {
+    <div class="hr"></div><button class="mi" data-to="__new">${ICO(IC.newtab)}Nouveau dossier</button>`, p => p.onclick = e => {
       const b = e.target.closest('[data-to]'); if (!b) return;
       if (b.dataset.to === '__new') { askName(anchor, 'Nouveau dossier', '', name => { const f = { id: newId(), name, parent: libFolder || null, created: Date.now() }; folders.push(f); saveFolders(); done(f.id); }); return; }
       closePop(); done(b.dataset.to || null);
@@ -8940,7 +8967,7 @@ function trashDoc(id){
     if (!pre || busy) return; const lg = langOf(pre), src = textMap(pre).s;
     if (lg === 'html') { pre.dataset.out = '(aperçu ouvert dans l\'espace code)'; studio.openFile(studio.createFile('html', 'cellule', src)); return; }
     if (!['python', 'javascript'].includes(lg)) { toast('Ce langage ne s\'exécute pas dans Plume (Python et JavaScript oui).'); return; }
-    busy = true; pre.classList.add('cell-busy'); pre.dataset.out = 'En cours…'; delete pre.dataset.err;
+    busy = true; pre.classList.add('cell-busy'); pre.dataset.out = 'En cours'; delete pre.dataset.err;
     try { const r = await studio.exec(lg, src); pre.dataset.out = (r.text || '').replace(/\n+$/, '').slice(0, 20000) || '(aucune sortie)'; if (r.err) pre.dataset.err = '1'; }
     catch (e) { pre.dataset.out = String(e.message || e); pre.dataset.err = '1'; }
     busy = false; pre.classList.remove('cell-busy'); changed(); place();
@@ -8949,10 +8976,10 @@ function trashDoc(id){
   function cellAI(btn, pre){
     if (typeof sampleFn !== 'function' || aiState !== 'ok') { toast('Claude fonctionne quand Plume est ouvert dans Claude.'); return; }
     const lg = langOf(pre), name = (CELL_LANGS.find(l => l[0] === lg) || [, 'code'])[1];
-    openPop(btn, `<div class="mh">Claude</div><button class="mi" data-k="expl">Expliquer le code</button><button class="mi" data-k="err">Trouver les erreurs</button><button class="mi" data-k="fix">Corriger le code</button><button class="mi" data-k="com">Ajouter des commentaires</button><button class="mi" data-k="ask">Poser une question…</button>`, p => p.onclick = ev => {
+    openPop(btn, `<div class="mh">Claude</div><button class="mi" data-k="expl">Expliquer le code</button><button class="mi" data-k="err">Trouver les erreurs</button><button class="mi" data-k="fix">Corriger le code</button><button class="mi" data-k="com">Ajouter des commentaires</button><button class="mi" data-k="ask">Poser une question</button>`, p => p.onclick = ev => {
       const k = ev.target.closest('[data-k]')?.dataset.k; if (!k) return; closePop();
       const src = textMap(pre).s, out = pre.dataset.out ? `\n\nSortie de la dernière exécution :\n${pre.dataset.out.slice(0, 3000)}` : '';
-      const run = (prompt, title, replace) => { toast('Claude travaille…');
+      const run = (prompt, title, replace) => { toast('Claude travaille');
         sampleFn(prompt, { cache: false }).then(({ text }) => {
           if (replace) { const m = /```[\w+-]*\n([\s\S]*?)```/.exec(text), code = (m ? m[1] : text).replace(/\n+$/, ''); if (!code.trim()) return; if (!editor.contains(pre) || textMap(pre).s !== src) { toast('La cellule a changé pendant que Claude réfléchissait : rien n\'a été remplacé.'); return; } pre.textContent = code; delete pre.dataset.out; delete pre.dataset.err; changed(); toast(title); }
           else window.plumeAnswer ? window.plumeAnswer(btn, title, text.trim()) : toast(text.slice(0, 200));
@@ -9035,7 +9062,7 @@ applyAccent();
 function lookMenu(btn){
   const cur = store.get('plume-accent') || 'bleu';
   openPop(btn, `<div class="mh">Mode</div><div class="chips" data-look="theme">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, n]) => `<button class="mi" data-v="${k}" aria-checked="${k === theme}">${n}</button>`).join('')}</div>
-    <div class="mh">Couleurs</div><div class="look-sync">Chaque section a sa couleur : PDF en rouge, Documents en orange, Code en vert, Carnets en bleu clair.</div>
+    <div class="mh">Couleurs</div><div class="look-sync look-note">Chaque section a sa couleur : PDF en rouge, Documents en orange, Code en vert, Carnets en bleu clair.</div>
     <div class="mh">Synchronisation</div><div class="look-sync">${esc(window.plumeSync ? plumeSync.label() : '')}</div>`, p => p.onclick = e => {
     const t = e.target.closest('[data-look] [data-v]'); if (t) { t.parentElement.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-checked', x === t)); setTheme(t.dataset.v); return; }
     const a = e.target.closest('[data-acc]'); if (a) { p.querySelectorAll('[data-acc]').forEach(x => x.setAttribute('aria-checked', x === a)); store.set('plume-accent', a.dataset.acc); applyAccent(); }
@@ -9065,7 +9092,8 @@ document.querySelector('.lib-kinds')?.addEventListener('click', e => {
 function libSlide(fn){
   fn(); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const d = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vtd')) || 1;
-  [...libBody.children].forEach((el, k) => el.animate([{ opacity: 0, transform: `translateX(${(26 * d).toFixed(0)}px)` }, { opacity: 1, transform: 'none' }], { duration: 460, delay: Math.min(k, 3) * 28, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+  const pinned = document.documentElement.classList.contains('plume-ng');
+  [...libBody.children].map(el => pinned && el.matches('.lib-tools') ? el.querySelector('.lib-tt') : el).filter(el => el && !(pinned && el.matches('.lib-actions'))).forEach((el, k) => el.animate([{ opacity: 0, transform: `translateX(${(26 * d).toFixed(0)}px)` }, { opacity: 1, transform: 'none' }], { duration: 460, delay: Math.min(k, 3) * 28, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
   $('#lib-title')?.animate([{ opacity: 0, transform: `translateX(${(12 * d).toFixed(0)}px)` }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
 }
 function libMorph(fn, kind){
@@ -9114,7 +9142,7 @@ async function scanFlow(kind){
   if (kind === 'code') return scanCode(files);
   const parts = [];
   for (let k = 0; k < files.length; k++) {
-    toast(`Lecture de la page ${k + 1} sur ${files.length}…`);
+    toast(`Lecture de la page ${k + 1} sur ${files.length}`);
     try {
       const bmp = await createImageBitmap(files[k]), r = Math.min(1, 1800 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.round(bmp.width * r); c.height = Math.round(bmp.height * r);
       c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); const blob = await new Promise(z => c.toBlob(z, 'image/jpeg', .88));
@@ -9129,7 +9157,7 @@ async function scanCode(files){
   const L = studio.LANGS, keys = Object.keys(L).filter(k => k !== 'text');
   const chunks = []; let lang = '', title = '';
   for (let k = 0; k < files.length; k++) {
-    toast(files.length > 1 ? `Lecture du code : photo ${k + 1} sur ${files.length}…` : 'Lecture du code…');
+    toast(files.length > 1 ? `Lecture du code : photo ${k + 1} sur ${files.length}` : 'Lecture du code');
     try {
       const bmp = await createImageBitmap(files[k]), r = Math.min(1, 2000 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.round(bmp.width * r); c.height = Math.round(bmp.height * r);
       c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); const blob = await new Promise(z => c.toBlob(z, 'image/jpeg', .9));
@@ -9180,8 +9208,8 @@ window.plumeCommonUI = kind => {
   const T = { doc: ['#find-btn', '#share-btn'], carnet: ['#cn-find', '#cn-share'], code: ['#st-find', '#st-export'] }[kind] || [];
   const vis = q => { const e = document.querySelector(q); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).visibility !== 'hidden'; };
   return (vis(T[0]) ? '' : `<button class="mi" data-cmn="find" data-k="${kind}">Rechercher<span class="hint">⌘ F</span>${I('M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8')}</button>`)
-    + (vis(T[1]) ? '' : `<button class="mi" data-cmn="share" data-k="${kind}">Partager ou exporter…${I('M12 3.5v11M8 7.5l4-4 4 4M6 11.5H5v9h14v-9h-1')}</button>`)
-    + (kind === 'carnet' && vis(T[1]) ? '' : `<button class="mi" data-cmn="print" data-k="${kind}">Imprimer…<span class="hint">⌘ P</span>${I('M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z')}</button>`) + '<div class="hr"></div>';
+    + (vis(T[1]) ? '' : `<button class="mi" data-cmn="share" data-k="${kind}">Partager ou exporter${I('M12 3.5v11M8 7.5l4-4 4 4M6 11.5H5v9h14v-9h-1')}</button>`)
+    + (kind === 'carnet' && vis(T[1]) ? '' : `<button class="mi" data-cmn="print" data-k="${kind}">Imprimer<span class="hint">⌘ P</span>${I('M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z')}</button>`) + '<div class="hr"></div>';
 };
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-cmn]'); if (!b) return;
@@ -9205,7 +9233,7 @@ document.addEventListener('click', e => {
   mo.observe(document.getElementById('pop'), { childList: true, subtree: true }); mo.observe(document.body, { childList: true }); })();
 // Carnets/PDF et Code : la barre flotte AU-DESSUS du contenu (comme dans Documents), le contenu défile dessous :
 // la transparence choisie se voit enfin. Hauteur de la barre → variable CSS, suivie en continu.
-(() => { const hook = root => { const bar = root.querySelector(':scope > .cn-bar:not(.cn-dock), :scope > .st-bar'); if (!bar || bar._ro) return; bar._ro = new ResizeObserver(() => root.style.setProperty('--sbar-h', bar.offsetHeight + 'px')); bar._ro.observe(bar); root.style.setProperty('--sbar-h', bar.offsetHeight + 'px'); };
+(() => { const hook = root => { const bar = root.querySelector(':scope > .cn-bar:not(.cn-dock), :scope > .st-bar'); if (!bar || bar._ro) return; bar._ro = new ResizeObserver(() => root.style.setProperty('--sbar-h', bar.offsetHeight + 'px')); bar._ro.observe(bar, { box: 'border-box' }); root.style.setProperty('--sbar-h', bar.offsetHeight + 'px'); };
   new MutationObserver(() => ['#carnet', '#studio'].forEach(id => { const r = document.querySelector(id); if (r) hook(r); })).observe(document.body, { childList: true }); })();
 // même personnalisation dans toutes les sections : Mode + Transparence (Documents et Code ont déjà le Mode dans leur menu)
 window.plumeLookUI = () => `<div class="mh">Apparence</div><div class="chips" data-themeg>${[['auto','Auto'],['light','Clair'],['dark','Sombre']].map(([k, n]) => `<button class="mi" data-v="${k}" aria-checked="${k === theme}">${n}</button>`).join('')}</div>` + barUI();
@@ -9214,11 +9242,11 @@ function appSettings(btn){ libSettings(btn, true); }
 window.plumeAppSettings = appSettings;
 function aiCfgHTML(){
   const pv = aiProvider(), ok = aiState === 'ok';
-  if (pv === 'chatgpt') return `<div class="look-sync">${oaKey() ? 'Clé enregistrée sur cet appareil.' : 'Colle ta clé API OpenAI (platform.openai.com). Elle reste sur cet appareil.'}</div>
-    <input type="password" class="ai-key" placeholder="${oaKey() ? '••••••••  (remplacer la clé)' : 'sk-…'}" autocomplete="off" aria-label="Clé API OpenAI">
+  if (pv === 'chatgpt') return `<div class="look-sync look-note">${oaKey() ? 'Clé enregistrée sur cet appareil.' : 'Colle ta clé API OpenAI (platform.openai.com). Elle reste sur cet appareil.'}</div>
+    <input type="password" class="ai-key" placeholder="${oaKey() ? '••••••••  (remplacer la clé)' : 'sk-'}" autocomplete="off" aria-label="Clé API OpenAI">
     <input type="text" class="ai-model" value="${esc(oaModel())}" placeholder="Modèle (ex. gpt-5)" autocomplete="off" aria-label="Modèle ChatGPT">`;
-  if (pv === 'apple') return `<div class="look-sync">${ok ? 'Apple Intelligence est prête.' : "Fonctionne dans l'app Plume installée (Mac, iPad, iPhone avec Apple Intelligence). Ici, l'IA reste indisponible tant que tu ne changes pas."}</div>`;
-  return `<div class="look-sync">${ok ? 'Claude est prêt.' : aiState === 'loading' ? 'Connexion à Claude…' : 'Claude fonctionne quand Plume est ouvert dans Claude.'}</div>`;
+  if (pv === 'apple') return `<div class="look-sync look-note">${ok ? 'Apple Intelligence est prête.' : "Fonctionne dans l'app Plume installée (Mac, iPad, iPhone avec Apple Intelligence). Ici, l'IA reste indisponible tant que tu ne changes pas."}</div>`;
+  return `<div class="look-sync look-note">${ok ? 'Claude est prêt.' : aiState === 'loading' ? 'Connexion à Claude' : 'Claude fonctionne quand Plume est ouvert dans Claude.'}</div>`;
 }
 document.addEventListener('change', e => { const t = e.target; if (!t.closest?.('.ai-cfg')) return;
   if (t.classList.contains('ai-key') && t.value.trim()) { try { localStorage.setItem('plume-openai-key', t.value.trim()); } catch(_) {} t.value = ''; refreshAI(); const c = t.closest('.ai-cfg'); c.innerHTML = aiCfgHTML(); toast('Clé ChatGPT enregistrée sur cet appareil.'); }
@@ -9228,7 +9256,7 @@ function libSettings(btn, onlyApp){
   const CK = '<svg class="mi-ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   openPop(btn, `<div class="lib-set">${onlyApp ? '<div class="mh">Réglages</div>' : `
     <div class="mh">Trier par</div>${LIB_SORTS.map(([k]) => `<button class="mi" data-s="${k}" aria-checked="${cur === k}">${CK}<span>${sortLabel(k)}</span></button>`).join('')}
-    <div class="mh">Couverture par défaut</div><div class="chips" data-set="coverdef">${[['auto', libKind === 'code' ? 'Icône' : 'Aperçu'], ['title', 'Titre en grand'], ['none', 'Aucune']].map(([k, n]) => `<button class="mi" data-v="${k}" aria-checked="${k === (coverDefs()[libKind] || 'auto')}">${n}</button>`).join('')}</div>
+    <div class="mh">Vignettes</div><div class="chips" data-set="coverdef">${[['auto', libKind === 'code' ? 'Icône' : 'Aperçu'], ['title', 'Titre'], ['motif', 'Couverture']].map(([k, n]) => `<button class="mi" data-v="${k}" aria-checked="${k === (coverDef(libKind)?.t || 'auto')}">${n}</button>`).join('')}</div>
     <div class="mh">Affichage</div><div class="chips" data-set="view"><button class="mi" data-v="grid" aria-checked="${view === 'grid'}">Grille</button><button class="mi" data-v="list" aria-checked="${view === 'list'}">Liste</button></div>`}
     <div class="mh">Intelligence artificielle</div><div class="chips" data-set="ai" data-ainame>${Object.entries(AI_PROVIDERS).map(([k, n]) => `<button class="mi" data-v="${k}" aria-checked="${k === aiProvider()}">${k === 'apple' ? 'Apple' : n}</button>`).join('')}</div>
     <div class="ai-cfg" data-ainame>${aiCfgHTML()}</div>
@@ -9263,9 +9291,9 @@ function renderKindLib(){
     const txt = f => store.get('plume-code:' + f.id) || '';
     const list = sortBy(studio.files().filter(f => q ? (f.name.toLowerCase().includes(q) || txt(f).toLowerCase().includes(q)) : fo(f) === libFolder), f => { const t = txt(f); return { t: f.name, u: f.updated, c: f.created, z: new Blob([t]).size, w: t ? t.split('\n').length : 0 }; });
     libBody.innerHTML = `${q ? '' : `<div class="lib-actions">
-        <button class="lib-act" data-k="newcode"><span class="lib-ico">${ICO(IC.newtab)}</span><span>Nouveau fichier…<small>Python, JavaScript, C, SQL…</small></span></button>
-        <button class="lib-act" data-k="opencode"><span class="lib-ico">${ICO(IC.open)}</span><span>Ouvrir depuis Fichiers…<small>.py .ml .js .c .java .sql…</small></span></button>
-        <button class="lib-act" data-scan="code"><span class="lib-ico">${ICO('M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10')}</span><span>Scanner…<small>photo d'un code → fichier prêt à lancer</small></span></button>
+        <button class="lib-act" data-k="newcode"><span class="lib-ico">${ICO(IC.newtab)}</span><span>Nouveau fichier<small>Python, JavaScript, C, SQL</small></span></button>
+        <button class="lib-act" data-k="opencode"><span class="lib-ico">${ICO(IC.open)}</span><span>Ouvrir depuis Fichiers<small>.py .ml .js .c .java .sql</small></span></button>
+        <button class="lib-act" data-scan="code"><span class="lib-ico">${ICO('M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10')}</span><span>Scanner<small>photo d'un code → fichier prêt à lancer</small></span></button>
         <button class="lib-act" data-a="folder"><span class="lib-ico">${ICO(IC.folder)}</span><span>Nouveau dossier<small>pour ranger tes fichiers</small></span></button></div>`}
       ${libTools()}
       ${kindFolders(q, inF)}
@@ -9284,9 +9312,9 @@ function renderKindLib(){
 function itemMenu(btn, { name, rename, move, folder, remove, open, cover }){
   openPop(btn, `<div class="mh">${esc(name)}</div>
     <button class="mi" data-im="open">Ouvrir${ICO(IC.open)}</button>
-    <button class="mi" data-im="rename">Renommer…${ICO('M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4')}</button>
-    ${cover ? `<button class="mi" data-im="cover">Couverture…${ICO(CV_ICO)}</button>` : ''}
-    <button class="mi" data-im="move">Déplacer vers…${ICO(IC.folder)}</button>
+    <button class="mi" data-im="rename">Renommer${ICO('M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4')}</button>
+    ${cover ? `<button class="mi" data-im="cover">Vignette${ICO(CV_ICO)}</button>` : ''}
+    <button class="mi" data-im="move">Déplacer vers${ICO(IC.folder)}</button>
     <div class="hr"></div><button class="mi danger" data-im="del">Supprimer${ICO(IC.trash)}</button>`, p => p.onclick = e => {
     const k = e.target.closest('[data-im]')?.dataset.im; if (!k) return;
     if (k === 'open') { closePop(); open(); }
@@ -9327,8 +9355,8 @@ libBody.addEventListener('click', e => {
     const f = folderOf(fm.dataset.fmore); if (!f) return;
     openPop(fm, `
       <button class="mi" data-fm="open">Ouvrir${ICO(IC.open)}</button>
-      <button class="mi" data-fm="rename">Renommer…${ICO('M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4')}</button>
-      <button class="mi" data-fm="move">Déplacer vers…${ICO(IC.folder)}</button>
+      <button class="mi" data-fm="rename">Renommer${ICO('M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4')}</button>
+      <button class="mi" data-fm="move">Déplacer vers${ICO(IC.folder)}</button>
       <div class="hr"></div>
       <button class="mi danger" data-fm="del">Supprimer le dossier${ICO(IC.trash)}</button>`, p => p.onclick = ev => {
         const m = ev.target.closest('[data-fm]')?.dataset.fm; if (!m) return;
@@ -9372,11 +9400,11 @@ libBody.addEventListener('click', e => {
     const id = more.dataset.more, d = docs.find(x => x.id === id); if (!d) return;
     openPop(more, `
       <button class="mi" data-m="open">Ouvrir${ICO(IC.open)}</button>
-      <button class="mi" data-m="rename">Renommer…${ICO('M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4')}</button>
-      <button class="mi" data-m="cover">Couverture…${ICO(CV_ICO)}</button>
-      <button class="mi" data-m="move">Déplacer vers…${ICO(IC.folder)}</button>
+      <button class="mi" data-m="rename">Renommer${ICO('M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4')}</button>
+      <button class="mi" data-m="cover">Vignette${ICO(CV_ICO)}</button>
+      <button class="mi" data-m="move">Déplacer vers${ICO(IC.folder)}</button>
       <button class="mi" data-m="dup">Dupliquer${ICO(IC.copy)}</button>
-      <button class="mi" data-m="file">Enregistrer dans Fichiers…${ICO(IC.share)}</button>
+      <button class="mi" data-m="file">Enregistrer dans Fichiers${ICO(IC.share)}</button>
       <div class="hr"></div>
       <button class="mi danger" data-m="del">Supprimer${ICO(IC.trash)}</button>`, p => p.onclick = ev => {
         const m = ev.target.closest('[data-m]')?.dataset.m; if (!m) return;
@@ -9762,8 +9790,8 @@ function toggleList(kind){
 const wlPop = document.createElement('div'); wlPop.className = 'wl-pop'; wlPop.hidden = true; wlPop.setAttribute('role', 'listbox'); document.body.append(wlPop);
 let wl = null; // { node, start, q, items, i }
 const fold2 = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-// Un titre trop long est raccourci (« … ») : « [[titre complet]] » doit quand même le trouver.
-const wlSame = (d, f) => { const t = fold2(d.title); return t === f || (t.endsWith('…') && t.length > 8 && f.startsWith(t.slice(0, -1))); };
+// Un titre trop long est raccourci : « [[titre complet]] » doit quand même le trouver.
+const wlSame = (d, f) => { const t = fold2(d.title); return t === f || (t.length > 30 && f.startsWith(t.replace(/…$/, ''))); };
 function wlMatches(q){
   const f = fold2(q.trim());
   const list = docs.filter(d => d.id !== activeId).map(d => ({ d, t: fold2(d.title) }))
@@ -9969,7 +9997,7 @@ function applyChecks(refresh){
     opts(ch).forEach(b => { const c = document.createElement('span'); c.className = b.className + ' lg-tint-o'; if (b.dataset.kind) c.dataset.kind = b.dataset.kind; c.innerHTML = b.innerHTML; inner.append(c); });
     ch.append(t); ch._tint = t; ch._tintN = opts(ch).length; posTint(ch); return t;
   };
-  const posTint = ch => { ch._geo = null; const t = ch._tint; if (!t) return; const cl = [...t.firstChild.children]; ch._pairs = [];
+  const posTint = ch => { ch._geo = null; const t = ch._tint; if (!t) return;  const cl = [...t.firstChild.children]; ch._pairs = [];
     opts(ch).forEach((b, k) => { const c = cl[k]; if (!c) return; b.querySelectorAll('.lg-ch').forEach(x => { x.style.transform = ''; x.style.textShadow = ''; }); c.innerHTML = b.innerHTML; c.style.cssText = `left:${b.offsetLeft}px;top:${b.offsetTop}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px`;
       const o = [...b.querySelectorAll('.lg-ch')], q = [...c.querySelectorAll('.lg-ch')];
       o.forEach((x, j) => { // mesure de la barre du bas (référence) ; k corrige un menu encore en train de grandir (k = 1 pour la barre du bas)
@@ -10083,7 +10111,10 @@ function applyChecks(refresh){
     opts(ch).forEach((b, i) => { if (!on || !G.ob[i]) { lgSet(b, 'clipPath', ''); return; } const [ox, oy, bw, bh] = G.ob[i];
       lgSet(b, 'clipPath', `path(evenodd, 'M-4 -4H${bw + 4}V${bh + 4}H-4Z ${rr(cx - vw / 2 - ox, vy - oy, vw, vh, r)}')`); });
   };
+  // choix tenu par le vrai sélecteur d'Apple (app iPhone et iPad) : la page n'a rien à mesurer ni à animer
+  const byApp = ch => !!(window.__plumeNativeSeg && window.__plumeNativeSeg(ch));
   const place = (ch, instant) => {
+    if (byApp(ch)) return;
     const th = ch.querySelector(':scope > .lg-thumb'), on = opts(ch).find(b => b.getAttribute('aria-checked') === 'true');
     if (!th) return; ch._geo = null;
     if (!on) { th.style.opacity = '0'; run(th); return; }
@@ -10096,7 +10127,7 @@ function applyChecks(refresh){
     if (ch.classList.contains('lg-seg') || opts(ch).length < 2) return;
     ch.classList.add('lg-seg');
     const th = document.createElement('span'); th.className = 'lg-thumb'; ch.prepend(th);
-    requestAnimationFrame(() => { tintOf(ch); place(ch, true); });
+    requestAnimationFrame(() => { if (byApp(ch)) return; tintOf(ch); place(ch, true); });
     new MutationObserver(() => place(ch)).observe(ch, { attributes: true, subtree: true, attributeFilter: ['aria-checked'] });
     { const ro = new ResizeObserver(() => { segFit(ch); ch.classList.toggle('lg-scroll', ch.scrollWidth > ch.clientWidth + 1); posTint(ch); place(ch, true); }); ro.observe(ch); opts(ch).forEach(b => ro.observe(b)); } // une option qui change de largeur recale aussi la bulle
     let drag = null;
@@ -11575,7 +11606,7 @@ const carnet = (() => {
   function pageMenu(btn, i){
     openPop(btn, `<div class="mh">Page ${i + 1}</div>
       <button class="mi" data-p="after">Nouvelle page après</button><button class="mi" data-p="dup">Dupliquer</button>
-      <button class="mi" data-p="paper">Papier de cette page…</button>
+      <button class="mi" data-p="paper">Papier de cette page</button>
       <button class="mi" data-p="up" ${i ? '' : 'disabled'}>Monter</button><button class="mi" data-p="down" ${i < data.pages.length - 1 ? '' : 'disabled'}>Descendre</button>
       <button class="mi" data-p="clear">Effacer tout le contenu</button>
       <div class="hr"></div><button class="mi danger" data-p="del">Supprimer la page</button>`, p => p.onclick = e => {
@@ -11688,7 +11719,7 @@ const carnet = (() => {
     else if (t === 'tape') h = `<div class="mh">Ruban</div><p class="cn-hint">Pose un ruban sur une réponse ; touche-le pour la montrer ou la cacher. Idéal pour réviser.</p>${range('tapeW', 12, 60, 1, 'Largeur')}${swatches(['#f6c945', '#8ecae6', '#ffb4a2', '#b9fbc0', '#cdb4db', '#adb5bd'], tset.tapeC)}<div class="hr"></div><button class="mi" data-tapes="hide">Tout cacher</button><button class="mi" data-tapes="show">Tout montrer</button>`;
     else if (t === 'text') h = `<div class="mh">Texte</div>${chipsHTML('textS', tset.textS, [[14, 'Petit'], [20, 'Moyen'], [28, 'Grand'], [40, 'Titre']])}`;
     else if (t === 'lasso') h = `<div class="mh">Lasso</div><p class="cn-hint">Entoure ce que tu veux déplacer, agrandir, recolorer, copier ou faire vérifier par Claude.</p>${clip ? '<button class="mi" data-paste="1">Coller</button>' : ''}`;
-    else if (t === 'graph') h = `<div class="mh">Graphique</div><p class="cn-hint">Touche la page pour poser un graphique, puis écris tes fonctions : x^2 - 3x + 1, sin(x), exp(-x)…</p>`;
+    else if (t === 'graph') h = `<div class="mh">Graphique</div><p class="cn-hint">Touche la page pour poser un graphique, puis écris tes fonctions : x^2 - 3x + 1, sin(x), exp(-x)</p>`;
     else return;
     openPop(btn, h, p => { if (t === 'pen') inkUI(p);
       p.oninput = e => { const r = e.target.dataset.r; if (r) { tset[r] = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; saveT(); } if (e.target.type === 'color') { tset[colorKey()] = e.target.value; saveT(); syncTools(); } };
@@ -12055,7 +12086,7 @@ const carnet = (() => {
       <button class="mi" data-ai="maths">Vérifier les calculs<span class="hint">justes ou faux, et pourquoi</span></button>
       <button class="mi" data-ai="trans">Transcrire en texte<span class="hint">vers un document Plume</span></button>
       <button class="mi" data-ai="expl">Expliquer ${onSel ? 'la sélection' : 'la page'}<span class="hint">cours, exercice ou document</span></button>
-      <button class="mi" data-ai="ask">Poser une question…</button>
+      <button class="mi" data-ai="ask">Poser une question</button>
       ${Object.keys(marks).length ? '<div class="hr"></div><button class="mi" data-ai="clear">Effacer les annotations</button>' : ''}`, p => p.onclick = e => { const k = e.target.closest('[data-ai]')?.dataset.ai; if (!k) return; closePop(); if (k === 'clear') { marks = {}; el.querySelectorAll('.cn-marks').forEach(m => m.innerHTML = ''); return; } if (k === 'ask') { window.plumeAsk?.(btn, 'Ta question sur ' + (onSel ? 'la sélection' : 'la page'), 'Que veut dire ce passage ?', q => aiCheck('ask', onSel, q)); return; } aiCheck(k, onSel); });
   }
   const PROMPTS = {
@@ -12075,7 +12106,7 @@ const carnet = (() => {
     if (!P.items.length && !P.bg) { toast('La page est vide.'); return; }
     const B0 = isBoard() ? boardBox(i) : { x: 0, y: 0 }; let crop = isBoard() ? { ...B0 } : { x: 0, y: 0, w: P.w, h: P.h };
     if (onSel && sel) { const b = selBox(); crop = isBoard() ? { x: b.x - 10, y: b.y - 10, w: b.w + 20, h: b.h + 20 } : { x: Math.max(0, b.x - 10), y: Math.max(0, b.y - 10), w: Math.min(P.w, b.w + 20), h: Math.min(P.h, b.h + 20) }; }
-    const busy = el.querySelector('.cn-busy'); busy.hidden = false; busy.querySelector('span').textContent = kind === 'trans' ? 'Claude transcrit…' : 'Claude lit ta page…';
+    const busy = el.querySelector('.cn-busy'); busy.hidden = false; busy.querySelector('span').textContent = kind === 'trans' ? 'Claude transcrit' : 'Claude lit ta page';
     const ctl = new AbortController(); busy.querySelector('button').onclick = () => ctl.abort();
     try {
       const s = Math.min(2, 1600 / Math.max(crop.w, crop.h)), full = await pageCanvas(i, s), c = document.createElement('canvas'); c.width = Math.round(crop.w * s); c.height = Math.round(crop.h * s);
@@ -12128,7 +12159,7 @@ const carnet = (() => {
     return new Blob(out, { type: 'application/pdf' });
   }
   async function exportPDF(){
-    await flush(); toast('Préparation du PDF…'); const parts = []; lightOut = true; try {
+    await flush(); toast('Préparation du PDF'); const parts = []; lightOut = true; try {
     for (let i = 0; i < data.pages.length; i++) { const { w, h } = sizeOf(i), s = Math.min(2.2, Math.sqrt(14e6 / (w * h))), c = await pageCanvas(i, s), b = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)); parts.push({ bytes: new Uint8Array(await b.arrayBuffer()), iw: c.width, ih: c.height, pw: w * .75, ph: h * .75 }); } } finally { lightOut = false; }
     deliver([new File([makePDF(parts)], (cur.name || 'Carnet') + '.pdf', { type: 'application/pdf' })]);
   }
@@ -12144,7 +12175,7 @@ const carnet = (() => {
   async function importPDF(file, into, made, asCarnet){
     const target = into && cur ? cur.id : null;  // le carnet qui recevra les pages, même si on en ouvre un autre pendant l'import
     try {
-      toast('Ouverture du PDF…'); const lib = await loadPdfJs(), bytes = new Uint8Array(await file.arrayBuffer()), pdfKey = newId(); await kv.set('cpdf:' + pdfKey, b64of(bytes)); const pdf = await lib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
+      toast('Ouverture du PDF'); const lib = await loadPdfJs(), bytes = new Uint8Array(await file.arrayBuffer()), pdfKey = newId(); await kv.set('cpdf:' + pdfKey, b64of(bytes)); const pdf = await lib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
       const pages = []; let ptext = '';
       for (let k = 1; k <= Math.min(pdf.numPages, 200); k++) {
         const pg = await pdf.getPage(k), vp0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 2000 / vp0.width }), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
@@ -12164,11 +12195,11 @@ const carnet = (() => {
     const pdfPages = String(data?.ptext || '').split('\n');
     const texts = (data?.pages || []).map((P, i) => [(cur && cur.kind === 'pdf' ? pdfPages[i] || '' : ''), ...P.items.filter(it => it.t === 'text').map(it => it.v || '')].join(' '));
     const norm = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    openPop(btn, `<div class="mh">Rechercher</div><input type="search" class="cn-fq" placeholder="Mot, phrase…" autocomplete="off" style="margin:4px 10px 8px;width:calc(100% - 20px);font:16px var(--ui-font);padding:9px 12px;border-radius:12px;border:0;background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg)"><div class="cn-fr"></div>`, p => {
+    openPop(btn, `<div class="mh">Rechercher</div><input type="search" class="cn-fq" placeholder="Mot, phrase" autocomplete="off" style="margin:4px 10px 8px;width:calc(100% - 20px);font:16px var(--ui-font);padding:9px 12px;border-radius:12px;border:0;background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg)"><div class="cn-fr"></div>`, p => {
       const q = p.querySelector('.cn-fq'), box = p.querySelector('.cn-fr');
-      const show = () => { const v = norm(q.value.trim()); if (!v) { box.innerHTML = `<div class="look-sync">${cur && cur.kind === 'pdf' ? 'Cherche dans le texte du PDF et tes zones de texte.' : 'Cherche dans les zones de texte du carnet (l\'écriture à la main n\'est pas lue).'}</div>`; return; }
-        const hits = []; texts.forEach((t, i) => { const n = norm(t), k = n.indexOf(v); if (k >= 0) { const c = (n.split(v).length - 1); hits.push(`<button class="mi" data-fp="${i}"><span>Page ${i + 1}<small style="display:block;opacity:.65;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px">…${esc(t.slice(Math.max(0, k - 30), k + v.length + 40))}…</small></span><span class="hint">${c}</span></button>`); } });
-        box.innerHTML = hits.length ? hits.join('') : '<div class="look-sync">Aucun résultat.</div>'; };
+      const show = () => { const v = norm(q.value.trim()); if (!v) { box.innerHTML = `<div class="look-sync look-note">${cur && cur.kind === 'pdf' ? 'Cherche dans le texte du PDF et tes zones de texte.' : 'Cherche dans les zones de texte du carnet (l\'écriture à la main n\'est pas lue).'}</div>`; return; }
+        const hits = []; texts.forEach((t, i) => { const n = norm(t), k = n.indexOf(v); if (k >= 0) { const c = (n.split(v).length - 1); hits.push(`<button class="mi" data-fp="${i}"><span>Page ${i + 1}<small style="display:block;opacity:.65;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:240px">${esc(t.slice(Math.max(0, k - 30), k + v.length + 40))}</small></span><span class="hint">${c}</span></button>`); } });
+        box.innerHTML = hits.length ? hits.join('') : '<div class="look-sync look-note">Aucun résultat.</div>'; };
       q.oninput = show; show(); setTimeout(() => q.focus(), 60);
       box.onclick = e => { const b = e.target.closest('[data-fp]'); if (!b) return; const i = +b.dataset.fp, pe = pageEls[i]; closePop(); if (!pe) return; pe.scrollIntoView({ behavior: 'smooth', block: 'start' }); pe.animate([{ boxShadow: '0 0 0 0 transparent' }, { boxShadow: '0 0 0 4px var(--accent)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 1400, easing: 'ease-in-out' }); };
     });
@@ -12243,13 +12274,13 @@ const carnet = (() => {
     openPop(btn, `<div class="mh">${esc(cur.name)}</div>
       ${window.plumeCommonUI ? plumeCommonUI('carnet') : ''}
       ${data.pages.some(P => P.pdf) || data.ptext || data.pages.some(P => P.items.some(it => it.t === 'text')) ? `<button class="mi" data-m="read">Lire à voix haute${ICO('M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7')}</button><div class="hr"></div>` : ''}
-      <button class="mi" data-m="rename">Renommer…</button>
-      <button class="mi" data-m="paper">Papier et couleur…</button>
+      <button class="mi" data-m="rename">Renommer</button>
+      <button class="mi" data-m="paper">Papier et couleur</button>
 <div class="hr"></div>
       ${isInf() ? '' : `<div class="mh">Défilement des pages</div><div class="chips" data-dir="1"><button class="mi" data-v="v" aria-checked="${!horiz()}">Vers le bas</button><button class="mi" data-v="h" aria-checked="${horiz()}">Vers le côté</button></div>`}
-      ${isBoard() ? '' : `<button class="mi" data-m="pdfin">Ajouter les pages d'un PDF…</button>`}
+      ${isBoard() ? '' : `<button class="mi" data-m="pdfin">Ajouter les pages d'un PDF</button>`}
       <div class="hr"></div>
-      <button class="mi" data-m="new">Nouveau carnet…${ICO(IC.newtab)}</button>
+      <button class="mi" data-m="new">Nouveau carnet${ICO(IC.newtab)}</button>
       <div class="hr"></div>${window.plumeLookUI ? plumeLookUI() : ''}
       <div class="mh">Double-tap de l'Apple Pencil<span class="hint"> dans l'app installée</span></div><div class="chips" data-pdt>${[['eraser','Gomme'],['previous','Dernier outil'],['palette','Couleurs'],['none','Rien']].map(([v, n]) => `<button class="mi" data-v="${v}" aria-checked="${(store.get('plume-pencil-dt') || 'eraser') === v}">${n}</button>`).join('')}</div>
       <label class="mi mi-switch">Écrire seulement au Pencil<span class="hint">le doigt fait défiler</span><input type="checkbox" class="switch" id="cn-po" ${pencilOnly() ? 'checked' : ''}></label>
@@ -12272,7 +12303,7 @@ const carnet = (() => {
   }
   function newMenu(btn, after, made){
     let paper = 'seyes', pc = '#ffffff', mode = 'pages';
-    openPop(btn, `<div class="mh">Nouveau carnet</div>${chipsHTML('mode', mode, [['pages', 'Page par page'], ['infini', 'Page infinie'], ['board', 'Tableau blanc']])}${paperHTML(paper, pc)}<div class="cn-gbtns"><button class="mi cn-ok" data-n="ok">Créer</button></div>`, p => p.onclick = e => {
+    openPop(btn, `<div class="mh">Nouveau carnet</div>${chipsHTML('mode', mode, [['pages', 'Page'], ['infini', 'Infini'], ['board', 'Tableau']])}${paperHTML(paper, pc)}<div class="cn-gbtns"><button class="mi cn-ok" data-n="ok">Créer</button></div>`, p => p.onclick = e => {
       const ch = e.target.closest('[data-ck] [data-v]'); if (ch) { mode = ch.dataset.v; ch.parentElement.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-checked', x === ch)); if (mode === 'board' && !['blanc', 'carreaux', 'points'].includes(paper)) { paper = 'carreaux'; p.querySelectorAll('[data-paper]').forEach(x => x.setAttribute('aria-checked', x.dataset.paper === paper)); } return; }
       const a = e.target.closest('[data-paper]'); if (a) { paper = a.dataset.paper; p.querySelectorAll('[data-paper]').forEach(x => x.setAttribute('aria-checked', x === a)); return; }
       const b = e.target.closest('[data-pc]'); if (b) { pc = b.dataset.pc; p.querySelectorAll('[data-pc]').forEach(x => x.setAttribute('aria-checked', x === b)); p.querySelectorAll('.cn-paper img').forEach((im, k) => im.src = paperPreview(PAPERS[k][0], pc)); return; }
@@ -12289,8 +12320,9 @@ const carnet = (() => {
     const tb = (id, ic, t, extra = '') => `<button class="tb cn-ico" id="${id}" title="${t}" aria-label="${t}" ${extra}>${ic}</button>`;
     el.innerHTML = `
       <div class="cn-bar">
-        <span class="tb-group">${tb('cn-lib', ICONS.lib, 'Tous les fichiers (bibliothèque)')}${tb('cn-pages', ICONS.pages, 'Pages du carnet', 'aria-pressed="false"')}${tb('cn-find', ICONS.search, 'Rechercher dans ce carnet ou ce PDF (⌘F)')}</span>
+        <span class="tb-group">${tb('cn-lib', ICONS.lib, 'Tous les fichiers (bibliothèque)')}</span>
         <span class="tb-group">${tb('cn-undo', ICONS.undo, 'Annuler (⌘Z, ou toucher à deux doigts)')}${tb('cn-redo', ICONS.redo, 'Rétablir (⇧⌘Z)')}</span>
+        <span class="tb-group">${tb('cn-pages', ICONS.pages, 'Pages du carnet', 'aria-pressed="false"')}${tb('cn-find', ICONS.search, 'Rechercher dans ce carnet ou ce PDF (⌘F)')}</span>
         <span class="tb-group"><button class="tb tb-labelled" id="cn-name" title="Carnet : renommer, papier, exporter"><span class="lbl"></span></button></span>
         <div class="cn-tools"><div class="tb-group cn-cap"><div class="cn-toolrow"><span class="tb-group cn-toolpill" role="toolbar" aria-label="Outils">${TOOLS.map(([k, n, key]) => `<button class="tb cn-ico" data-tool="${k}" title="${n}${key ? ' (' + key + ')' : ''}" aria-label="${n}" aria-pressed="false">${ICONS[k === 'pen' ? 'pen' : k]}</button>`).join('')}</span></div>
         <div class="cn-row2"><span class="tb-group cn-quick" aria-label="Couleurs et épaisseurs rapides"></span>
@@ -12306,7 +12338,7 @@ const carnet = (() => {
       </div>
       <button class="cn-pnum" hidden></button>
       <button class="cn-fab" hidden title="Afficher la barre d'outils" aria-label="Afficher la barre d'outils"></button>
-      <div class="cn-busy" hidden><i></i><span>Claude lit ta page…</span><button>Annuler</button></div>
+      <div class="cn-busy" hidden><i></i><span>Claude lit ta page</span><button>Annuler</button></div>
       <div class="cn-offer tb-group" hidden></div>`;
     document.body.append(el);
     sc = el.querySelector('.cn-scroll'); wrap = el.querySelector('.cn-pages');
@@ -12339,7 +12371,7 @@ const carnet = (() => {
     el.querySelector('#cn-more').onclick = e => mainMenu(e.currentTarget);
     el.querySelector('#cn-share').onclick = e => openPop(e.currentTarget, `<div class="mh">Partager ou exporter</div>
       <button class="mi" data-x="pdf">Exporter en PDF<span class="hint">toutes les pages, annotations</span>${ICO(IC.pdf)}</button>
-      <button class="mi" data-x="print">Imprimer…</button>`, p => p.onclick = ev => { const x = ev.target.closest('[data-x]')?.dataset.x; if (!x) return; closePop(); if (x === 'pdf') exportPDF(); else printCarnet(); });
+      <button class="mi" data-x="print">Imprimer</button>`, p => p.onclick = ev => { const x = ev.target.closest('[data-x]')?.dataset.x; if (!x) return; closePop(); if (x === 'pdf') exportPDF(); else printCarnet(); });
     el.querySelector('#cn-close').onclick = close;
     el.querySelector('#cn-undo').onclick = undo; el.querySelector('#cn-redo').onclick = redo;
     el.querySelector('#cn-ai').onclick = e => aiMenu(e.currentTarget, false);
@@ -12512,18 +12544,18 @@ function renderCarnetLib(q){
   const l = sortBy(all.filter(c => q ? (c.name.toLowerCase().includes(q) || (cnText.get(c.id)?.t || '').includes(q)) : (folderOf(c.folder) ? c.folder : null) === libFolder), c => ({ t: c.name, u: c.updated, c: c.created, z: sz(c), w: c.pages || 1 }));
   const pname = k => (carnet.PAPERS.find(p => p[0] === k) || [, ''])[1];
   libBody.innerHTML = `${q ? '' : isPdf ? `<div class="lib-actions">
-      <button class="lib-act" data-cn="newpdf"><span class="lib-ico">${ICO(IC.newtab)}</span><span>Nouveau PDF…<small>pages blanches à remplir</small></span></button>
-      <button class="lib-act" data-cn="pdf"><span class="lib-ico">${ICO(IC.open)}</span><span>Ouvrir depuis Fichiers…<small>un PDF à lire et annoter</small></span></button>
-      <button class="lib-act" data-scan="pdf"><span class="lib-ico">${ICO('M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10')}</span><span>Scanner…<small>photos de pages → PDF à annoter</small></span></button>
+      <button class="lib-act" data-cn="newpdf"><span class="lib-ico">${ICO(IC.newtab)}</span><span>Nouveau PDF<small>pages blanches à remplir</small></span></button>
+      <button class="lib-act" data-cn="pdf"><span class="lib-ico">${ICO(IC.open)}</span><span>Ouvrir depuis Fichiers<small>un PDF à lire et annoter</small></span></button>
+      <button class="lib-act" data-scan="pdf"><span class="lib-ico">${ICO('M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10')}</span><span>Scanner<small>photos de pages → PDF à annoter</small></span></button>
       <button class="lib-act" data-a="folder"><span class="lib-ico">${ICO(IC.folder)}</span><span>Nouveau dossier<small>pour ranger tes fichiers</small></span></button></div>` : `<div class="lib-actions">
-      <button class="lib-act" data-cn="new"><span class="lib-ico">${ICO(IC.newtab)}</span><span>Nouveau carnet…<small>pages, page infinie ou tableau blanc</small></span></button>
-      <button class="lib-act" data-cn="pdfc"><span class="lib-ico">${ICO(IC.open)}</span><span>Ouvrir depuis Fichiers…<small>un PDF à écrire dessus, comme un carnet</small></span></button>
-      <button class="lib-act" data-scan="carnet"><span class="lib-ico">${ICO('M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10')}</span><span>Scanner…<small>photos de pages → carnet à annoter</small></span></button>
+      <button class="lib-act" data-cn="new"><span class="lib-ico">${ICO(IC.newtab)}</span><span>Nouveau carnet<small>page, infini ou tableau</small></span></button>
+      <button class="lib-act" data-cn="pdfc"><span class="lib-ico">${ICO(IC.open)}</span><span>Ouvrir depuis Fichiers<small>un PDF à écrire dessus, comme un carnet</small></span></button>
+      <button class="lib-act" data-scan="carnet"><span class="lib-ico">${ICO('M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10')}</span><span>Scanner<small>photos de pages → carnet à annoter</small></span></button>
       <button class="lib-act" data-a="folder"><span class="lib-ico">${ICO(IC.folder)}</span><span>Nouveau dossier<small>pour ranger tes fichiers</small></span></button></div>`}
     ${libTools()}
     ${kindFolders(q, fid => cnList().filter(c => (c.kind === 'pdf') === isPdf && (c.folder || null) === fid).length)}
     ${l.length || !q ? `<h3>${q ? 'Résultats' : isPdf ? 'PDF' : 'Carnets'}</h3>` : ''}
-    <div class="cn-libgrid">${l.map(c => `<div class="cn-card${c.id === store.get(isPdf ? 'plume-cn-last-pdf' : 'plume-cn-last-cn') ? ' on' : ''}" data-cid="${esc(c.id)}"><button class="cn-card-open" data-copen="${esc(c.id)}"><span class="cn-cover"><img alt="" data-thumb="${esc(c.id)}"></span><b>${esc(c.name)}</b><span>${c.pages || 1} page${(c.pages || 1) > 1 ? 's' : ''} · ${prefs.libSort === 'size' ? fmtSize(sz(c)) : isPdf ? 'PDF' : c.mode === 'board' ? 'tableau blanc' : c.mode === 'infini' ? 'page infinie' : c.mode === 'long' ? 'page longue' : esc(pname(c.paper))} · ${esc(libDate(c.updated))}</span></button><button class="lib-more" data-cmore="${esc(c.id)}" aria-label="Actions">${DOTS}</button></div>`).join('') || `<p class="lib-empty">${q ? 'Aucun carnet trouvé.' : libFolder ? (isPdf ? 'Aucun PDF dans ce dossier.' : 'Aucun carnet dans ce dossier.') : isPdf ? 'Aucun PDF pour l\'instant. Ouvre un PDF pour le lire et l\'annoter au stylet.' : 'Aucun carnet pour l\'instant. Crée-en un pour écrire au Pencil.'}</p>`}</div>`;
+    <div class="cn-libgrid">${l.map(c => `<div class="cn-card${c.id === store.get(isPdf ? 'plume-cn-last-pdf' : 'plume-cn-last-cn') ? ' on' : ''}" data-cid="${esc(c.id)}"><button class="cn-card-open" data-copen="${esc(c.id)}"><span class="cn-cover"><img alt="" data-thumb="${esc(c.id)}"></span><b>${esc(c.name)}</b><span>${c.pages || 1} page${(c.pages || 1) > 1 ? 's' : ''} · ${prefs.libSort === 'size' ? fmtSize(sz(c)) : isPdf ? 'PDF' : c.mode === 'board' ? 'tableau' : c.mode === 'infini' ? 'infini' : c.mode === 'long' ? 'page longue' : esc(pname(c.paper))} · ${esc(libDate(c.updated))}</span></button><button class="lib-more" data-cmore="${esc(c.id)}" aria-label="Actions">${DOTS}</button></div>`).join('') || `<p class="lib-empty">${q ? 'Aucun carnet trouvé.' : libFolder ? (isPdf ? 'Aucun PDF dans ce dossier.' : 'Aucun carnet dans ce dossier.') : isPdf ? 'Aucun PDF pour l\'instant. Ouvre un PDF pour le lire et l\'annoter au stylet.' : 'Aucun carnet pour l\'instant. Crée-en un pour écrire au Pencil.'}</p>`}</div>`;
   libBody.querySelectorAll('[data-thumb]').forEach(im => carnet.thumbOf(im.dataset.thumb).then(u => { if (u) im.src = u; else im.remove(); }));
 }
 libBody.addEventListener('click', e => {
@@ -12743,7 +12775,7 @@ const studio = (() => {
       if (base !== PYO_CDN) {
         pyPatch(self, base, PYO_CDN);
         try { const r = await fetch(base + 'pyodide-lock.json', { cache: 'force-cache' }); if (!r.ok) throw new Error('absent'); importScripts(base + 'pyodide.js'); }
-        catch (e) { base = PYO_CDN; post('info', 'Copie locale de Python introuvable : essai depuis jsdelivr…'); importScripts(PYO_CDN + 'pyodide.js'); }
+        catch (e) { base = PYO_CDN; post('info', 'Copie locale de Python introuvable : essai depuis jsdelivr'); importScripts(PYO_CDN + 'pyodide.js'); }
       } else importScripts(PYO_CDN + 'pyodide.js');
       const p = await loadPyodide({ indexURL: base, env: { MPLBACKEND: 'Agg' } });
       try { p.runPython("import os, warnings\nos.environ['MPLBACKEND']='Agg'\nwarnings.filterwarnings('ignore', message='.*non-GUI backend.*')\nwarnings.filterwarnings('ignore', message='.*FigureCanvasAgg is non-interactive.*')"); } catch (e) {}
@@ -12846,7 +12878,7 @@ const studio = (() => {
       <button class="mi" data-c="bugs">Trouver les erreurs<span class="hint">bogues, cas limites, complexité</span></button>
       ${errs ? '<button class="mi" data-c="fix">Corriger l\'erreur de la console<span class="hint">le code est remplacé, ⌘Z pour revenir</span></button>' : '<button class="mi" data-c="fix">Corriger le code<span class="hint">le code est remplacé, ⌘Z pour revenir</span></button>'}
       <button class="mi" data-c="comment">Ajouter des commentaires</button>
-      <button class="mi" data-c="ask">Poser une question…</button>`, p => p.onclick = e => {
+      <button class="mi" data-c="ask">Poser une question</button>`, p => p.onclick = e => {
       const k = e.target.closest('[data-c]')?.dataset.c; if (!k) return; closePop();
       if (k === 'ask') { askBox(btn, 'Ta question sur le code', 'Pourquoi cette boucle ne s\'arrête pas ?', q => runCodeAI('ask', btn, q)); return; }
       runCodeAI(k, btn);
@@ -12864,7 +12896,7 @@ const studio = (() => {
       comment: 'Ajoute des commentaires utiles et brefs, en français, à ce code, sans rien changer d\'autre. Réponds UNIQUEMENT avec le code complet commenté, sans explication et sans balises ```.',
       ask: 'Réponds à cette question sur le code, en français, en Markdown, brièvement : ' + q
     };
-    const st = el.querySelector('.st-state'), prev = st.textContent; st.textContent = 'Claude réfléchit…';
+    const st = el.querySelector('.st-state'), prev = st.textContent; st.textContent = 'Claude réfléchit';
     // On retient le fichier et l'endroit avant d'attendre Claude : rien n'est remplacé ailleurs.
     const fid = curId, gen = cm.changeGeneration(), mk = some ? cm.markText(cm.getCursor('from'), cm.getCursor('to'), { inclusiveLeft: true, inclusiveRight: true }) : null;
     try {
@@ -12889,10 +12921,10 @@ const studio = (() => {
     const seg = (k, cur, o) => `<div class="chips" data-ck="${k}">${o.map(([v, n]) => `<button class="mi" data-v="${v}" aria-checked="${String(v) === String(cur)}">${n}</button>`).join('')}</div>`;
     openPop(btn, `${window.plumeCommonUI ? plumeCommonUI('code') : ''}<div class="mh">Édition</div>
       ${CMDS.slice(0, 7).map(([c, n, k]) => `<button class="mi" data-cmd="${c}">${n}<span class="hint">${k}</span></button>`).join('')}
-      <button class="mi" data-more="1">Autres commandes…<span class="hint">indenter, trier, majuscules</span></button>
+      <button class="mi" data-more="1">Autres commandes<span class="hint">indenter, trier, majuscules</span></button>
       <div class="hr"></div>
       <button class="mi" data-cmd="replace">Remplacer<span class="hint">⌥⌘ F</span></button>
-      <button class="mi" data-cmd="jumpToLine">Aller à la ligne…<span class="hint">⌘ L / Ctrl G</span></button>
+      <button class="mi" data-cmd="jumpToLine">Aller à la ligne<span class="hint">⌘ L / Ctrl G</span></button>
       <button class="mi" data-cmd="foldAll">Replier tout</button>
       <button class="mi" data-cmd="unfoldAll">Déplier tout</button>
       <div class="mh">Affichage</div>
@@ -12991,7 +13023,7 @@ const studio = (() => {
   const outImg = src => { if (sink) return sink('(une figure : ouvre-la dans l\'espace Code pour la voir)', 'st-info');
     const o = el.querySelector('.st-out'), im = document.createElement('img'); im.className = 'st-fig'; im.src = src; im.alt = 'Figure'; im.style.cssText = 'display:block;max-width:100%;margin:8px 0;border-radius:10px;background:#fff'; o.append(im); im.onload = () => { o.scrollTop = o.scrollHeight; }; };
   const fmt = v => { if (typeof v === 'string') return v; try { return JSON.stringify(v, null, v && typeof v === 'object' && JSON.stringify(v).length > 60 ? 2 : 0) ?? String(v); } catch(e) { return String(v); } };
-  const setRun = on => { running = on; el.querySelector('#st-run').hidden = on; el.querySelector('#st-stop').hidden = !on; el.querySelector('.st-state').textContent = on ? 'En cours…' : ''; };
+  const setRun = on => { running = on; el.querySelector('#st-run').hidden = on; el.querySelector('#st-stop').hidden = !on; el.querySelector('.st-state').textContent = on ? 'En cours' : ''; };
   // --- Python ---
   // Python complet (Pyodide) d'abord ; s'il ne peut pas se charger ici (réseau du visualiseur, iPhone/iPad),
   // un Python léger (Brython, sans téléchargement bloqué) prend le relais, et les fois suivantes démarre tout de suite.
@@ -13003,8 +13035,8 @@ const studio = (() => {
   const setEngine = v => { liteNow = v === 'lite'; };
   function loadPyFull(){
     if (pyP) return pyP;
-    out('Chargement de Python… (la toute première fois : environ 14 Mo, ensuite immédiat)', 'st-info');
-    const viaCDN = () => { out('Copie locale de Python introuvable : essai depuis jsdelivr…', 'st-info'); return loadScript(PYO_CDN + 'pyodide.js').then(() => loadPyodide({ indexURL: PYO_CDN })); };
+    out('Chargement de Python (la toute première fois : environ 14 Mo, ensuite immédiat)', 'st-info');
+    const viaCDN = () => { out('Copie locale de Python introuvable : essai depuis jsdelivr', 'st-info'); return loadScript(PYO_CDN + 'pyodide.js').then(() => loadPyodide({ indexURL: PYO_CDN })); };
     const local = PYO === PYO_CDN ? viaCDN() : fetch(PYO + 'pyodide-lock.json', { cache: 'force-cache' }).then(r => { if (!r.ok) throw new Error('absent'); return loadScript(PYO + 'pyodide.js'); }).then(() => loadPyodide({ indexURL: PYO, env: { MPLBACKEND: 'Agg' } }), () => viaCDN());
     const load = local.then(p => {
       py = p; try { py.runPython("import os, warnings\nos.environ['MPLBACKEND']='Agg'\nwarnings.filterwarnings('ignore', message='.*non-GUI backend.*')\nwarnings.filterwarnings('ignore', message='.*FigureCanvasAgg is non-interactive.*')"); } catch(e) {}
@@ -13013,7 +13045,7 @@ const studio = (() => {
       out('Python ' + py.version + ' prêt.', 'st-info'); return py;
     });
     const limit = new Promise((_, rej) => setTimeout(() => rej(new Error('rien reçu en 90 secondes')), 90000));
-    const t0 = Date.now(), iv = setInterval(() => out(`Python complet se charge toujours… ${Math.round((Date.now() - t0) / 1000)} s`, 'st-info'), 15000);
+    const t0 = Date.now(), iv = setInterval(() => out(`Python complet se charge toujours ${Math.round((Date.now() - t0) / 1000)} s`, 'st-info'), 15000);
     return pyP = Promise.race([load, limit]).finally(() => clearInterval(iv)).catch(e => { pyP = null; throw e; });
   }
   function loadBry(){
@@ -13049,9 +13081,9 @@ if 'matplotlib.pyplot' in sys.modules:
     if (pyWReady) return pyWReady;
     const src = pyPatch.toString() + '\n(' + pyWorkerMain.toString() + ')(' + JSON.stringify(PYO) + ',' + JSON.stringify(PYO_CDN) + ',' + JSON.stringify(PY_FIG) + ');';
     try { pyW = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); } catch(e) { pyWBroken = true; return Promise.reject(e); }
-    out('Chargement de Python… (la toute première fois : environ 14 Mo, ensuite immédiat)', 'st-info');
+    out('Chargement de Python (la toute première fois : environ 14 Mo, ensuite immédiat)', 'st-info');
     const w = pyW, t0 = Date.now();
-    const iv = setInterval(() => out(`Python complet se charge toujours… ${Math.round((Date.now() - t0) / 1000)} s`, 'st-info'), 15000);
+    const iv = setInterval(() => out(`Python complet se charge toujours ${Math.round((Date.now() - t0) / 1000)} s`, 'st-info'), 15000);
     pyWReady = new Promise((res, rej) => {
       const lim = setTimeout(() => rej(new Error('rien reçu en 90 secondes')), 90000);
       const end = () => { clearTimeout(lim); clearInterval(iv); };
@@ -13229,9 +13261,9 @@ if 'matplotlib.pyplot' in sys.modules:
     openPop(btn, `<div class="mh">Fichiers de code</div>
       ${l.slice(0, 30).map(f => `<button class="mi" data-open="${esc(f.id)}" aria-checked="${f.id === curId}">${esc(f.name)}<span class="hint">${esc(LANGS[f.lang]?.name || '')}</span></button>`).join('') || '<div class="mi" style="color:var(--ui)">Aucun fichier</div>'}
       <div class="hr"></div>
-      <button class="mi" data-a="new">Nouveau fichier…${ICO(IC.newtab)}</button>
-      <button class="mi" data-a="open">Ouvrir depuis l'ordinateur…${ICO(IC.open)}</button>
-      ${curId ? `<button class="mi" data-a="rename">Renommer…</button>
+      <button class="mi" data-a="new">Nouveau fichier${ICO(IC.newtab)}</button>
+      <button class="mi" data-a="open">Ouvrir depuis l'ordinateur${ICO(IC.open)}</button>
+      ${curId ? `<button class="mi" data-a="rename">Renommer</button>
       <div class="hr"></div>
       <button class="mi" data-a="raw">Enregistrer le fichier (.${LANGS[lang()].ext})${ICO(IC.share)}</button>
       <button class="mi" data-a="pdf">Exporter en PDF<span class="hint">numéros de ligne, couleurs</span>${ICO(IC.pdf)}</button>
@@ -13287,8 +13319,8 @@ if 'matplotlib.pyplot' in sys.modules:
     el = document.createElement('div'); el.id = 'studio'; el.hidden = true;
     el.innerHTML = `
       <div class="st-bar">
-        <span class="tb-group st-grp"><button class="tb st-ico" id="st-lib" title="Tous les fichiers (bibliothèque)" aria-label="Bibliothèque"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></button><button class="tb st-ico" id="st-ol" title="Plan du code : fonctions, classes, parties" aria-label="Plan du code" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M5.8 8.5h1.6M5.8 11.5h1.6M5.8 14.5h1.6"/></svg></button></span>
-        <div class="st-scroll"><span class="tb-group st-grp"><button class="tb st-ico" id="st-undo" title="Annuler (⌘Z)" aria-label="Annuler">${phi('arrow-counter-clockwise')}</button><button class="tb st-ico" id="st-redo" title="Rétablir (⇧⌘Z)" aria-label="Rétablir">${phi('arrow-clockwise')}</button></span><span class="tb-group st-grp"><button class="tb sel tb-labelled" id="st-file" title="Fichiers de code"><span class="lbl"></span><svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg></button><button class="tb sel tb-labelled" id="st-lang" title="Langage"><span class="lbl"></span><svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg></button></span>
+        <span class="tb-group st-grp"><button class="tb st-ico" id="st-lib" title="Tous les fichiers (bibliothèque)" aria-label="Bibliothèque"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></button></span>
+        <div class="st-scroll"><span class="tb-group st-grp"><button class="tb st-ico" id="st-undo" title="Annuler (⌘Z)" aria-label="Annuler">${phi('arrow-counter-clockwise')}</button><button class="tb st-ico" id="st-redo" title="Rétablir (⇧⌘Z)" aria-label="Rétablir">${phi('arrow-clockwise')}</button></span><span class="tb-group st-grp"><button class="tb st-ico" id="st-ol" title="Plan du code : fonctions, classes, parties" aria-label="Plan du code" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M5.8 8.5h1.6M5.8 11.5h1.6M5.8 14.5h1.6"/></svg></button></span><span class="tb-group st-grp"><button class="tb sel tb-labelled" id="st-file" title="Fichiers de code"><span class="lbl"></span><svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg></button><button class="tb sel tb-labelled" id="st-lang" title="Langage"><span class="lbl"></span><svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg></button></span>
         <span class="tb-group st-grp"><button class="tb st-ico" id="st-run" title="Lancer (Ctrl+Entrée)" aria-label="Lancer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg></button><button class="tb st-ico" id="st-stop" title="Arrêter" aria-label="Arrêter" hidden><svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none"/></svg></button></span>
         <span class="st-state"></span>
         <span class="tb-group st-grp"><button class="tb st-ico" id="st-clear" title="Vider la console" aria-label="Vider la console"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg></button><button class="tb st-ico" id="st-todoc" title="En faire un document Plume" aria-label="En faire un document Plume" hidden><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4.5 4.5v12.5H7zM14 3.5V8h4.5M10 13h6M10 16.5h6"/></svg></button><button class="tb st-ico" id="st-export" title="Partager ou exporter : fichier, PDF, page web" aria-label="Partager"><svg class="ph" viewBox="0 0 24 24"><path d="M12.53 2.22a.75.75 0 0 0-1.06 0L6.22 7.47a.75.75 0 0 0 1.06 1.06l3.97-3.97v10.69a.75.75 0 0 0 1.5 0V4.56l3.97 3.97a.75.75 0 1 0 1.06-1.06zM3.75 11c.41 0 .75.34.75.75v6c0 .97.78 1.75 1.75 1.75h11.5c.97 0 1.75-.78 1.75-1.75v-6a.75.75 0 0 1 1.5 0v6c0 1.8-1.46 3.25-3.25 3.25H6.25A3.25 3.25 0 0 1 3 17.75v-6c0-.41.34-.75.75-.75"/></svg></button></span>
@@ -13296,7 +13328,7 @@ if 'matplotlib.pyplot' in sys.modules:
         <span class="tb-group st-grp"><button class="tb st-ico" id="st-close" title="Revenir au texte (Échap)" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>
       </div></div>
       <div class="st-main">
-        <div class="st-edw"><div class="st-ed"><div class="st-loading">Chargement de l'éditeur…</div></div><nav class="st-side" hidden><div class="st-side-h">Plan</div><div class="st-side-b"></div></nav></div>
+        <div class="st-edw"><div class="st-ed"><div class="st-loading">Chargement de l'éditeur</div></div><nav class="st-side" hidden><div class="st-side-h">Plan</div><div class="st-side-b"></div></nav></div>
         <div class="st-split" title="Glisser pour redimensionner"></div>
         <div class="st-con">
           <div class="st-con-h"><span class="st-con-t">Console</span></div>
@@ -13359,6 +13391,7 @@ if 'matplotlib.pyplot' in sys.modules:
       if (cm) { cm.refresh(); cm.focus(); return; }
       const host = el.querySelector('.st-ed'); host.innerHTML = '';
       cm = CodeMirror(host, {
+        phrases: { 'Search:': 'Rechercher :', '(Use /re/ syntax for regexp search)': '', 'Replace:': 'Remplacer :', 'Replace all:': 'Tout remplacer :', 'With:': 'Par :', 'Replace?': 'Remplacer ?', 'Yes': 'Oui', 'No': 'Non', 'All': 'Tout', 'Stop': 'Arrêter', 'Jump to line:': 'Aller à la ligne :', '(Use line:column or scroll% syntax)': '' },
         value: '', mode: null, inputStyle: 'textarea', lineNumbers: true, tabSize: cp.tab, indentUnit: cp.tab, lineWrapping: !!cp.wrap,
         autoCloseBrackets: cp.brackets, matchBrackets: true, styleActiveLine: true, viewportMargin: 50,
         keyMap: 'sublime', foldGutter: true, gutters: ['CodeMirror-linenumbers', 'CodeMirror-foldgutter'],
@@ -13398,7 +13431,7 @@ window.plumeStudio = studio;
 document.addEventListener('scroll', e => { const t = e.target; if (t && t.classList && t.classList.contains('st-scroll')) { t.classList.toggle('more-l', t.scrollLeft > 2); t.classList.toggle('more-r', t.scrollLeft < t.scrollWidth - t.clientWidth - 2); } }, true);
 setInterval(() => document.querySelectorAll('#studio .st-scroll').forEach(t => { if (!t.offsetParent) return; const r = t.scrollLeft < t.scrollWidth - t.clientWidth - 2; if (t.classList.contains('more-r') !== r) t.classList.toggle('more-r', r); }), 700);
 $('#studio-btn')?.addEventListener('click', e => { const btn = e.currentTarget;
-  openPop(btn, `<div class="mh">Code</div><button class="mi" data-cd="cell">Cellule à exécuter<span class="hint">Python, JavaScript… le résultat s'affiche dessous</span></button><button class="mi" data-cd="block">Bloc de code<span class="hint">du code à montrer, sans l'exécuter</span></button><div class="hr"></div><button class="mi" data-cd="studio">Ouvrir l'espace Code</button>`, p => p.onclick = ev => { const k = ev.target.closest('[data-cd]')?.dataset.cd; if (!k) return; closePop();
+  openPop(btn, `<div class="mh">Code</div><button class="mi" data-cd="cell">Cellule à exécuter<span class="hint">Python, JavaScript ; le résultat s'affiche dessous</span></button><button class="mi" data-cd="block">Bloc de code<span class="hint">du code à montrer, sans l'exécuter</span></button><div class="hr"></div><button class="mi" data-cd="studio">Ouvrir l'espace Code</button>`, p => p.onclick = ev => { const k = ev.target.closest('[data-cd]')?.dataset.cd; if (!k) return; closePop();
     if (k === 'cell') { window.insertCodeCell ? insertCodeCell() : studio.open(); } else if (k === 'block') insertCodeBlock(); else studio.open(); }); });
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.key === '`' || e.code === 'Backquote')) { e.preventDefault(); studio.toggle(); } });
 
@@ -13514,7 +13547,7 @@ const plumeTools = (() => {
       <div class="st-today"><div class="st-goal" style="--p:${pct}"><b>${pct}%</b></div><div><b>${t.w}</b> mots sur ${P.goal}<br><b>${t.f}</b> min de concentration · <b>${t.p}</b> pomodoro${t.p > 1 ? 's' : ''}<br>Série : <b>${streak()}</b> jour${streak() > 1 ? 's' : ''} d'écriture</div></div>
       <div class="mh">7 derniers jours</div>
       <div class="st-week">${days.map(([d, s]) => `<div class="st-day" title="${s.w} mots, ${s.f} min"><i style="height:${Math.max(2, Math.round(s.w / max * 64))}px" class="${s.w >= P.goal ? 'ok' : ''}"></i><span>${J[d.getDay()]}</span></div>`).join('')}</div>
-      <button class="mi" data-go="pomo">Minuteur Pomodoro…</button>`, p => p.onclick = e => { if (e.target.closest('[data-go]')) { closePop(); pomoMenu(btn || docBtn()); } });
+      <button class="mi" data-go="pomo">Minuteur Pomodoro</button>`, p => p.onclick = e => { if (e.target.closest('[data-go]')) { closePop(); pomoMenu(btn || docBtn()); } });
   }
 
   /* ===== Dictée (micro de claude.ai) ===== */
@@ -13524,7 +13557,7 @@ const plumeTools = (() => {
     document.documentElement.classList.add('has-dictation');
     d.onState(({ state, reason }) => { dState = state; document.documentElement.classList.toggle('dictating', state !== 'idle'); $('#dict-btn')?.setAttribute('aria-pressed', state !== 'idle');
       if (state === 'idle') { if (dPill) dPill.hidden = true; if (reason === 'not_granted') toast("Micro refusé : la dictée reste désactivée pour Plume."); else if (reason === 'unavailable') document.documentElement.classList.remove('has-dictation'); else if (reason === 'upstream_error' || reason === 'rate_limited') toast('La dictée s’est interrompue. Réessaie.'); } });
-    d.onPartial(({ text }) => { if (!dPill) return; dPill.hidden = false; dPill.querySelector('span').textContent = text || 'J’écoute…'; });
+    d.onPartial(({ text }) => { if (!dPill) return; dPill.hidden = false; dPill.querySelector('span').textContent = text || 'J’écoute'; });
     d.onFinal(({ text }) => insertDictated(text));
   }, () => {});
   function insertDictated(text){
@@ -13541,8 +13574,8 @@ const plumeTools = (() => {
     if (dState !== 'idle') { dict.stop().catch(() => {}); return; }
     const s = getSelection(); dRange = s.rangeCount && editor.contains(s.anchorNode) ? s.getRangeAt(0).cloneRange() : null;
     const p = dict.start({ language: 'fr-FR' });           // appelé tout de suite, depuis le clic ou la touche
-    if (!dPill) { dPill = el('div', 'dict-pill lg-glass', '<i></i><span>J’écoute…</span><button aria-label="Arrêter la dictée">Terminer</button>'); document.body.append(dPill); dPill.querySelector('button').onclick = () => dict.stop().catch(() => {}); }
-    dPill.hidden = false; dPill.querySelector('span').textContent = 'J’écoute…';
+    if (!dPill) { dPill = el('div', 'dict-pill lg-glass', '<i></i><span>J’écoute</span><button aria-label="Arrêter la dictée">Terminer</button>'); document.body.append(dPill); dPill.querySelector('button').onclick = () => dict.stop().catch(() => {}); }
+    dPill.hidden = false; dPill.querySelector('span').textContent = 'J’écoute';
     p.catch(e => { if (dPill) dPill.hidden = true; if (e && e.code === 'not_granted') toast('Micro refusé : autorise-le dans les permissions de l’artefact.'); else if (e && e.code === 'no_gesture') toast('Clique sur le micro pour dicter.'); else if (e && e.code !== 'stopped' && e.code !== 'dismissed') toast('Dictée indisponible pour le moment.'); });
   }
 
@@ -13570,7 +13603,7 @@ const plumeTools = (() => {
       const u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; if (v) u.voice = v; u.rate = +(store.get('plume-tts-rate') || 1);
       u.onend = next; u.onerror = next; speechSynthesis.speak(u);
     };
-    next(); toast('Lecture… (Échap ou la même commande pour arrêter)');
+    next(); toast('Lecture (Échap ou la même commande pour arrêter)');
   }
   addEventListener('keydown', e => { if (e.key === 'Escape' && reading) stopReading(); });
 
@@ -13611,7 +13644,7 @@ const plumeTools = (() => {
       <div class="ak-help">Dans Anki : Fichier › Importer, puis choisis le fichier. Le paquet porte le nom du document.</div>`, p => p.onclick = async e => {
       const b = e.target.closest('[data-ak]'); if (!b) return;
       if (b.dataset.ak === 'cloze') { closePop(); deliver([ankiFile(cards)]); return; }
-      b.disabled = true; b.firstChild.textContent = 'Claude prépare les cartes…';
+      b.disabled = true; b.firstChild.textContent = 'Claude prépare les cartes';
       try {
         const prompt = `Tu prépares des cartes Anki en français pour un étudiant. Pour chaque passage surligné ci-dessous (avec sa phrase), écris UNE question précise et sa réponse courte, fidèles au texte. Réponds uniquement en JSON : [{"q":"…","a":"…"}], dans le même ordre.\n\n` + cards.map((c, i) => `${i + 1}. Surligné : « ${c.parts.join(' / ')} » — Phrase : « ${c.sent} » — Partie : ${c.tag}`).join('\n');
         const { text } = await sampleFn(prompt, { modelTier: 'default' });
@@ -13686,9 +13719,9 @@ const plumeTools = (() => {
 
   /* ===== Palette de commandes ===== */
   const CMDS = () => [
-    ['Demander à Claude…', 'Écrire, reformuler, continuer', () => openClaude('write'), 'M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z', !window.plumeNoAI],
+    ['Demander à Claude', 'Écrire, reformuler, continuer', () => openClaude('write'), 'M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z', !window.plumeNoAI],
     ['Nouveau document', '', () => { backToDoc(); newDoc(); }, 'M12 5v14M5 12h14'],
-    ['Nouveau depuis un modèle…', 'Dissertation, lettre, compte rendu de TP, notes', () => tplMenu(docBtn()), 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5'],
+    ['Nouveau depuis un modèle', 'Dissertation, lettre, compte rendu de TP, notes', () => tplMenu(docBtn()), 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5'],
     ...Object.entries(TPL).map(([k, [n]]) => ['Modèle : ' + n, 'Nouveau document', () => useTemplate(k), 'M5 4h14v16H5zM8 8h8M8 12h5']),
     ['Bibliothèque', 'Documents, codes et carnets', () => showLibraryOf(shownSection()), 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
     ['Nouveau carnet', 'Écrire au stylet', () => plumeCarnet.newMenu ? plumeCarnet.newMenu(docBtn()) : plumeCarnet.open(), 'M4 20l4-1 11-11-3-3L5 16z'],
@@ -13722,7 +13755,7 @@ const plumeTools = (() => {
     if (pal) { closePalette(); return; }
     const s = getSelection(); palSaved = s.rangeCount && editor.contains(s.anchorNode) ? s.getRangeAt(0).cloneRange() : null;
     closePop();
-    pal = el('div', 'kp-ov'); pal.innerHTML = `<div class="kp lg-glass" role="dialog" aria-label="Palette de commandes"><div class="kp-in">${ICO('M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8')}<input type="text" placeholder="Commande, document, titre…" spellcheck="false" autocomplete="off"><kbd>esc</kbd></div><div class="kp-list" role="listbox"></div></div>`;
+    pal = el('div', 'kp-ov'); pal.innerHTML = `<div class="kp lg-glass" role="dialog" aria-label="Palette de commandes"><div class="kp-in">${ICO('M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8')}<input type="text" placeholder="Commande, document, titre" spellcheck="false" autocomplete="off"><kbd>esc</kbd></div><div class="kp-list" role="listbox"></div></div>`;
     document.body.append(pal);
     const input = pal.querySelector('input'), list = pal.querySelector('.kp-list');
     let items = [], sel = 0;
@@ -14011,7 +14044,7 @@ const plumeSync = (() => {
   }
 
   // ---------- état, visible dans le menu Apparence ----------
-  const LABELS = { off: 'Désactivée ici (ouvre Plume dans Claude, connecté à ton compte)', sync: 'Envoi en cours…', wait: 'En attente, nouvel essai dans un instant', ok: 'À jour sur tous tes appareils', error: 'Erreur', start: 'Connexion…' };
+  const LABELS = { off: 'Désactivée ici (ouvre Plume dans Claude, connecté à ton compte)', sync: 'Envoi en cours', wait: 'En attente, nouvel essai dans un instant', ok: 'À jour sur tous tes appareils', error: 'Erreur', start: 'Connexion' };
   function setState(s){ state = s; document.documentElement.dataset.sync = s; const h = [...document.querySelectorAll('.mh')].find(x => x.textContent.trim() === 'Synchronisation'), el = h && h.nextElementSibling; if (el && el.classList.contains('look-sync')) el.textContent = label(); }
   const label = () => LABELS[state] + (state === 'error' && lastErr ? ' : ' + lastErr : '');
   function stop(){ try { unsub && unsub(); } catch(e) {} unsub = null; db = null; setState('off'); }
