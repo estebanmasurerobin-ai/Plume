@@ -2302,7 +2302,7 @@ html.carnet-on .pop,html.carnet-on .toast,html.carnet-on #toast{z-index:120!impo
 /* menus du carnet */
 .cn-papers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 12px 10px;max-width:330px}
 .cn-paper{border:0;background:none;padding:4px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font:500 12px var(--ui-font);color:var(--fg)}
-.cn-paper img{width:66px;height:auto;border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.cn-paper img{width:68px;height:64px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .cn-paper[aria-checked="true"] img{box-shadow:0 0 0 2.5px var(--accent),0 1px 4px rgba(0,0,0,.18)}
 .cn-paper[aria-checked="true"]{color:var(--accent)}
 .cn-swatches{display:flex;flex-wrap:wrap;gap:9px;padding:6px 14px 10px;max-width:300px}
@@ -11684,7 +11684,10 @@ const carnet = (() => {
   }
 
   // ---------- papier ----------
-  function paperPreview(type, pc){ const c = document.createElement('canvas'), s = .16; c.width = Math.round(A4.w * s * 2); c.height = Math.round(A4.h * s * 2); const ctx = c.getContext('2d'); ctx.scale(s * 2, s * 2); const saveCur = cur; cur = cur || {}; drawPaper(ctx, { paper: type, pc, items: [] }, A4.w, A4.h); cur = saveCur; return c.toDataURL(); }
+  // le haut de la page, assez grand pour reconnaître le papier, lignes renforcées
+  function paperPreview(type, pc){ const c = document.createElement('canvas'), s = .27, W = 68, H = 64, k = 3; c.width = W * k; c.height = H * k; const ctx = c.getContext('2d'); ctx.save(); ctx.scale(s * k, s * k); const saveCur = cur; cur = cur || {}; drawPaper(ctx, { paper: type, pc, items: [] }, A4.w, A4.h); cur = saveCur; ctx.restore();
+    const d = ctx.getImageData(1, 1, 1, 1).data; ctx.globalCompositeOperation = d[0] + d[1] + d[2] < 380 ? 'screen' : 'multiply'; if (d[0] + d[1] + d[2] > 700 || d[0] + d[1] + d[2] < 60) for (let i = 0; i < 2; i++) ctx.drawImage(c, 0, 0);
+    ctx.globalCompositeOperation = 'source-over'; ctx.lineWidth = k; ctx.strokeStyle = 'rgba(128,128,128,.55)'; ctx.strokeRect(k / 2, k / 2, W * k - k, H * k - k); return c.toDataURL(); }
   function paperHTML(type, pc){
     return `<div class="cn-papers">${PAPERS.map(([k, n]) => `<button class="cn-paper" data-paper="${k}" aria-checked="${k === type}"><img alt="" src="${paperPreview(k, pc)}"><span>${n}</span></button>`).join('')}</div>
       <div class="mh">Couleur du papier</div><div class="cn-swatches">${PCOLORS.map(([c, n]) => `<button class="cn-sw${c === 'auto' ? ' cn-sw-auto' : ''}" data-pc="${c}" title="${n}" aria-label="${n}" aria-checked="${c === (pc || '#ffffff')}" style="--c:${c === 'auto' ? '#fff' : c}"></button>`).join('')}</div>`;
