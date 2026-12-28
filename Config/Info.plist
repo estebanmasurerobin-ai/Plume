@@ -16,6 +16,8 @@
 	<!-- Widgets : conteneur partagé avec l'extension (PLUME_APP_GROUP, réglé dans le projet) -->
 	<key>PlumeAppGroup</key>
 	<string>$(PLUME_APP_GROUP)</string>
+	<key>PlumeKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)fr.plume.ecriture.partage</string>
 	<!-- Widgets : un toucher ouvre plumeapp://ouvrir?k=…&id=… (le fichier précis) -->
 	<key>CFBundleURLTypes</key>
 	<array>

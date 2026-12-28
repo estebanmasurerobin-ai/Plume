@@ -68,13 +68,12 @@ final class WidgetLink {
             return PlumeFile(id: id, kind: kind, name: (f["name"] as? String) ?? "Sans titre",
                              t: (f["t"] as? NSNumber)?.doubleValue ?? 0, folder: f["folder"] as? String)
         }
-        guard let url = PlumeShared.filesURL,
-              let data = try? JSONEncoder().encode(PlumeSnapshot(files: files, at: Date().timeIntervalSince1970 * 1000)) else { return }
+        guard let data = try? JSONEncoder().encode(PlumeSnapshot(files: files, at: Date().timeIntervalSince1970 * 1000)) else { return }
         // même liste qu'avant (date d'écriture mise à part) : rien à faire
         let key = try? JSONEncoder().encode(files)
         if key == lastFiles { return }
         lastFiles = key
-        DispatchQueue.global(qos: .utility).async { try? data.write(to: url, options: .atomic) }
+        DispatchQueue.global(qos: .utility).async { PlumeShared.save(data) }
         // les widgets ont un budget de mises à jour : on regroupe les changements rapprochés
         reloadWork?.cancel()
         let work = DispatchWorkItem { WidgetCenter.shared.reloadAllTimelines() }

@@ -1,4 +1,5 @@
 import Foundation
+import Security
 import SwiftUI
 
 /// Ce que l'app et ses widgets se partagent (fichier compilé dans les deux).
@@ -25,9 +26,52 @@ enum PlumeShared {
     static let newKind = "PlumeNew"
 
     static func load() -> PlumeSnapshot {
-        guard let url = filesURL, let data = try? Data(contentsOf: url),
-              let snap = try? JSONDecoder().decode(PlumeSnapshot.self, from: data) else { return PlumeSnapshot(files: [], at: 0) }
+        let data = filesURL.flatMap { try? Data(contentsOf: $0) } ?? Keychain.read()
+        guard let data, let snap = try? JSONDecoder().decode(PlumeSnapshot.self, from: data) else { return PlumeSnapshot(files: [], at: 0) }
         return snap
+    }
+
+    /// Écrit la liste pour les widgets : dans le conteneur partagé s'il existe (Mac), sinon dans le trousseau partagé
+    /// de l'équipe (iPhone/iPad : un compte Apple gratuit ne peut pas créer de groupe d'apps en dehors de Xcode,
+    /// alors que le trousseau « <équipe>.… » est permis d'office).
+    static func save(_ data: Data) {
+        if let url = filesURL { try? data.write(to: url, options: .atomic) } else { Keychain.write(data) }
+    }
+
+    /// Trousseau partagé entre l'app et ses widgets (groupe « <équipe>.fr.plume.ecriture.partage », Info.plist PlumeKeychainGroup)
+    enum Keychain {
+        static var group: String? {
+            guard let g = Bundle.main.object(forInfoDictionaryKey: "PlumeKeychainGroup") as? String,
+                  !g.isEmpty, !g.contains("$("), !g.hasPrefix(".") else { return nil }
+            return g
+        }
+
+        private static func query() -> [String: Any]? {
+            guard let group else { return nil }
+            return [kSecClass as String: kSecClassGenericPassword,
+                    kSecAttrService as String: "fr.plume.ecriture.widgets",
+                    kSecAttrAccount as String: "fichiers-recents",
+                    kSecAttrAccessGroup as String: group,
+                    kSecUseDataProtectionKeychain as String: true]
+        }
+
+        static func read() -> Data? {
+            guard var q = query() else { return nil }
+            q[kSecReturnData as String] = true
+            q[kSecMatchLimit as String] = kSecMatchLimitOne
+            var out: CFTypeRef?
+            return SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess ? out as? Data : nil
+        }
+
+        static func write(_ data: Data) {
+            guard let q = query() else { return }
+            // lisible par le widget même téléphone verrouillé (après le premier déverrouillage)
+            let attrs: [String: Any] = [kSecValueData as String: data,
+                                        kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock]
+            if SecItemUpdate(q as CFDictionary, attrs as CFDictionary) == errSecItemNotFound {
+                SecItemAdd(q.merging(attrs) { $1 } as CFDictionary, nil)
+            }
+        }
     }
 }
 

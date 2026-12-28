@@ -38,9 +38,9 @@ clic droit sur le bureau › Modifier les widgets) :
 - **Nouveau** : un nouveau carnet (Page, Infini ou Tableau), document, code ou PDF en un toucher.
   Sur iPhone/iPad, aussi en rond sur l'écran verrouillé.
 
-L'app et les widgets partagent un « groupe d'apps » (marche avec un compte Apple gratuit) :
-`group.<équipe>.fr.plume.ecriture` sur iPhone/iPad, `<équipe>.fr.plume.ecriture` sur Mac. Si Xcode signale un souci de
-signature pour **PlumeWidgets**, choisir la même équipe que pour Plume dans Signing & Capabilities (cible PlumeWidgets).
+L'app et les widgets partagent la liste des fichiers récents sans rien à régler, avec un compte Apple gratuit :
+sur iPhone/iPad par le trousseau de l'équipe (`<équipe>.fr.plume.ecriture.partage`), sur Mac par le groupe d'apps
+`<équipe>.fr.plume.ecriture`.
 
 ## Ce que l'app ajoute à la page
 

@@ -2,10 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Widgets : dossier partagé avec l'extension (marche avec un compte Apple gratuit) -->
-	<key>com.apple.security.application-groups</key>
+	<!-- Widgets : liste des fichiers récents partagée par le trousseau de l'équipe (permis avec un compte gratuit,
+	     sans groupe d'apps à créer dans Xcode) -->
+	<key>keychain-access-groups</key>
 	<array>
-		<string>$(PLUME_APP_GROUP)</string>
+		<string>$(AppIdentifierPrefix)fr.plume.ecriture.partage</string>
 	</array>
 </dict>
 </plist>
