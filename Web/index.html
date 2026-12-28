@@ -4229,7 +4229,8 @@ function patchEditor(html){
 }
 function histHTML(){
   const c = editor.cloneNode(true); resolveSuggestions(c); stripPg(c);
-  c.querySelectorAll('.is-cur,.cur-in,.on,.flash,.new,.fold-hidden').forEach(e => { e.classList.remove('is-cur','cur-in','on','flash','new','fold-hidden'); if (!e.classList.length) e.removeAttribute('class'); });
+  c.querySelectorAll('.is-cur,.cur-in,.on,.flash,.new,.fold-hidden').forEach(e => { e.classList.remove('is-cur','cur-in','on','flash','new','fold-hidden'); });
+  c.querySelectorAll('[class=""]').forEach(e => e.removeAttribute('class'));   // sinon une classe vidée compte comme une modification
   return c.innerHTML;
 }
 function histSnap(){
@@ -7582,10 +7583,12 @@ function goToBlock(el){
     if (+m[1] < lvl) { if (p.dataset.fold === '1') delete p.dataset.fold; lvl = +m[1]; }
   }
   refold();
-  const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); editor.focus({ preventScroll: true }); setRange(r);
+  // Au doigt, aller à un titre fait défiler, sans ouvrir le clavier ni déplacer le curseur.
+  const read = matchMedia('(pointer: coarse)').matches && document.activeElement !== editor;
+  if (!read) { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); editor.focus({ preventScroll: true }); setRange(r); }
   const y = el.getBoundingClientRect().top + scrollY - innerHeight * .35;
   twScrollUntil = Date.now() + 600; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-  markCurrent(); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 900);
+  if (!read) markCurrent(); el.classList.add('flash'); setTimeout(() => { el.classList.remove('flash'); if (!el.classList.length) el.removeAttribute('class'); }, 900);
 }
 let sideT = 0;
 editor.addEventListener('input', () => { clearTimeout(sideT); sideT = setTimeout(renderOutline, 350); });
