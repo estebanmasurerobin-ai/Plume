@@ -2661,7 +2661,7 @@ svg.lu{fill:none!important;stroke:currentColor!important;stroke-width:1.75!impor
 
 /* Code : pas de défilement latéral dans le vide */
 #studio .CodeMirror-scroll{overscroll-behavior-x:none}
-@media (pointer:coarse){ #studio .CodeMirror-scroll{overflow-x:hidden!important;touch-action:pan-y pinch-zoom} #studio .CodeMirror-hscrollbar{display:none!important} }
+@media (pointer:coarse){ #studio .CodeMirror-scroll{overflow-x:hidden!important;touch-action:pan-y} #studio .CodeMirror-hscrollbar{display:none!important} }
 
 /* Recherche du code : barre de recherche CodeMirror en verre, lisible au doigt */
 #studio .CodeMirror-dialog{padding:8px 12px!important;font:15px var(--ui-font)!important;background:color-mix(in srgb,var(--bg) 86%,transparent)!important;-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);border-bottom:.5px solid var(--glass-line,rgba(0,0,0,.1))!important;color:var(--fg)}
@@ -10704,22 +10704,24 @@ editor.addEventListener('keydown', e => {
 
   // Pincer à deux doigts (ou pincer sur le trackpad) : la taille du texte change, pas la page.
   const zoomTo = z => { if (document.documentElement.matches('.carnet-on,.studio-on') || document.getElementById('library')?.hidden === false) return; setZoom(z); clearTimeout(zoomTo.t); zoomTo.t = setTimeout(() => store.set('plume-zoom', String(docZoom)), 250); const v = $('#w-range'); if (v) { v.value = Math.round(docZoom * 100); const t = $('#w-val'); if (t) t.textContent = v.value + ' %'; } clearTimeout(zoomTo.tt); zoomTo.tt = setTimeout(() => toast(`Taille du texte : ${Math.round(docZoom * 100)} %`), 120); };
-  let g0 = 1;
-  document.addEventListener('gesturestart', e => { e.preventDefault(); g0 = docZoom; }, { passive: false });
-  document.addEventListener('gesturechange', e => { e.preventDefault(); zoomTo(Math.round(g0 * e.scale * 20) / 20); }, { passive: false });
+  // Seulement si le geste part du texte : jamais depuis une barre, un menu, un panneau ou la bibliothèque.
+  const onText = (e, el) => { el = el || e.at || e.target; return pop.hidden && !!(el && el.closest && el.closest('main.page')); };
+  let g0 = 1, gOn = false;
+  document.addEventListener('gesturestart', e => { e.preventDefault(); gOn = onText(e); g0 = docZoom; }, { passive: false });
+  document.addEventListener('gesturechange', e => { e.preventDefault(); if (gOn) zoomTo(Math.round(g0 * e.scale * 20) / 20); }, { passive: false });
   document.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
   // Repli (navigateurs sans « gesture ») : deux doigts sur l'écran.
   let pinch = null;
   const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-  document.addEventListener('touchstart', e => { if (e.touches.length === 2) pinch = { d: dist(e.touches), z: docZoom }; }, { passive: true });
+  document.addEventListener('touchstart', e => { if (e.touches.length === 2) pinch = !onText(e, e.touches[0].target) || !onText(e, e.touches[1].target) ? { off: 1 } : { d: dist(e.touches), z: docZoom }; }, { passive: true });
   document.addEventListener('touchmove', e => {
     if (e.touches.length !== 2 || !pinch) return;
-    e.preventDefault(); if (typeof GestureEvent !== 'undefined') return; // Safari : déjà géré ci-dessus
+    e.preventDefault(); if (pinch.off || typeof GestureEvent !== 'undefined') return; // Safari : déjà géré ci-dessus
     zoomTo(Math.round(pinch.z * dist(e.touches) / pinch.d * 20) / 20);
   }, { passive: false });
   document.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; }, { passive: true });
   // Ctrl + molette (pincement du trackpad sur Mac et iPad) : idem.
-  addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); zoomTo(Math.round(docZoom * Math.exp(-e.deltaY * .01) * 20) / 20); }, { passive: false });
+  addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); if (onText(e)) zoomTo(Math.round(docZoom * Math.exp(-e.deltaY * .01) * 20) / 20); }, { passive: false });
 }
 
 // Réglettes : petit rebond du bouton rond quand on le lâche.

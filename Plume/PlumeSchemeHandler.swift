@@ -49,7 +49,7 @@ final class PlumeSchemeHandler: NSObject, WKURLSchemeHandler {
         guard var html = String(data: data, encoding: .utf8) else { return data }
         let old = "width=device-width,initial-scale=1\""
         if let r = html.range(of: old), !html[r.lowerBound...].prefix(200).contains("viewport-fit") {
-            html.replaceSubrange(r, with: "width=device-width,initial-scale=1,viewport-fit=cover\"")
+            html.replaceSubrange(r, with: "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover\"")   // l'interface ne zoome jamais (pincer, toucher deux fois, champ de texte) ; carnets et PDF ont leur propre zoom
         }
         // Marge du haut réglable par l'app : sur Mac, la place des boutons de la fenêtre (--app-sat).
         if let re = try? NSRegularExpression(pattern: "env\\(safe-area-inset-top(\\s*,\\s*0(px)?)?\\)") {
