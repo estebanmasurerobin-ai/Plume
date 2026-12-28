@@ -8,21 +8,56 @@
 
 /* Begin PBXBuildFile section */
 		A1B2C3D4E5F6A7B8C9D00001 /* Web in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6A7B8C9D00006 /* Web */; };
+		A1B2C3D4E5F6A7B8C9D10001 /* PlumeWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6A7B8C9D10002 /* PlumeWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A1B2C3D4E5F6A7B8C9D10007 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1B2C3D4E5F6A7B8C9D00011 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1B2C3D4E5F6A7B8C9D10008;
+			remoteInfo = PlumeWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A1B2C3D4E5F6A7B8C9D10005 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A1B2C3D4E5F6A7B8C9D10001 /* PlumeWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		A1B2C3D4E5F6A7B8C9D00006 /* Web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Web; sourceTree = "<group>"; };
 		A1B2C3D4E5F6A7B8C9D00007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A1B2C3D4E5F6A7B8C9D00008 /* Plume.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Plume.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B2C3D4E5F6A7B8C9D00014 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
+		A1B2C3D4E5F6A7B8C9D10002 /* PlumeWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PlumeWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A1B2C3D4E5F6A7B8C9D00012 /* Plume */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Plume; sourceTree = "<group>"; };
+		A1B2C3D4E5F6A7B8C9D10003 /* PlumeWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; path = PlumeWidgets; sourceTree = "<group>"; };
+		A1B2C3D4E5F6A7B8C9D10004 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		A1B2C3D4E5F6A7B8C9D0000F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B2C3D4E5F6A7B8C9D10011 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -36,6 +71,8 @@
 			isa = PBXGroup;
 			children = (
 				A1B2C3D4E5F6A7B8C9D00012 /* Plume */,
+				A1B2C3D4E5F6A7B8C9D10003 /* PlumeWidgets */,
+				A1B2C3D4E5F6A7B8C9D10004 /* Shared */,
 				A1B2C3D4E5F6A7B8C9D00006 /* Web */,
 				A1B2C3D4E5F6A7B8C9D0000A /* Config */,
 				A1B2C3D4E5F6A7B8C9D0000B /* Products */,
@@ -55,6 +92,7 @@
 			isa = PBXGroup;
 			children = (
 				A1B2C3D4E5F6A7B8C9D00008 /* Plume.app */,
+				A1B2C3D4E5F6A7B8C9D10002 /* PlumeWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -69,13 +107,16 @@
 				A1B2C3D4E5F6A7B8C9D0000E /* Sources */,
 				A1B2C3D4E5F6A7B8C9D0000F /* Frameworks */,
 				A1B2C3D4E5F6A7B8C9D00010 /* Resources */,
+				A1B2C3D4E5F6A7B8C9D10005 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A1B2C3D4E5F6A7B8C9D10006 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A1B2C3D4E5F6A7B8C9D00012 /* Plume */,
+				A1B2C3D4E5F6A7B8C9D10004 /* Shared */,
 			);
 			name = Plume;
 			packageProductDependencies = (
@@ -83,6 +124,29 @@
 			productName = Plume;
 			productReference = A1B2C3D4E5F6A7B8C9D00008 /* Plume.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A1B2C3D4E5F6A7B8C9D10008 /* PlumeWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1B2C3D4E5F6A7B8C9D10009 /* Build configuration list for PBXNativeTarget "PlumeWidgets" */;
+			buildPhases = (
+				A1B2C3D4E5F6A7B8C9D10010 /* Sources */,
+				A1B2C3D4E5F6A7B8C9D10011 /* Frameworks */,
+				A1B2C3D4E5F6A7B8C9D10012 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A1B2C3D4E5F6A7B8C9D10003 /* PlumeWidgets */,
+				A1B2C3D4E5F6A7B8C9D10004 /* Shared */,
+			);
+			name = PlumeWidgets;
+			packageProductDependencies = (
+			);
+			productName = PlumeWidgets;
+			productReference = A1B2C3D4E5F6A7B8C9D10002 /* PlumeWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -96,6 +160,19 @@
 				TargetAttributes = {
 					A1B2C3D4E5F6A7B8C9D00013 = {
 						CreatedOnToolsVersion = 26.0;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.Mac = {
+								enabled = 1;
+							};
+						};
+					};
+					A1B2C3D4E5F6A7B8C9D10008 = {
+						CreatedOnToolsVersion = 26.0;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.Mac = {
+								enabled = 1;
+							};
+						};
 					};
 				};
 			};
@@ -115,6 +192,7 @@
 			projectRoot = "";
 			targets = (
 				A1B2C3D4E5F6A7B8C9D00013 /* Plume */,
+				A1B2C3D4E5F6A7B8C9D10008 /* PlumeWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -128,6 +206,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1B2C3D4E5F6A7B8C9D10012 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -138,12 +223,29 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1B2C3D4E5F6A7B8C9D10010 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A1B2C3D4E5F6A7B8C9D10006 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1B2C3D4E5F6A7B8C9D10008 /* PlumeWidgets */;
+			targetProxy = A1B2C3D4E5F6A7B8C9D10007 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A1B2C3D4E5F6A7B8C9D00002 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				PLUME_APP_GROUP = "";
+				"PLUME_APP_GROUP[sdk=macosx*]" = "$(DEVELOPMENT_TEAM).fr.plume.ecriture";
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -175,6 +277,8 @@
 		A1B2C3D4E5F6A7B8C9D00003 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				PLUME_APP_GROUP = "";
+				"PLUME_APP_GROUP[sdk=macosx*]" = "$(DEVELOPMENT_TEAM).fr.plume.ecriture";
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -201,6 +305,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "Config/Plume-ios.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "Config/Plume-ios.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Config/Plume-mac.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				ENABLE_APP_SANDBOX = YES;
@@ -244,6 +350,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "Config/Plume-ios.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "Config/Plume-ios.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Config/Plume-mac.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				ENABLE_APP_SANDBOX = YES;
@@ -281,6 +389,78 @@
 			};
 			name = Release;
 		};
+		A1B2C3D4E5F6A7B8C9D10013 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A1B2C3D4E5F6A7B8C9D00014 /* Version.xcconfig */;
+			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "Config/PlumeWidgets-ios.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "Config/PlumeWidgets-ios.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Config/PlumeWidgets-mac.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/PlumeWidgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Plume;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = fr.plume.ecriture.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A1B2C3D4E5F6A7B8C9D10014 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A1B2C3D4E5F6A7B8C9D00014 /* Version.xcconfig */;
+			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "Config/PlumeWidgets-ios.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "Config/PlumeWidgets-ios.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Config/PlumeWidgets-mac.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/PlumeWidgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Plume;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = fr.plume.ecriture.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -298,6 +478,15 @@
 			buildConfigurations = (
 				A1B2C3D4E5F6A7B8C9D00004 /* Debug */,
 				A1B2C3D4E5F6A7B8C9D00005 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1B2C3D4E5F6A7B8C9D10009 /* Build configuration list for PBXNativeTarget "PlumeWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1B2C3D4E5F6A7B8C9D10013 /* Debug */,
+				A1B2C3D4E5F6A7B8C9D10014 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

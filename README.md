@@ -26,6 +26,22 @@ Avec un compte Apple gratuit, l'app installée sur l'iPhone/iPad s'arrête au bo
 rebranche et refais ▶︎ (tes documents restent). Avec le programme Apple Developer (99 €/an),
 elle dure un an et peut s'installer sans câble via TestFlight.
 
+## Widgets (iPhone, iPad, Mac)
+
+Trois widgets, ajoutés comme ceux des autres apps (appui long sur l'écran d'accueil › « + », ou sur Mac :
+clic droit sur le bureau › Modifier les widgets) :
+
+- **Récents** : les derniers fichiers ouverts (toutes sections, ou une seule : appui long › Modifier le widget).
+  Un toucher ouvre ce fichier précis ; ▲ ▼ montrent les suivants. Un widget ne peut pas défiler au doigt
+  (Apple n'y permet que des boutons et des liens), d'où les flèches.
+- **Plume** : les quatre sections (PDF, Documents, Code, Carnets) ; un toucher ouvre la section, « + » crée un fichier.
+- **Nouveau** : un nouveau carnet (Page, Infini ou Tableau), document, code ou PDF en un toucher.
+  Sur iPhone/iPad, aussi en rond sur l'écran verrouillé.
+
+L'app et les widgets partagent la liste des fichiers récents sans rien à régler, avec un compte Apple gratuit :
+sur iPhone/iPad par le trousseau de l'équipe (`<équipe>.fr.plume.ecriture.partage`), sur Mac par le groupe d'apps
+`<équipe>.fr.plume.ecriture`.
+
 ## Ce que l'app ajoute à la page
 
 | Fonction | Comment |
@@ -46,6 +62,7 @@ puis on relance ▶︎ dans Xcode.
 
 ## Versions
 
+- **1.17** (28 déc. 2026) — Widgets sur iPhone, iPad et Mac. « Récents » : les derniers fichiers ouverts, toutes sections ou une seule ; un toucher ouvre ce fichier précis, même app fermée, dans la même fenêtre sur Mac ; ▲ ▼ montrent les suivants (un widget ne défile pas au doigt). « Plume » : les quatre sections, un toucher pour les ouvrir, « + » pour créer. « Nouveau » : un carnet Page, Infini ou Tableau, un document, un code ou un PDF en un toucher (aussi sur l'écran verrouillé de l'iPhone et de l'iPad).
 - **1.16.2** (28 déc. 2026) — L’interface ne zoome plus jamais : ni en pinçant une barre, un menu, un panneau ou la bibliothèque, ni en touchant deux fois, ni en écrivant dans un champ. Le zoom reste là où il sert : pages des carnets et des PDF, tableau blanc, et taille du texte en pinçant le texte d’un document.
 - **1.16.1** (28 déc. 2026) — Couvertures en cuir, avec coutures et élastique, une couleur par section ; dans Réglages, « Style des couvertures » permet de choisir Cuir ou Coloré. Menu Vignette : les échantillons montrent enfin les vraies couvertures (Cuir et Rayures étaient vides). Bibliothèque : les « ⋯ » des fichiers et des dossiers sont plus gros et se touchent facilement (46 × 48 points), dans les quatre sections. Plan d’un document : au doigt, aller à un titre n’ouvre plus le clavier et n’active plus Annuler.
 - **1.16** (28 déc. 2026) — Barre latérale collée au bord de l’écran, sur toute la hauteur ; un nom de fichier trop long y finit par « … ». Vignettes : Aperçu, Titre ou Couverture dans les quatre sections (dans Code, l’aperçu montre les premières lignes du fichier). Les quatre sections se ressemblent partout : un fichier supprimé (PDF, code, carnet) va dans « Supprimés récemment » et peut être récupéré, Dupliquer et Enregistrer dans Fichiers existent partout, la vue liste montre les dossiers en lignes et une petite vignette pour chaque fichier, les panneaux Plan et Pages ont la même forme et sont collés au bord, et sur iPhone les barres d’outils ont la même hauteur avec ✦ et ⋯ à droite. Corrigé : « Tout » sélectionner ne prend plus les fichiers d’une rubrique repliée sans les montrer ; un lien [[…]] vers un titre au début identique ouvrait le mauvais document ; un nom donné à la main pouvait changer ; un document pouvait rester bloqué après un toucher sur le plan ; liseré clair dans les coins arrondis des couvertures ; noms des documents coupés à 32 lettres.
