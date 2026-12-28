@@ -69,6 +69,8 @@ final class EdgeToEdgeView: UIView {
         if let w = window { f = convert(w.bounds, from: w) }
         f.size.height = max(0, f.size.height - keyboardOverlap)
         if webView.frame != f { webView.frame = f }
+        // La fenêtre elle-même ne zoome jamais : seuls les carnets, les PDF et le texte ont un zoom, géré par la page.
+        webView.scrollView.pinchGestureRecognizer?.isEnabled = false
     }
 
     override func didMoveToWindow() {
