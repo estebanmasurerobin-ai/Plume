@@ -26,6 +26,22 @@ Avec un compte Apple gratuit, l'app installée sur l'iPhone/iPad s'arrête au bo
 rebranche et refais ▶︎ (tes documents restent). Avec le programme Apple Developer (99 €/an),
 elle dure un an et peut s'installer sans câble via TestFlight.
 
+## Widgets (iPhone, iPad, Mac)
+
+Trois widgets, ajoutés comme ceux des autres apps (appui long sur l'écran d'accueil › « + », ou sur Mac :
+clic droit sur le bureau › Modifier les widgets) :
+
+- **Récents** : les derniers fichiers ouverts (toutes sections, ou une seule : appui long › Modifier le widget).
+  Un toucher ouvre ce fichier précis ; ▲ ▼ montrent les suivants. Un widget ne peut pas défiler au doigt
+  (Apple n'y permet que des boutons et des liens), d'où les flèches.
+- **Plume** : les quatre sections (PDF, Documents, Code, Carnets) ; un toucher ouvre la section, « + » crée un fichier.
+- **Nouveau** : un nouveau carnet (page, infini ou tableau blanc), document, code ou PDF en un toucher.
+  Sur iPhone/iPad, aussi en rond sur l'écran verrouillé.
+
+L'app et les widgets partagent un « groupe d'apps » (marche avec un compte Apple gratuit) :
+`group.fr.plume.ecriture` sur iPhone/iPad, `<équipe>.fr.plume.ecriture` sur Mac. Si Xcode signale un souci de
+signature pour **PlumeWidgets**, choisir la même équipe que pour Plume dans Signing & Capabilities (cible PlumeWidgets).
+
 ## Ce que l'app ajoute à la page
 
 | Fonction | Comment |
