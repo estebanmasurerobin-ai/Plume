@@ -1,0 +1,66 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project t/T.xcodeproj -scheme T -destination id=343DA99A-2BE9-4B14-ABDE-71E313ACE11F -derivedDataPath dt CODE_SIGNING_ALLOWED=NO test-without-building "-only-testing:U/U/testReglages"
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:343DA99A-2BE9-4B14-ABDE-71E313ACE11F, OS:26.2, name:iPad mini (A17 Pro) }
+{ platform:iOS Simulator, arch:x86_64, id:343DA99A-2BE9-4B14-ABDE-71E313ACE11F, OS:26.2, name:iPad mini (A17 Pro) }
+2026-12-29 01:40:19.819288+0000 U-Runner[11759:38944] [Default] Running tests...
+2026-12-29 01:40:19.969786+0000 U-Runner[11759:38944] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+2026-12-29 01:40:19.984310+0000 U-Runner[11759:39191] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-29 01:40:20.028342+0000 U-Runner[11759:39192] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-29 01:40:28.388.
+Test Suite 'U.xctest' started at 2026-12-29 01:40:28.389.
+Test Suite 'U' started at 2026-12-29 01:40:28.390.
+Test Case '-[U.U testReglages]' started.
+    t =     0.00s Start Test at 2026-12-29 01:40:28.391
+    t =     0.20s Set Up
+    t =     0.23s Open fr.plume.ecriture
+    t =     0.23s     Launch fr.plume.ecriture
+    t =     2.98s         Setting up automation session
+    t =     3.04s         Wait for fr.plume.ecriture to idle
+    t =    19.86s Tap "Réglages" Button
+    t =    19.87s     Wait for fr.plume.ecriture to idle
+    t =    19.90s     Find the "Réglages" Button
+    t =    22.03s         Find the "Réglages" Button (retry 1)
+    t =    23.53s         Find the "Réglages" Button (retry 2)
+    t =    23.56s Requesting snapshot of accessibility hierarchy for app with pid 11916
+<unknown>:0: error: -[U.U testReglages] : Failed to tap "Réglages" Button: No matches found for first query match sequence: `Descendants matching type WebView` -> `Descendants matching type Button` -> `Elements matching predicate '"Réglages" IN identifiers'`, given input App element pid: 11916
+Possibly caused by runtime issues:
+Automation type mismatch: computed Other from legacy attributes vs WebView from modern attribute. Input attributes and values: {
+    "XC_kAXXCAttributeAutomationType" = 58;
+    "XC_kAXXCAttributeElementBaseType" = UIView;
+    "XC_kAXXCAttributeElementType" = WKWebView;
+    "XC_kAXXCAttributeTraits" = 146028888064;
+}
+Automation type mismatch: computed Other from legacy attributes vs WebView from modern attribute. Input attributes and values: {
+    "XC_kAXXCAttributeAutomationType" = 58;
+    "XC_kAXXCAttributeElementBaseType" = UIView;
+    "XC_kAXXCAttributeElementType" = WKContentView;
+    "XC_kAXXCAttributeTraits" = 146028888064;
+}
+See test report attachments for more detail.
+    t =    23.78s Tear Down
+Test Case '-[U.U testReglages]' failed (26.523 seconds).
+Test Suite 'U' failed at 2026-12-29 01:40:54.915.
+	 Executed 1 test, with 1 failure (0 unexpected) in 26.523 (26.525) seconds
+Test Suite 'U.xctest' failed at 2026-12-29 01:40:54.915.
+	 Executed 1 test, with 1 failure (0 unexpected) in 26.523 (26.526) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 01:40:54.916.
+	 Executed 1 test, with 1 failure (0 unexpected) in 26.523 (26.528) seconds
+2026-12-29 01:42:02.380 xcodebuild[10163:34830] [MT] IDETestOperationsObserverDebug: 118.202 elapsed -- Testing started completed.
+2026-12-29 01:42:02.381 xcodebuild[10163:34830] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 01:42:02.381 xcodebuild[10163:34830] [MT] IDETestOperationsObserverDebug: 118.202 sec, +118.202 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Plume/Plume/dt/Logs/Test/Test-T-2026.12.29_01-39-55-+0000.xcresult
+
+Failing tests:
+	U.testReglages()
+
+** TEST EXECUTE FAILED **
+
+Testing started

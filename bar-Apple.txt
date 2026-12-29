@@ -1,0 +1,10 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-29 01:42:08.649 Df log[15209:0] [com.apple.log:] log run noninteractively, parent: 2447 (launchd_sim), args: 'log' 'show' '--last' '4m' '--style' 'compact' '--predicate' 'eventMessage contains
+2026-12-29 01:42:51.847 Df Plume[17130:d186] (Foundation) PLUME-BAR Host {{0, 0}, {482, 62}}
+2026-12-29 01:42:51.848 Df Plume[17130:d186] (Foundation) PLUME-BAR   UITabBar {{0, 0}, {482, 72}}
+2026-12-29 01:42:51.848 Df Plume[17130:d186] (Foundation) PLUME-BAR     _UITabBarPlatterView {{73, 0}, {336, 62}}
+2026-12-29 01:42:51.848 Df Plume[17130:d186] (Foundation) PLUME-BAR       SelectedContentView {{0, 0}, {336, 62}}
+2026-12-29 01:42:51.848 Df Plume[17130:d186] (Foundation) PLUME-BAR       _UILiquidLensView {{82, 4}, {94, 54}}
+2026-12-29 01:42:51.848 Df Plume[17130:d186] (Foundation) PLUME-BAR       ContentView {{0, 0}, {336, 62}}
+2026-12-29 01:42:51.849 Df Plume[17130:d186] (Foundation) PLUME-BAR       DestOutView {{0, 0}, {94, 54}}
+2026-12-29 01:44:34.485 Df log[21391:0] [com.apple.log:] log run noninteractively, parent: 2447 (launchd_sim), args: 'log' 'show' '--last' '4m' '--style' 'compact' '--predicate' 'eventMessage contains

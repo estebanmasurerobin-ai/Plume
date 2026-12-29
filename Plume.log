@@ -1,0 +1,379 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project t/T.xcodeproj -scheme T -destination id=343DA99A-2BE9-4B14-ABDE-71E313ACE11F -derivedDataPath dt CODE_SIGNING_ALLOWED=NO test-without-building "-only-testing:U/U/testPlume"
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:343DA99A-2BE9-4B14-ABDE-71E313ACE11F, OS:26.2, name:iPad mini (A17 Pro) }
+{ platform:iOS Simulator, arch:x86_64, id:343DA99A-2BE9-4B14-ABDE-71E313ACE11F, OS:26.2, name:iPad mini (A17 Pro) }
+2026-12-29 01:45:30.226230+0000 U-Runner[23145:69649] [Default] Running tests...
+2026-12-29 01:45:30.495718+0000 U-Runner[23145:69649] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-29 01:45:32.789.
+Test Suite 'U.xctest' started at 2026-12-29 01:45:32.790.
+Test Suite 'U' started at 2026-12-29 01:45:32.790.
+Test Case '-[U.U testPlume]' started.
+    t =     0.00s Start Test at 2026-12-29 01:45:32.793
+    t =     0.21s Set Up
+    t =     0.22s Open fr.plume.ecriture
+    t =     0.22s     Launch fr.plume.ecriture
+    t =     0.22s         Terminate fr.plume.ecriture:17130
+    t =     4.44s         Setting up automation session
+    t =     6.11s         Wait for fr.plume.ecriture to idle
+    t =    22.77s Find the Window (First Match)
+    t =    22.88s Checking existence of `"Afficher la barre latérale" Button`
+    t =    23.18s Tap "Afficher la barre latérale" Button
+    t =    23.19s     Wait for fr.plume.ecriture to idle
+    t =    23.19s     Find the "Afficher la barre latérale" Button
+    t =    23.22s     Check for interrupting elements affecting "sidebar.left" Button
+    t =    23.31s         Wait for com.apple.springboard to idle
+    t =    23.42s     Synthesize event
+    t =    23.82s     Wait for fr.plume.ecriture to idle
+    t =    25.85s Checking existence of `Button (First Match)`
+    t =    25.91s Tap Button (First Match)
+    t =    25.91s     Wait for fr.plume.ecriture to idle
+    t =    25.92s     Find the Button (First Match)
+    t =    25.95s     Check for interrupting elements affecting "PDF PDF" Button
+    t =    26.00s         Wait for com.apple.springboard to idle
+    t =    26.07s     Synthesize event
+    t =    26.40s     Wait for fr.plume.ecriture to idle
+    t =    29.48s Checking existence of `Button (First Match)`
+    t =    29.54s Tap Button (First Match)
+    t =    29.54s     Wait for fr.plume.ecriture to idle
+    t =    29.55s     Find the Button (First Match)
+    t =    29.59s     Check for interrupting elements affecting "Code" Button
+    t =    29.65s         Wait for com.apple.springboard to idle
+    t =    29.68s     Synthesize event
+    t =    30.11s     Wait for fr.plume.ecriture to idle
+    t =    32.12s Checking existence of `Button (First Match)`
+    t =    32.20s Tap Button (First Match)
+    t =    32.20s     Wait for fr.plume.ecriture to idle
+    t =    32.21s     Find the Button (First Match)
+    t =    32.26s     Check for interrupting elements affecting "Carnets" Button
+    t =    32.32s         Wait for com.apple.springboard to idle
+    t =    32.36s     Synthesize event
+    t =    32.70s     Wait for fr.plume.ecriture to idle
+    t =    34.74s Checking existence of `Button (First Match)`
+    t =    34.80s Tap Button (First Match)
+    t =    34.80s     Wait for fr.plume.ecriture to idle
+    t =    34.80s     Find the Button (First Match)
+    t =    34.86s     Check for interrupting elements affecting "Documents 1" Button
+    t =    34.93s         Wait for com.apple.springboard to idle
+    t =    34.98s     Synthesize event
+    t =    35.31s     Wait for fr.plume.ecriture to idle
+    t =    37.35s Tap "Masquer la barre latérale" Button
+    t =    37.35s     Wait for fr.plume.ecriture to idle
+    t =    37.36s     Find the "Masquer la barre latérale" Button
+    t =    37.44s     Check for interrupting elements affecting "Masquer la barre latérale" Button
+    t =    37.49s         Wait for com.apple.springboard to idle
+    t =    37.55s     Synthesize event
+    t =    37.85s     Wait for fr.plume.ecriture to idle
+    t =    39.86s Checking existence of `"Afficher la barre latérale" Button`
+PLUME-DEBUT plume
+    t =    39.93s Find the "section-docs" Any
+    t =    39.97s Find the "section-docs" Any
+    t =    40.02s Press Application 'fr.plume.ecriture'[0.00, 0.00] -> (315.8, 61.2) for 1.2 seconds, then drag to Application 'fr.plume.ecriture'[0.00, 0.00] -> (364.0, 61.2) with velocity of 60.00 pixels per second, and then hold for 1.6 seconds 
+    t =    40.02s     Wait for fr.plume.ecriture to idle
+    t =    40.02s     Find the Application 'fr.plume.ecriture'
+    t =    40.07s     Check for interrupting elements affecting "Plume" Application
+    t =    40.13s         Wait for com.apple.springboard to idle
+    t =    40.19s     Synthesize event
+    t =    40.19s         Find the Application 'fr.plume.ecriture'
+    t =    40.22s         Find the Application 'fr.plume.ecriture'
+    t =    40.25s         Find the Application 'fr.plume.ecriture'
+    t =    40.29s         Find the Application 'fr.plume.ecriture'
+    t =    40.33s         Find the Application 'fr.plume.ecriture'
+    t =    44.23s     Wait for fr.plume.ecriture to idle
+    t =    45.26s Find the "section-docs" Any
+    t =    45.31s Find the "section-code" Any
+    t =    45.36s Press Application 'fr.plume.ecriture'[0.00, 0.00] -> (315.8, 61.2) for 0.6 seconds, then drag to Application 'fr.plume.ecriture'[0.00, 0.00] -> (433.5, 61.2) with velocity of 60.00 pixels per second, and then hold for 1.6 seconds 
+    t =    45.36s     Wait for fr.plume.ecriture to idle
+    t =    45.36s     Find the Application 'fr.plume.ecriture'
+    t =    45.39s     Check for interrupting elements affecting "Plume" Application
+    t =    45.43s         Wait for com.apple.springboard to idle
+    t =    45.48s     Synthesize event
+    t =    45.49s         Find the Application 'fr.plume.ecriture'
+    t =    45.50s         Find the Application 'fr.plume.ecriture'
+    t =    45.52s         Find the Application 'fr.plume.ecriture'
+    t =    45.54s         Find the Application 'fr.plume.ecriture'
+    t =    45.56s         Find the Application 'fr.plume.ecriture'
+    t =    49.98s     Wait for fr.plume.ecriture to idle
+    t =    52.04s Find the "section-carnets" Any
+    t =    52.10s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (514.5, 61.2)
+    t =    52.10s     Wait for fr.plume.ecriture to idle
+    t =    52.10s     Find the Application 'fr.plume.ecriture'
+    t =    52.15s     Check for interrupting elements affecting "Plume" Application
+    t =    52.19s         Wait for com.apple.springboard to idle
+    t =    52.28s     Synthesize event
+    t =    52.29s         Find the Application 'fr.plume.ecriture'
+    t =    52.33s         Find the Application 'fr.plume.ecriture'
+    t =    52.36s         Find the Application 'fr.plume.ecriture'
+    t =    52.69s     Wait for fr.plume.ecriture to idle
+    t =    54.75s Find the "section-pdf" Any
+    t =    54.83s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (213.5, 61.2)
+    t =    54.83s     Wait for fr.plume.ecriture to idle
+    t =    54.85s     Find the Application 'fr.plume.ecriture'
+    t =    54.92s     Check for interrupting elements affecting "Plume" Application
+    t =    55.02s         Wait for com.apple.springboard to idle
+    t =    55.12s     Synthesize event
+    t =    55.14s         Find the Application 'fr.plume.ecriture'
+    t =    55.21s         Find the Application 'fr.plume.ecriture'
+    t =    55.29s         Find the Application 'fr.plume.ecriture'
+    t =    55.69s     Wait for fr.plume.ecriture to idle
+    t =    55.73s Find the "section-code" Any
+    t =    55.91s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (422.5, 61.2)
+    t =    55.91s     Wait for fr.plume.ecriture to idle
+    t =    55.93s     Find the Application 'fr.plume.ecriture'
+    t =    56.79s     Check for interrupting elements affecting "Plume" Application
+    t =    57.52s         Wait for com.apple.springboard to idle
+    t =    57.72s     Synthesize event
+    t =    57.75s         Find the Application 'fr.plume.ecriture'
+    t =    57.85s         Find the Application 'fr.plume.ecriture'
+    t =    57.99s         Find the Application 'fr.plume.ecriture'
+    t =    58.66s     Wait for fr.plume.ecriture to idle
+    t =    58.74s Find the "section-docs" Any
+    t =    59.15s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (315.8, 61.2)
+    t =    59.15s     Wait for fr.plume.ecriture to idle
+    t =    59.24s     Find the Application 'fr.plume.ecriture'
+    t =    59.44s     Check for interrupting elements affecting "Plume" Application
+    t =    59.72s         Wait for com.apple.springboard to idle
+    t =    59.79s     Synthesize event
+    t =    59.79s         Find the Application 'fr.plume.ecriture'
+    t =    59.81s         Find the Application 'fr.plume.ecriture'
+    t =    59.84s         Find the Application 'fr.plume.ecriture'
+    t =    60.23s     Wait for fr.plume.ecriture to idle
+    t =    61.07s Find the "section-carnets" Any
+    t =    61.10s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (514.5, 61.2)
+    t =    61.10s     Wait for fr.plume.ecriture to idle
+    t =    61.10s     Find the Application 'fr.plume.ecriture'
+    t =    61.13s     Check for interrupting elements affecting "Plume" Application
+    t =    61.16s         Wait for com.apple.springboard to idle
+    t =    61.19s     Synthesize event
+    t =    61.20s         Find the Application 'fr.plume.ecriture'
+    t =    61.22s         Find the Application 'fr.plume.ecriture'
+    t =    61.24s         Find the Application 'fr.plume.ecriture'
+    t =    61.62s     Wait for fr.plume.ecriture to idle
+    t =    61.82s Find the "section-pdf" Any
+    t =    62.16s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (213.5, 61.2)
+    t =    62.17s     Wait for fr.plume.ecriture to idle
+    t =    62.18s     Find the Application 'fr.plume.ecriture'
+    t =    62.50s     Check for interrupting elements affecting "Plume" Application
+    t =    63.00s         Wait for com.apple.springboard to idle
+    t =    63.04s     Synthesize event
+    t =    63.05s         Find the Application 'fr.plume.ecriture'
+    t =    63.08s         Find the Application 'fr.plume.ecriture'
+    t =    63.14s         Find the Application 'fr.plume.ecriture'
+    t =    63.46s     Wait for fr.plume.ecriture to idle
+    t =    63.52s Find the "section-carnets" Any
+    t =    63.59s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (514.5, 61.2)
+    t =    63.59s     Wait for fr.plume.ecriture to idle
+    t =    63.61s     Find the Application 'fr.plume.ecriture'
+    t =    63.74s     Check for interrupting elements affecting "Plume" Application
+    t =    63.83s         Wait for com.apple.springboard to idle
+    t =    63.96s     Synthesize event
+    t =    63.97s         Find the Application 'fr.plume.ecriture'
+    t =    64.06s         Find the Application 'fr.plume.ecriture'
+    t =    64.13s         Find the Application 'fr.plume.ecriture'
+    t =    65.12s     Wait for fr.plume.ecriture to idle
+    t =    65.17s Find the "section-docs" Any
+    t =    65.31s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (315.8, 61.2)
+    t =    65.31s     Wait for fr.plume.ecriture to idle
+    t =    65.35s     Find the Application 'fr.plume.ecriture'
+    t =    65.59s     Check for interrupting elements affecting "Plume" Application
+    t =    65.67s         Wait for com.apple.springboard to idle
+    t =    65.75s     Synthesize event
+    t =    65.76s         Find the Application 'fr.plume.ecriture'
+    t =    65.83s         Find the Application 'fr.plume.ecriture'
+    t =    65.95s         Find the Application 'fr.plume.ecriture'
+    t =    66.34s     Wait for fr.plume.ecriture to idle
+    t =    66.42s Find the "section-code" Any
+    t =    66.52s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (422.5, 61.2)
+    t =    66.52s     Wait for fr.plume.ecriture to idle
+    t =    66.52s     Find the Application 'fr.plume.ecriture'
+    t =    66.57s     Check for interrupting elements affecting "Plume" Application
+    t =    66.61s         Wait for com.apple.springboard to idle
+    t =    66.68s     Synthesize event
+    t =    66.76s         Find the Application 'fr.plume.ecriture'
+    t =    66.84s         Find the Application 'fr.plume.ecriture'
+    t =    66.90s         Find the Application 'fr.plume.ecriture'
+    t =    67.28s     Wait for fr.plume.ecriture to idle
+    t =    67.31s Find the "section-pdf" Any
+    t =    67.62s Find the "section-carnets" Any
+    t =    67.75s Press Application 'fr.plume.ecriture'[0.00, 0.00] -> (213.5, 61.2) for 0.1 seconds, then drag to Application 'fr.plume.ecriture'[0.00, 0.00] -> (514.5, 61.2) with velocity of 1500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    67.75s     Wait for fr.plume.ecriture to idle
+    t =    67.81s     Find the Application 'fr.plume.ecriture'
+    t =    68.00s     Check for interrupting elements affecting "Plume" Application
+    t =    68.24s         Wait for com.apple.springboard to idle
+    t =    68.41s     Synthesize event
+    t =    68.43s         Find the Application 'fr.plume.ecriture'
+    t =    68.49s         Find the Application 'fr.plume.ecriture'
+    t =    68.59s         Find the Application 'fr.plume.ecriture'
+    t =    68.72s         Find the Application 'fr.plume.ecriture'
+    t =    68.75s         Find the Application 'fr.plume.ecriture'
+    t =    69.28s     Wait for fr.plume.ecriture to idle
+    t =    69.30s Find the "section-carnets" Any
+    t =    69.47s Find the "section-pdf" Any
+    t =    69.59s Press Application 'fr.plume.ecriture'[0.00, 0.00] -> (514.8, 61.2) for 0.1 seconds, then drag to Application 'fr.plume.ecriture'[0.00, 0.00] -> (213.5, 61.2) with velocity of 1500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    69.59s     Wait for fr.plume.ecriture to idle
+    t =    69.61s     Find the Application 'fr.plume.ecriture'
+    t =    69.70s     Check for interrupting elements affecting "Plume" Application
+    t =    69.73s         Wait for com.apple.springboard to idle
+    t =    69.80s     Synthesize event
+    t =    69.81s         Find the Application 'fr.plume.ecriture'
+    t =    69.86s         Find the Application 'fr.plume.ecriture'
+    t =    69.90s         Find the Application 'fr.plume.ecriture'
+    t =    69.96s         Find the Application 'fr.plume.ecriture'
+    t =    70.20s         Find the Application 'fr.plume.ecriture'
+    t =    70.89s     Wait for fr.plume.ecriture to idle
+    t =    70.90s Find the "section-pdf" Any
+    t =    70.96s Find the "section-carnets" Any
+    t =    71.16s Press Application 'fr.plume.ecriture'[0.00, 0.00] -> (213.8, 61.2) for 0.1 seconds, then drag to Application 'fr.plume.ecriture'[0.00, 0.00] -> (514.5, 61.2) with velocity of 1500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    71.16s     Wait for fr.plume.ecriture to idle
+    t =    71.17s     Find the Application 'fr.plume.ecriture'
+    t =    71.22s     Check for interrupting elements affecting "Plume" Application
+    t =    71.33s         Wait for com.apple.springboard to idle
+    t =    71.47s     Synthesize event
+    t =    71.47s         Find the Application 'fr.plume.ecriture'
+    t =    71.52s         Find the Application 'fr.plume.ecriture'
+    t =    71.56s         Find the Application 'fr.plume.ecriture'
+    t =    71.60s         Find the Application 'fr.plume.ecriture'
+    t =    71.64s         Find the Application 'fr.plume.ecriture'
+    t =    72.20s     Wait for fr.plume.ecriture to idle
+    t =    72.25s Find the "section-carnets" Any
+    t =    72.34s Find the "section-pdf" Any
+    t =    72.40s Press Application 'fr.plume.ecriture'[0.00, 0.00] -> (514.8, 61.2) for 0.1 seconds, then drag to Application 'fr.plume.ecriture'[0.00, 0.00] -> (213.5, 61.2) with velocity of 1500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    72.40s     Wait for fr.plume.ecriture to idle
+    t =    72.41s     Find the Application 'fr.plume.ecriture'
+    t =    72.53s     Check for interrupting elements affecting "Plume" Application
+    t =    72.62s         Wait for com.apple.springboard to idle
+    t =    72.69s     Synthesize event
+    t =    72.70s         Find the Application 'fr.plume.ecriture'
+    t =    72.73s         Find the Application 'fr.plume.ecriture'
+    t =    72.79s         Find the Application 'fr.plume.ecriture'
+    t =    72.82s         Find the Application 'fr.plume.ecriture'
+    t =    72.93s         Find the Application 'fr.plume.ecriture'
+    t =    73.53s     Wait for fr.plume.ecriture to idle
+    t =    73.55s Find the "section-pdf" Any
+    t =    73.60s Find the "section-carnets" Any
+    t =    73.72s Press Application 'fr.plume.ecriture'[0.00, 0.00] -> (213.8, 61.2) for 0.1 seconds, then drag to Application 'fr.plume.ecriture'[0.00, 0.00] -> (514.5, 61.2) with velocity of 1500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    73.72s     Wait for fr.plume.ecriture to idle
+    t =    73.75s     Find the Application 'fr.plume.ecriture'
+    t =    73.80s     Check for interrupting elements affecting "Plume" Application
+    t =    73.89s         Wait for com.apple.springboard to idle
+    t =    73.95s     Synthesize event
+    t =    73.97s         Find the Application 'fr.plume.ecriture'
+    t =    74.03s         Find the Application 'fr.plume.ecriture'
+    t =    74.09s         Find the Application 'fr.plume.ecriture'
+    t =    74.13s         Find the Application 'fr.plume.ecriture'
+    t =    74.23s         Find the Application 'fr.plume.ecriture'
+    t =    74.88s     Wait for fr.plume.ecriture to idle
+    t =    75.03s Find the "section-carnets" Any
+    t =    75.10s Find the "section-pdf" Any
+    t =    75.14s Press Application 'fr.plume.ecriture'[0.00, 0.00] -> (514.8, 61.2) for 0.1 seconds, then drag to Application 'fr.plume.ecriture'[0.00, 0.00] -> (213.5, 61.2) with velocity of 1500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    75.14s     Wait for fr.plume.ecriture to idle
+    t =    75.14s     Find the Application 'fr.plume.ecriture'
+    t =    75.23s     Check for interrupting elements affecting "Plume" Application
+    t =    75.32s         Wait for com.apple.springboard to idle
+    t =    75.42s     Synthesize event
+    t =    75.43s         Find the Application 'fr.plume.ecriture'
+    t =    75.47s         Find the Application 'fr.plume.ecriture'
+    t =    75.51s         Find the Application 'fr.plume.ecriture'
+    t =    75.56s         Find the Application 'fr.plume.ecriture'
+    t =    75.63s         Find the Application 'fr.plume.ecriture'
+    t =    76.22s     Wait for fr.plume.ecriture to idle
+    t =    76.23s Find the "section-code" Any
+    t =    76.34s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (422.5, 61.2)
+    t =    76.35s     Wait for fr.plume.ecriture to idle
+    t =    76.39s     Find the Application 'fr.plume.ecriture'
+    t =    76.51s     Check for interrupting elements affecting "Plume" Application
+    t =    76.57s         Wait for com.apple.springboard to idle
+    t =    76.65s     Synthesize event
+    t =    76.67s         Find the Application 'fr.plume.ecriture'
+    t =    76.73s         Find the Application 'fr.plume.ecriture'
+    t =    76.90s         Find the Application 'fr.plume.ecriture'
+    t =    77.25s     Wait for fr.plume.ecriture to idle
+    t =    80.30s Requesting snapshot of accessibility hierarchy for app with pid 23512
+    t =    80.69s Requesting snapshot of accessibility hierarchy for app with pid 23512
+Attributes: Application, 0x1021bf200, pid: 23512, label: 'Plume'
+Element subtree:
+ →Application, 0x1021bf200, pid: 23512, label: 'Plume'
+    Window (Main), 0x10213e320, {{0.0, 0.0}, {744.0, 1133.0}}
+      Other, 0x102159140, {{0.0, 0.0}, {744.0, 1133.0}}
+        Other, 0x10214fd40, {{0.0, 0.0}, {744.0, 1133.0}}
+          Other, 0x1021522e0, {{0.0, 0.0}, {744.0, 1133.0}}
+            Other, 0x102159bb0, {{0.0, 0.0}, {744.0, 1133.0}}
+              Other, 0x10215a990, {{0.0, 0.0}, {744.0, 1133.0}}
+                Other, 0x102159f30, {{0.0, 0.0}, {744.0, 1133.0}}
+                  WebView, 0x10215b070, {{0.0, 0.0}, {744.0, 1133.0}}
+                    WebView, 0x1021594a0, {{0.0, 0.0}, {744.0, 1133.0}}
+                      WebView, 0x102154920, {{0.0, 0.0}, {744.0, 1133.0}}
+                        Other, 0x102158700, {{0.0, 0.0}, {744.0, 1133.0}}
+                          Other, 0x102153460, {{0.0, 0.0}, {744.0, 1133.0}}
+                            Other, 0x10215a2a0, {{0.0, 0.0}, {744.0, 1133.0}}
+                              Other, 0x1021826c0, {{0.0, 0.0}, {744.0, 1790.0}}, label: 'Plume', Focused
+                                Other, 0x102175030, {{0.0, 0.0}, {744.0, 1133.0}}, label: 'Documents, region', Focused
+                                  Other, 0x10217d100, {{24.0, 100.0}, {84.0, 42.0}}, label: 'Code', value: 2, Focused
+                                    StaticText, 0x10216e570, {{24.0, 100.0}, {84.0, 42.0}}, label: 'Code', value: Code, Focused
+                                  Button, 0x10216bc30, {{24.0, 156.0}, {225.0, 64.0}}, label: 'Nouveau fichier Python, JavaScript, C, SQL', Focused
+                                  Button, 0x10216ccb0, {{258.0, 156.0}, {234.0, 64.0}}, label: 'Ouvrir depuis Fichiers .py .ml .js .c .java .sql', Focused
+                                  Button, 0x10216fe10, {{501.0, 156.0}, {301.0, 64.0}}, label: 'Scanner photo d'un code → fichier prêt à lancer', Focused
+                                  Button, 0x102169890, {{811.0, 156.0}, {204.0, 64.0}}, label: 'Nouveau dossier pour ranger tes fichiers', Focused
+                                  Button, 0x1021a8090, {{24.0, 254.0}, {96.0, 24.0}}, label: 'Récents', Focused
+                                  Button, 0x102183980, {{580.0, 101.0}, {44.0, 40.0}}, label: 'Affichage en grille', Focused
+                                  Switch, 0x1021736f0, {{626.0, 101.0}, {44.0, 40.0}}, label: 'Sélectionner', value: 0, Focused
+                                  Other, 0x102173b10, {{672.0, 101.0}, {44.0, 40.0}}, label: 'Réglages', Focused
+                                  Other, 0x10216f7d0, {{24.0, 306.0}, {696.0, 66.0}}, Focused
+                                    StaticText, 0x102180880, {{28.0, 330.0}, {234.0, 18.0}}, label: 'Aucun fichier de code pour l'instant.', value: Aucun fichier de c..., Focused
+                      Other, 0x10218b680, {{711.0, 21.5}, {30.0, 1090.0}}, label: 'Barre de défilement verticale, 2 pages', value: 0 %
+                        Other, 0x1021787b0, {{738.0, 1109.0}, {3.0, 7.0}}
+                      Other, 0x102168370, {{21.5, 1100.0}, {701.0, 30.0}}, label: 'Barre de défilement horizontale, 1 page', value: 0 %
+                        Other, 0x102177310, {{720.5, 1127.0}, {7.0, 3.0}}
+                      Other, 0x102177730, {{711.0, 21.5}, {30.0, 1090.0}}, label: 'Barre de défilement verticale, 2 pages', value: 0 %
+                        Other, 0x1021a65b0, {{738.0, 1109.0}, {3.0, 7.0}}
+                      Other, 0x1021a6190, {{21.5, 1100.0}, {701.0, 30.0}}, label: 'Barre de défilement horizontale, 1 page', value: 0 %
+                        Other, 0x1021a4ef0, {{720.5, 1127.0}, {7.0, 3.0}}
+                Image, 0x1021a4ad0, {{24.0, 156.0}, {225.0, 64.0}}
+                Image, 0x102189220, {{258.5, 156.0}, {233.0, 64.0}}
+                Image, 0x1021766b0, {{501.5, 156.0}, {300.0, 64.0}}
+                Image, 0x1021ac000, {{576.0, 97.0}, {144.0, 48.0}}
+                Button, 0x1021abbe0, {{128.0, 36.0}, {50.0, 50.0}}, identifier: 'sidebar.left', label: 'Afficher la barre latérale'
+                Other, 0x1021ab7c0, {{178.0, 36.0}, {388.0, 50.0}}, label: 'Sections'
+                  Button, 0x1021ace80, {{196.5, 50.5}, {34.0, 21.5}}, identifier: 'section-pdf', label: 'PDF'
+                  Button, 0x1021a94c0, {{268.5, 50.5}, {94.5, 21.5}}, identifier: 'section-docs', label: 'Documents'
+                  Button, 0x1021a88d0, {{400.5, 50.5}, {44.5, 21.5}}, identifier: 'section-code', label: 'Code', Selected
+                  Button, 0x1021a84b0, {{482.0, 50.5}, {65.0, 21.5}}, identifier: 'section-carnets', label: 'Carnets'
+                  Button, 0x10218d380, {{196.5, 50.5}, {34.0, 21.5}}, identifier: 'section-pdf', label: 'PDF'
+                  Button, 0x10218d7a0, {{268.5, 50.5}, {94.5, 21.5}}, identifier: 'section-docs', label: 'Documents'
+                  Button, 0x10218e000, {{400.5, 50.5}, {44.5, 21.5}}, identifier: 'section-code', label: 'Code', Selected
+                  Button, 0x10218e640, {{482.0, 50.5}, {65.0, 21.5}}, identifier: 'section-carnets', label: 'Carnets'
+                Button, 0x10218ea60, {{566.0, 36.0}, {50.0, 50.0}}, identifier: 'magnifyingglass', label: 'Rechercher'
+    Window, 0x102167b90, {{0.0, 0.0}, {744.0, 1133.0}}
+      Other, 0x10218ee80, {{0.0, 0.0}, {744.0, 1133.0}}
+        Other, 0x10217aef0, {{0.0, 0.0}, {744.0, 1133.0}}
+Path to element:
+ →Application, 0x1021bf200, pid: 23512, label: 'Plume'
+Query chain:
+ →Find: Application 'fr.plume.ecriture'
+  Output: {
+    Application, 0x1024555c0, pid: 23512, label: 'Plume'
+  }
+
+    t =    80.90s Tear Down
+Test Case '-[U.U testPlume]' passed (81.559 seconds).
+Test Suite 'U' passed at 2026-12-29 01:46:54.352.
+	 Executed 1 test, with 0 failures (0 unexpected) in 81.559 (81.562) seconds
+Test Suite 'U.xctest' passed at 2026-12-29 01:46:54.355.
+	 Executed 1 test, with 0 failures (0 unexpected) in 81.559 (81.564) seconds
+Test Suite 'Selected tests' passed at 2026-12-29 01:46:54.355.
+	 Executed 1 test, with 0 failures (0 unexpected) in 81.559 (81.566) seconds
+2026-12-29 01:46:56.361 xcodebuild[21411:65404] [MT] IDETestOperationsObserverDebug: 123.964 elapsed -- Testing started completed.
+2026-12-29 01:46:56.363 xcodebuild[21411:65404] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 01:46:56.363 xcodebuild[21411:65404] [MT] IDETestOperationsObserverDebug: 123.964 sec, +123.964 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Plume/Plume/dt/Logs/Test/Test-T-2026.12.29_01-44-45-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
