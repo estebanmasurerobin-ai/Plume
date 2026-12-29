@@ -1,0 +1,286 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project t/T.xcodeproj -scheme T -destination id=E532DC3C-15C7-4959-93EC-4FB8FC0D4585 -derivedDataPath dt CODE_SIGNING_ALLOWED=NO test-without-building "-only-testing:U/U/testApple"
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:E532DC3C-15C7-4959-93EC-4FB8FC0D4585, OS:26.2, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:E532DC3C-15C7-4959-93EC-4FB8FC0D4585, OS:26.2, name:iPhone 17 Pro }
+2026-12-29 00:58:26.897750+0000 U-Runner[13676:44039] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-29 00:58:30.025.
+Test Suite 'U.xctest' started at 2026-12-29 00:58:30.036.
+Test Suite 'U' started at 2026-12-29 00:58:30.114.
+Test Case '-[U.U testApple]' started.
+    t =     0.13s Start Test at 2026-12-29 00:58:30.240
+    t =     0.33s Set Up
+    t =     0.40s Open fr.plume.ecriture
+    t =     0.41s     Launch fr.plume.ecriture
+    t =     0.41s         Terminate fr.plume.ecriture:10537
+    t =    11.99s         Setting up automation session
+    t =    12.10s         Wait for fr.plume.ecriture to idle
+    t =    27.13s Find the Window (First Match)
+PLUME-DEBUT apple
+    t =    27.20s Press Application 'fr.plume.ecriture'[0.00, 0.00] -> (154.2, 822.0) for 1.2 seconds, then drag to Application 'fr.plume.ecriture'[0.00, 0.00] -> (201.0, 822.0) with velocity of 60.00 pixels per second, and then hold for 1.6 seconds 
+    t =    27.20s     Wait for fr.plume.ecriture to idle
+    t =    27.21s     Find the Application 'fr.plume.ecriture'
+    t =    27.35s     Check for interrupting elements affecting "Plume" Application
+    t =    27.45s     Synthesize event
+    t =    27.46s         Find the Application 'fr.plume.ecriture'
+    t =    27.49s         Find the Application 'fr.plume.ecriture'
+    t =    27.51s         Find the Application 'fr.plume.ecriture'
+    t =    27.54s         Find the Application 'fr.plume.ecriture'
+    t =    27.57s         Find the Application 'fr.plume.ecriture'
+    t =    31.58s     Wait for fr.plume.ecriture to idle
+    t =    33.64s Press Application 'fr.plume.ecriture'[0.00, 0.00] -> (154.2, 822.0) for 0.6 seconds, then drag to Application 'fr.plume.ecriture'[0.00, 0.00] -> (271.1, 822.0) with velocity of 60.00 pixels per second, and then hold for 1.6 seconds 
+    t =    33.64s     Wait for fr.plume.ecriture to idle
+    t =    33.65s     Find the Application 'fr.plume.ecriture'
+    t =    33.71s     Check for interrupting elements affecting "Plume" Application
+    t =    33.80s     Synthesize event
+    t =    33.80s         Find the Application 'fr.plume.ecriture'
+    t =    33.85s         Find the Application 'fr.plume.ecriture'
+    t =    33.90s         Find the Application 'fr.plume.ecriture'
+    t =    33.93s         Find the Application 'fr.plume.ecriture'
+    t =    33.96s         Find the Application 'fr.plume.ecriture'
+    t =    38.48s     Wait for fr.plume.ecriture to idle
+    t =    41.50s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (341.2, 822.0)
+    t =    41.50s     Wait for fr.plume.ecriture to idle
+    t =    41.51s     Find the Application 'fr.plume.ecriture'
+    t =    41.56s     Check for interrupting elements affecting "Plume" Application
+    t =    41.61s     Synthesize event
+    t =    41.63s         Find the Application 'fr.plume.ecriture'
+    t =    41.65s         Find the Application 'fr.plume.ecriture'
+    t =    41.71s         Find the Application 'fr.plume.ecriture'
+    t =    42.24s     Wait for fr.plume.ecriture to idle
+    t =    45.13s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (60.8, 822.0)
+    t =    45.14s     Wait for fr.plume.ecriture to idle
+    t =    45.14s     Find the Application 'fr.plume.ecriture'
+    t =    45.18s     Check for interrupting elements affecting "Plume" Application
+    t =    45.25s     Synthesize event
+    t =    45.26s         Find the Application 'fr.plume.ecriture'
+    t =    45.29s         Find the Application 'fr.plume.ecriture'
+    t =    45.33s         Find the Application 'fr.plume.ecriture'
+    t =    45.75s     Wait for fr.plume.ecriture to idle
+    t =    46.96s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (247.8, 822.0)
+    t =    46.96s     Wait for fr.plume.ecriture to idle
+    t =    46.97s     Find the Application 'fr.plume.ecriture'
+    t =    47.03s     Check for interrupting elements affecting "Plume" Application
+    t =    47.11s     Synthesize event
+    t =    47.11s         Find the Application 'fr.plume.ecriture'
+    t =    47.13s         Find the Application 'fr.plume.ecriture'
+    t =    47.17s         Find the Application 'fr.plume.ecriture'
+    t =    47.62s     Wait for fr.plume.ecriture to idle
+    t =    48.65s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (154.2, 822.0)
+    t =    48.65s     Wait for fr.plume.ecriture to idle
+    t =    48.66s     Find the Application 'fr.plume.ecriture'
+    t =    48.82s     Check for interrupting elements affecting "Plume" Application
+    t =    48.96s     Synthesize event
+    t =    48.97s         Find the Application 'fr.plume.ecriture'
+    t =    49.03s         Find the Application 'fr.plume.ecriture'
+    t =    49.09s         Find the Application 'fr.plume.ecriture'
+    t =    49.46s     Wait for fr.plume.ecriture to idle
+    t =    50.56s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (341.2, 822.0)
+    t =    50.56s     Wait for fr.plume.ecriture to idle
+    t =    50.56s     Find the Application 'fr.plume.ecriture'
+    t =    50.63s     Check for interrupting elements affecting "Plume" Application
+    t =    50.71s     Synthesize event
+    t =    50.73s         Find the Application 'fr.plume.ecriture'
+    t =    50.99s         Find the Application 'fr.plume.ecriture'
+    t =    51.02s         Find the Application 'fr.plume.ecriture'
+    t =    51.35s     Wait for fr.plume.ecriture to idle
+    t =    52.49s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (60.8, 822.0)
+    t =    52.49s     Wait for fr.plume.ecriture to idle
+    t =    52.50s     Find the Application 'fr.plume.ecriture'
+    t =    52.55s     Check for interrupting elements affecting "Plume" Application
+    t =    52.72s     Synthesize event
+    t =    52.73s         Find the Application 'fr.plume.ecriture'
+    t =    52.77s         Find the Application 'fr.plume.ecriture'
+    t =    52.82s         Find the Application 'fr.plume.ecriture'
+    t =    53.15s     Wait for fr.plume.ecriture to idle
+    t =    54.47s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (341.2, 822.0)
+    t =    54.47s     Wait for fr.plume.ecriture to idle
+    t =    54.49s     Find the Application 'fr.plume.ecriture'
+    t =    54.57s     Check for interrupting elements affecting "Plume" Application
+    t =    54.67s     Synthesize event
+    t =    54.68s         Find the Application 'fr.plume.ecriture'
+    t =    54.71s         Find the Application 'fr.plume.ecriture'
+    t =    54.75s         Find the Application 'fr.plume.ecriture'
+    t =    55.10s     Wait for fr.plume.ecriture to idle
+    t =    56.35s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (154.2, 822.0)
+    t =    56.35s     Wait for fr.plume.ecriture to idle
+    t =    56.37s     Find the Application 'fr.plume.ecriture'
+    t =    56.50s     Check for interrupting elements affecting "Plume" Application
+    t =    56.70s     Synthesize event
+    t =    56.71s         Find the Application 'fr.plume.ecriture'
+    t =    56.74s         Find the Application 'fr.plume.ecriture'
+    t =    56.78s         Find the Application 'fr.plume.ecriture'
+    t =    57.12s     Wait for fr.plume.ecriture to idle
+    t =    58.27s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (247.8, 822.0)
+    t =    58.27s     Wait for fr.plume.ecriture to idle
+    t =    58.28s     Find the Application 'fr.plume.ecriture'
+    t =    58.32s     Check for interrupting elements affecting "Plume" Application
+    t =    58.37s     Synthesize event
+    t =    58.37s         Find the Application 'fr.plume.ecriture'
+    t =    58.40s         Find the Application 'fr.plume.ecriture'
+    t =    58.43s         Find the Application 'fr.plume.ecriture'
+    t =    58.76s     Wait for fr.plume.ecriture to idle
+    t =    59.86s Press Application 'fr.plume.ecriture'[0.00, 0.00] -> (60.8, 822.0) for 0.1 seconds, then drag to Application 'fr.plume.ecriture'[0.00, 0.00] -> (341.2, 822.0) with velocity of 1500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    59.86s     Wait for fr.plume.ecriture to idle
+    t =    59.88s     Find the Application 'fr.plume.ecriture'
+    t =    59.98s     Check for interrupting elements affecting "Plume" Application
+    t =    60.02s     Synthesize event
+    t =    60.03s         Find the Application 'fr.plume.ecriture'
+    t =    60.05s         Find the Application 'fr.plume.ecriture'
+    t =    60.09s         Find the Application 'fr.plume.ecriture'
+    t =    60.12s         Find the Application 'fr.plume.ecriture'
+    t =    60.16s         Find the Application 'fr.plume.ecriture'
+    t =    60.67s     Wait for fr.plume.ecriture to idle
+    t =    61.81s Press Application 'fr.plume.ecriture'[0.00, 0.00] -> (341.2, 822.0) for 0.1 seconds, then drag to Application 'fr.plume.ecriture'[0.00, 0.00] -> (60.8, 822.0) with velocity of 1500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    61.81s     Wait for fr.plume.ecriture to idle
+    t =    61.81s     Find the Application 'fr.plume.ecriture'
+    t =    61.85s     Check for interrupting elements affecting "Plume" Application
+    t =    61.98s     Synthesize event
+    t =    61.99s         Find the Application 'fr.plume.ecriture'
+    t =    62.02s         Find the Application 'fr.plume.ecriture'
+    t =    62.05s         Find the Application 'fr.plume.ecriture'
+    t =    62.08s         Find the Application 'fr.plume.ecriture'
+    t =    62.22s         Find the Application 'fr.plume.ecriture'
+    t =    62.72s     Wait for fr.plume.ecriture to idle
+    t =    63.91s Press Application 'fr.plume.ecriture'[0.00, 0.00] -> (60.8, 822.0) for 0.1 seconds, then drag to Application 'fr.plume.ecriture'[0.00, 0.00] -> (341.2, 822.0) with velocity of 1500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    63.91s     Wait for fr.plume.ecriture to idle
+    t =    63.92s     Find the Application 'fr.plume.ecriture'
+    t =    63.96s     Check for interrupting elements affecting "Plume" Application
+    t =    63.99s     Synthesize event
+    t =    64.00s         Find the Application 'fr.plume.ecriture'
+    t =    64.03s         Find the Application 'fr.plume.ecriture'
+    t =    64.06s         Find the Application 'fr.plume.ecriture'
+    t =    64.10s         Find the Application 'fr.plume.ecriture'
+    t =    64.14s         Find the Application 'fr.plume.ecriture'
+    t =    64.66s     Wait for fr.plume.ecriture to idle
+    t =    65.83s Press Application 'fr.plume.ecriture'[0.00, 0.00] -> (341.2, 822.0) for 0.1 seconds, then drag to Application 'fr.plume.ecriture'[0.00, 0.00] -> (60.8, 822.0) with velocity of 1500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    65.83s     Wait for fr.plume.ecriture to idle
+    t =    65.84s     Find the Application 'fr.plume.ecriture'
+    t =    65.87s     Check for interrupting elements affecting "Plume" Application
+    t =    65.94s     Synthesize event
+    t =    65.95s         Find the Application 'fr.plume.ecriture'
+    t =    66.02s         Find the Application 'fr.plume.ecriture'
+    t =    66.06s         Find the Application 'fr.plume.ecriture'
+    t =    66.09s         Find the Application 'fr.plume.ecriture'
+    t =    66.15s         Find the Application 'fr.plume.ecriture'
+    t =    66.69s     Wait for fr.plume.ecriture to idle
+    t =    67.84s Press Application 'fr.plume.ecriture'[0.00, 0.00] -> (60.8, 822.0) for 0.1 seconds, then drag to Application 'fr.plume.ecriture'[0.00, 0.00] -> (341.2, 822.0) with velocity of 1500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    67.85s     Wait for fr.plume.ecriture to idle
+    t =    67.85s     Find the Application 'fr.plume.ecriture'
+    t =    67.89s     Check for interrupting elements affecting "Plume" Application
+    t =    67.93s     Synthesize event
+    t =    67.94s         Find the Application 'fr.plume.ecriture'
+    t =    67.97s         Find the Application 'fr.plume.ecriture'
+    t =    68.00s         Find the Application 'fr.plume.ecriture'
+    t =    68.03s         Find the Application 'fr.plume.ecriture'
+    t =    68.08s         Find the Application 'fr.plume.ecriture'
+    t =    68.63s     Wait for fr.plume.ecriture to idle
+    t =    69.79s Press Application 'fr.plume.ecriture'[0.00, 0.00] -> (341.2, 822.0) for 0.1 seconds, then drag to Application 'fr.plume.ecriture'[0.00, 0.00] -> (60.8, 822.0) with velocity of 1500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    69.80s     Wait for fr.plume.ecriture to idle
+    t =    69.80s     Find the Application 'fr.plume.ecriture'
+    t =    69.85s     Check for interrupting elements affecting "Plume" Application
+    t =    69.90s     Synthesize event
+    t =    69.90s         Find the Application 'fr.plume.ecriture'
+    t =    69.93s         Find the Application 'fr.plume.ecriture'
+    t =    69.96s         Find the Application 'fr.plume.ecriture'
+    t =    69.99s         Find the Application 'fr.plume.ecriture'
+    t =    70.02s         Find the Application 'fr.plume.ecriture'
+    t =    70.54s     Wait for fr.plume.ecriture to idle
+    t =    71.71s Tap Application 'fr.plume.ecriture'[0.00, 0.00] -> (247.8, 822.0)
+    t =    71.71s     Wait for fr.plume.ecriture to idle
+    t =    71.72s     Find the Application 'fr.plume.ecriture'
+    t =    71.77s     Check for interrupting elements affecting "Plume" Application
+    t =    71.80s     Synthesize event
+    t =    71.81s         Find the Application 'fr.plume.ecriture'
+    t =    71.84s         Find the Application 'fr.plume.ecriture'
+    t =    71.87s         Find the Application 'fr.plume.ecriture'
+    t =    72.21s     Wait for fr.plume.ecriture to idle
+    t =    76.40s Find the "section-code" Any
+    t =    76.63s Requesting snapshot of accessibility hierarchy for app with pid 13955
+    t =    77.18s Requesting snapshot of accessibility hierarchy for app with pid 13955
+Attributes: Application, 0x102147a90, pid: 13955, label: 'Plume'
+Element subtree:
+ →Application, 0x102147a90, pid: 13955, label: 'Plume'
+    Window (Main), 0x101f3e1f0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101f3cd30, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101f42400, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x101f495b0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x101f454a0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x101f446e0, {{0.0, 0.0}, {402.0, 874.0}}
+                WebView, 0x101f4e0f0, {{0.0, 0.0}, {402.0, 874.0}}
+                  WebView, 0x101f3ef70, {{0.0, 0.0}, {402.0, 874.0}}
+                    WebView, 0x101f431e0, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x101f41590, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x101f46570, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x101f49fe0, {{0.0, 0.0}, {402.0, 874.0}}
+                            Other, 0x101f3e8b0, {{0.0, 0.0}, {402.0, 2778.0}}, label: 'Plume', Focused
+                              Other, 0x101f468c0, {{0.0, 0.0}, {402.0, 874.0}}, label: 'Documents, region', Focused
+                                Other, 0x101f4f540, {{16.0, 76.0}, {216.0, 46.0}}, label: 'Code', value: 2, Focused
+                                  StaticText, 0x101f43ff0, {{16.0, 78.0}, {84.0, 42.0}}, label: 'Code', value: Code, Focused
+                                SearchField, 0x101f4f1e0, {{19.0, 135.0}, {364.0, 40.0}}, label: 'Rechercher dans les documents', placeholderValue: 'Rechercher dans le code', value: Rechercher dans le..., Focused
+                                  Other, 0x101f404a0, {{33.0, 145.0}, {336.0, 20.0}}, Focused
+                                    StaticText, 0x101f4e460, {{33.0, 145.0}, {180.0, 20.0}}, label: 'Rechercher dans le code', value: Rechercher dans le..., Focused
+                                  StaticText, 0x101f487c0, {{33.0, 145.0}, {180.0, 20.0}}, label: 'Rechercher dans le code', value: Rechercher dans le..., Focused
+                                Button, 0x101f42af0, {{16.0, 192.0}, {132.0, 72.0}}, label: 'Nouveau fichier', Focused
+                                Button, 0x101f43ca0, {{157.0, 192.0}, {171.0, 72.0}}, label: 'Ouvrir depuis Fichiers', Focused
+                                Button, 0x101f48430, {{337.0, 192.0}, {85.0, 72.0}}, label: 'Scanner', Focused
+                                Button, 0x101f479e0, {{431.0, 192.0}, {139.0, 72.0}}, label: 'Nouveau dossier', Focused
+                                Button, 0x101f42e60, {{16.0, 298.0}, {96.0, 24.0}}, label: 'Récents', Focused
+                                Button, 0x101f3d7a0, {{246.0, 79.0}, {44.0, 40.0}}, label: 'Affichage en grille', Focused
+                                Switch, 0x101f48e90, {{292.0, 79.0}, {44.0, 40.0}}, label: 'Sélectionner', value: 0, Focused
+                                Other, 0x101f4dd80, {{338.0, 79.0}, {44.0, 40.0}}, label: 'Réglages', Focused
+                                Other, 0x101f4d360, {{16.0, 350.0}, {370.0, 66.0}}, Focused
+                                  StaticText, 0x101f3d450, {{20.0, 374.0}, {234.0, 18.0}}, label: 'Aucun fichier de code pour l'instant.', value: Aucun fichier de c..., Focused
+                    Other, 0x101f4a690, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Barre de défilement verticale, 4 pages', value: 0 %
+                      Other, 0x101f4a340, {{396.0, 808.0}, {3.0, 7.0}}
+                    Other, 0x101f4a9f0, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Barre de défilement horizontale, 1 page', value: 0 %
+                      Other, 0x101f4ad70, {{336.0, 868.0}, {7.0, 3.0}}
+                    Other, 0x101f3f620, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Barre de défilement verticale, 4 pages', value: 0 %
+                      Other, 0x101f46f70, {{396.0, 808.0}, {3.0, 7.0}}
+                    Other, 0x101f45eb0, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Barre de défilement horizontale, 1 page', value: 0 %
+                      Other, 0x101f4fc20, {{336.0, 868.0}, {7.0, 3.0}}
+              Image, 0x101f47650, {{0.0, 0.0}, {422.0, 874.0}}
+              Image, 0x101f45810, {{16.0, 192.0}, {131.3, 72.0}}
+              Image, 0x101f472d0, {{157.3, 192.0}, {170.7, 72.0}}
+              Image, 0x101f3e550, {{337.7, 192.0}, {84.3, 72.0}}
+              Image, 0x101f4cc80, {{242.0, 75.0}, {144.0, 48.0}}
+              Other, 0x101f49230, {{0.0, 791.0}, {402.0, 62.0}}
+                TabBar, 0x101f4ee80, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Barre d’onglets'
+                  Other, 0x101f4b7d0, {{21.0, 791.0}, {360.0, 62.0}}
+                    Other, 0x101f47d40, {{21.0, 791.0}, {96.0, 54.0}}
+                    Other, 0x101f3de80, {{21.0, 791.0}, {360.0, 62.0}}
+                      Button, 0x101f3ec10, {{25.0, 795.0}, {96.0, 54.0}}, identifier: 'section-pdf', label: 'PDF'
+                      Button, 0x101f43580, {{110.3, 795.0}, {96.0, 54.0}}, identifier: 'section-docs', label: 'Documents'
+                        Image, 0x101f45110, {{145.3, 800.7}, {25.3, 28.7}}, identifier: 'doc.text.fill', label: 'document format texte'
+                      Button, 0x101f40ec0, {{195.7, 795.0}, {96.0, 54.0}}, identifier: 'section-code', label: 'Code', Selected
+                        Image, 0x101f4da40, {{224.7, 802.0}, {38.3, 26.0}}, identifier: 'chevron.left.forwardslash.chevron.right', label: 'intégrer le code'
+                      Button, 0x101f4cfd0, {{281.0, 795.0}, {96.0, 54.0}}, identifier: 'section-carnets', label: 'Carnets'
+                        Image, 0x101f44360, {{316.0, 800.7}, {25.3, 28.7}}, identifier: 'book.closed.fill', label: 'book.closed.fill'
+                    Other, 0x101f3db00, {{21.0, 791.0}, {360.0, 62.0}}
+                      Other, 0x101f42780, {{21.0, 791.0}, {360.0, 62.0}}
+                        Other, 0x101f4eb30, {{21.0, 791.0}, {360.0, 62.0}}
+                          Other, 0x101f407f0, {{21.0, 791.0}, {360.0, 62.0}}
+                            Other, 0x101f4c8f0, {{21.0, 791
+    t =    77.35s Tear Down
+Test Case '-[U.U testApple]' passed (77.750 seconds).
+Test Suite 'U' passed at 2026-12-29 00:59:47.990.
+	 Executed 1 test, with 0 failures (0 unexpected) in 77.750 (77.876) seconds
+Test Suite 'U.xctest' passed at 2026-12-29 00:59:47.991.
+	 Executed 1 test, with 0 failures (0 unexpected) in 77.750 (77.954) seconds
+Test Suite 'Selected tests' passed at 2026-12-29 00:59:47.991.
+	 Executed 1 test, with 0 failures (0 unexpected) in 77.750 (77.966) seconds
+2026-12-29 00:59:49.645 xcodebuild[13051:42420] [MT] IDETestOperationsObserverDebug: 94.846 elapsed -- Testing started completed.
+2026-12-29 00:59:49.645 xcodebuild[13051:42420] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 00:59:49.645 xcodebuild[13051:42420] [MT] IDETestOperationsObserverDebug: 94.846 sec, +94.846 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Plume/Plume/dt/Logs/Test/Test-T-2026.12.29_00-58-10-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

@@ -1,0 +1,63 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project t/T.xcodeproj -scheme T -destination id=E532DC3C-15C7-4959-93EC-4FB8FC0D4585 -derivedDataPath dt CODE_SIGNING_ALLOWED=NO test-without-building "-only-testing:U/U/testReglages"
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:E532DC3C-15C7-4959-93EC-4FB8FC0D4585, OS:26.2, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:E532DC3C-15C7-4959-93EC-4FB8FC0D4585, OS:26.2, name:iPhone 17 Pro }
+2026-12-29 00:56:43.109880+0000 U-Runner[10143:33730] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-29 00:56:53.207.
+Test Suite 'U.xctest' started at 2026-12-29 00:56:53.209.
+Test Suite 'U' started at 2026-12-29 00:56:53.210.
+Test Case '-[U.U testReglages]' started.
+    t =     0.00s Start Test at 2026-12-29 00:56:53.212
+    t =     0.17s Set Up
+    t =     0.21s Open fr.plume.ecriture
+    t =     0.21s     Launch fr.plume.ecriture
+    t =     0.89s         Setting up automation session
+    t =     2.81s         Wait for fr.plume.ecriture to idle
+    t =    19.85s Tap "Réglages" Button
+    t =    19.86s     Wait for fr.plume.ecriture to idle
+    t =    19.86s     Find the "Réglages" Button
+    t =    21.24s         Find the "Réglages" Button (retry 1)
+    t =    22.33s         Find the "Réglages" Button (retry 2)
+    t =    22.41s Requesting snapshot of accessibility hierarchy for app with pid 10537
+<unknown>:0: error: -[U.U testReglages] : Failed to tap "Réglages" Button: No matches found for first query match sequence: `Descendants matching type WebView` -> `Descendants matching type Button` -> `Elements matching predicate '"Réglages" IN identifiers'`, given input App element pid: 10537
+Possibly caused by runtime issues:
+Automation type mismatch: computed Other from legacy attributes vs WebView from modern attribute. Input attributes and values: {
+    "XC_kAXXCAttributeAutomationType" = 58;
+    "XC_kAXXCAttributeElementBaseType" = UIView;
+    "XC_kAXXCAttributeElementType" = WKWebView;
+    "XC_kAXXCAttributeTraits" = 146028888064;
+}
+Automation type mismatch: computed Other from legacy attributes vs WebView from modern attribute. Input attributes and values: {
+    "XC_kAXXCAttributeAutomationType" = 58;
+    "XC_kAXXCAttributeElementBaseType" = UIView;
+    "XC_kAXXCAttributeElementType" = WKContentView;
+    "XC_kAXXCAttributeTraits" = 146028888064;
+}
+See test report attachments for more detail.
+    t =    22.62s Tear Down
+Test Case '-[U.U testReglages]' failed (22.973 seconds).
+Test Suite 'U' failed at 2026-12-29 00:57:16.184.
+	 Executed 1 test, with 1 failure (0 unexpected) in 22.973 (22.975) seconds
+Test Suite 'U.xctest' failed at 2026-12-29 00:57:16.185.
+	 Executed 1 test, with 1 failure (0 unexpected) in 22.973 (22.975) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 00:57:16.185.
+	 Executed 1 test, with 1 failure (0 unexpected) in 22.973 (22.978) seconds
+2026-12-29 00:57:55.023 xcodebuild[9344:31583] [MT] IDETestOperationsObserverDebug: 84.765 elapsed -- Testing started completed.
+2026-12-29 00:57:55.024 xcodebuild[9344:31583] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 00:57:55.024 xcodebuild[9344:31583] [MT] IDETestOperationsObserverDebug: 84.765 sec, +84.765 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Plume/Plume/dt/Logs/Test/Test-T-2026.12.29_00-56-23-+0000.xcresult
+
+Failing tests:
+	U.testReglages()
+
+** TEST EXECUTE FAILED **
+
+Testing started
