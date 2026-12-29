@@ -1,7 +1,7 @@
 // Version de Plume. Elle est ici, et pas dans le projet Xcode, pour qu'une mise à jour (Pull) ne touche jamais
 // au réglage de signature fait sur le Mac.
-MARKETING_VERSION = 1.17.7
-CURRENT_PROJECT_VERSION = 93
+MARKETING_VERSION = 1.18
+CURRENT_PROJECT_VERSION = 100
 
 // Équipe de signature, propre à chaque Mac : fichier Config/Local.xcconfig, jamais envoyé sur GitHub.
 //   DEVELOPMENT_TEAM = ABCDE12345
