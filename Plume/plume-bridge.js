@@ -1599,7 +1599,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           const quiet = leaving || !ca.open || Date.now() - lastInput > 6000;
           if ((!m || dirty > m.u) && quiet) {
             const at = Date.now(), blob = await C.pdf();   // null : un autre carnet a été ouvert pendant la copie, elle sera refaite plus tard
-            if (blob) { const n = freeName(map, key, ca.kind === 'pdf' ? 'PDF' : 'Carnets', ca.name, 'pdf'); put(map, key, n, await b64Blob(blob), at); changed = true; }
+            if (blob) { const n = freeName(map, key, ca.kind === 'pdf' ? 'PDF' : 'Carnets', ca.name, 'pdf'); put(map, key, n, await b64Blob(blob), at); changed = true; } else if (m) { m.u = -1; changed = true; }
           }
         }
 
