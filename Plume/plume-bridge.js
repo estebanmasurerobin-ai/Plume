@@ -1240,6 +1240,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           th.push([R(cx - tw * k / 2 - r.left), R(cy - tH * k / 2 - r.top + sy), R(tw * k), R(tH * k), hold ? 1 : 0]);
         }
         const tk = [], sg = [];
+        // bouton de la barre latérale : dans l'en-tête, qui ne défile pas (sa place ne dépend jamais du défilement)
         const pb = e.matches('.plume-side') && e.querySelector('.ps-top > .ps-btn'), pr = pb && pb.getBoundingClientRect();
         for (const { t, r: tr } of cd.tracks) {
           const q = t.getBoundingClientRect(); if (q.width < 8 || q.height < 8) continue;
@@ -1258,7 +1259,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
         if (pop && s.last && (s.dirty || s.busy) && (Math.abs(lw - s.lw) > .6 || Math.abs(lh - s.lh) > .6)) { out.push({ e, over, d: { ...s.last } }); continue; }
         out.push({ e, over, d: { id: idOf(e), x: R(r.left + ox), y: R(r.top + oy), w: R(r.width), h: R(r.height), r: R(rad),
           o: Math.round(Math.min(1, o) * 100) / 100, v: s.stale ? -1 : s.v, sy: R(sy), fh: cd.sc && cd.head ? R(cd.head.offsetHeight * sc) : 0, iw: Math.round(s.iw * sc / (s.ps || 1) * 1e4) / 1e4, ih: Math.round(s.ih * sc / (s.ps || 1) * 1e4) / 1e4, holes: sy ? s.holes.map(q => [q[0], q[1] - R(sy), q[2], q[3], q[4]]) : s.holes,
-          z: pop ? 2 : e.matches('.st-side,.outline-side') ? -1 : 0, clip: cut ? [R(l + ox), R(t + oy), R(rr - l), R(bb - t)] : null, th, tk, sg, sb: pr ? [R(pr.left + pr.width / 2 - r.left), R(pr.top + pr.height / 2 - r.top + sy)] : null, m: pop ? 1 : e.matches('.plume-side') ? 2 : 0, ax: Math.round(ax * 100) / 100, ay: Math.round(ay * 100) / 100 } });
+          z: pop ? 2 : e.matches('.st-side,.outline-side') ? -1 : 0, clip: cut ? [R(l + ox), R(t + oy), R(rr - l), R(bb - t)] : null, th, tk, sg, sb: pr ? [R(pr.left + pr.width / 2 - r.left), R(pr.top + pr.height / 2 - pb.parentElement.getBoundingClientRect().top)] : null, m: pop ? 1 : e.matches('.plume-side') ? 2 : 0, ax: Math.round(ax * 100) / 100, ay: Math.round(ay * 100) / 100 } });
         s.last = out[out.length - 1].d;
       }
       // deux bulles de barre qui se chevauchent (rangée qui défile sous la bulle ✦ ⋯) : celle de dessous est coupée
