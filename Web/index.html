@@ -1435,6 +1435,7 @@ button.status{font-size:14px;padding:0 8px;height:40px}
   .meta{flex:none;gap:0;order:3!important;margin-left:0!important}
   .tools{order:1!important;flex-basis:auto!important}
   .meta :is(#status,#ai-btn,#rev-btn,#notes-btn,#fs-btn,#share-btn,#find-btn){display:none!important}
+  .meta .tb-group:has(#find-btn),.meta .tb-group:has(#dict-btn){display:none!important}
   #focus-more,#sound-more{min-width:16px!important;width:16px!important;padding:0!important}
   .tb{height:40px;min-width:38px;padding:0 5px}
   .tb .full,.tb-label{display:none!important}
@@ -1737,6 +1738,7 @@ html:not(.grips) .grip{display:none!important}
   .tablebar{max-width:calc(100vw - 16px);flex-wrap:wrap;box-sizing:border-box}
   .tablebar button{padding:6px 8px!important;font-size:12px!important}
   #editor table{display:block;overflow-x:auto;max-width:100%}
+  #editor table > tbody{display:table;width:100%}
 }
 /* Verre plus transparent (barre, capsules, menus) */
 :root{--veil:12%;--menu-veil:8%;--pop-veil:30%;--lg-cap:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.03))}
@@ -2704,7 +2706,7 @@ svg.lu{fill:none!important;stroke:currentColor!important;stroke-width:1.75!impor
 :root:not(#z):not(#y) .tb svg.ph{width:20px!important;height:20px!important}
 :root:not(#z):not(#y) .cn-toolpill .tb svg.ph{width:22px!important;height:22px!important}
 :root:not(#z):not(#y) svg.mi-ic.ph{width:19px!important;height:19px!important}
-#fb-close{display:none!important}
+@media (min-width:601px){#fb-close{display:none!important}}
 .st-bar .pen-tog{display:none!important}
 .cn-page > canvas.cn-sharp,.cn-page > canvas.cn-live{inset:auto;border-radius:0}
 .cn-page > canvas.cn-sharp{z-index:1;pointer-events:none}
@@ -3691,6 +3693,7 @@ function splitOut(node, cat){
   }
 }
 function applyProp(cat, val, extra){
+  const s0 = restore(), keep = s0.rangeCount && !s0.isCollapsed ? caretOffsets() : null;
   const w = wrap(); if (!w) return;
   for (const sp of w.spans) {
     if (!sp.isConnected) continue;
@@ -3701,6 +3704,7 @@ function applyProp(cat, val, extra){
   const r = document.createRange();
   if (w.collapsed) { r.setStart(w.text, 1); r.collapse(true); setRange(r); }
   else if (w.first?.isConnected && w.last?.isConnected) { r.setStartBefore(w.first); r.setEndAfter(w.last); setRange(r); }
+  if (!w.collapsed && keep) { setCaretOffsets(keep); saved = getSelection().getRangeAt(0).cloneRange(); }   // toute la sélection reste sélectionnée
   changed(); queueToolbar();
 }
 // Un <u> ordinaire (collé, menu d'édition de l'iPad, ou ajouté par le navigateur) devient le
@@ -3935,7 +3939,7 @@ function closePop(){
   if (typeof popScrim !== 'undefined') popScrim.hidden = true; pop.hidden = true; popOwner?.setAttribute('aria-expanded','false'); popOwner = null; }
 function openPop(btn, html, bind){
   if (popOwner === btn || (popOwner instanceof Element && btn.dataset?.a && popOwner.dataset.a === btn.dataset.a && (!popOwner.isConnected || popOwner.closest('.library') === btn.closest('.library')))) { closePop(); return; }
-  closePop(); closeMath(false); hideSelbar();
+  closePop(); closeMath(false); hideSelbar(); if (!findbar.hidden && !(btn instanceof Element && findbar.contains(btn))) closeFind();
   if (btn instanceof Element && !btn.getClientRects().length && openPop.last?.isConnected) btn = openPop.last;   // bouton caché (iPhone) : le menu s'ouvre sous celui qui l'a demandé
   pop.onclick = null; pop.innerHTML = html; pop.hidden = false; popOwner = openPop.last = btn; popAt = Date.now(); btn.setAttribute('aria-expanded','true');
   bind && bind(pop);
@@ -3947,6 +3951,10 @@ function openPop(btn, html, bind){
 }
 function placePop(){
   if (!popOwner) return;
+  if (popOwner instanceof Element && !popOwner.isConnected) {   // la bibliothèque a été redessinée : le même bouton, dans la nouvelle page
+    const at = ['data-a', 'data-more', 'data-code-more', 'data-cmore', 'data-fmore'].find(a => popOwner.hasAttribute(a)), n = at && [...document.querySelectorAll(`[${at}="${CSS.escape(popOwner.getAttribute(at))}"]`)].find(b => b.getClientRects().length && !b.closest('#pop'));
+    if (!n) return; popOwner = openPop.last = n; n.setAttribute('aria-expanded', 'true');
+  }
   const keepScroll = pop.scrollTop;                      // le défilement dans le menu ne doit pas sauter
   pop.style.left = '0px'; pop.style.top = '0px'; // mesuré libre, pas gêné par sa position précédente
   pop.style.maxHeight = '';
@@ -4128,8 +4136,8 @@ const MENUS = {
     openPop(btn, `
       <div class="seg-row">
         <button class="seg-b" data-c="strikeThrough" aria-pressed="${st('strikeThrough')}" title="Barré"><span style="text-decoration:line-through">S</span></button>
-        <button class="seg-b" data-c="subscript" aria-pressed="${st('subscript')}" title="Indice (Ctrl =)">x<sub>2</sub></button>
-        <button class="seg-b" data-c="superscript" aria-pressed="${st('superscript')}" title="Exposant (Ctrl ⇧ =)">x<sup>2</sup></button>
+        <button class="seg-b" data-c="subscript" aria-pressed="${st('subscript')}" title="Indice (Ctrl =)"><span>x<sub>2</sub></span></button>
+        <button class="seg-b" data-c="superscript" aria-pressed="${st('superscript')}" title="Exposant (Ctrl ⇧ =)"><span>x<sup>2</sup></span></button>
       </div>
       <div class="seg-row">
         ${[['justifyLeft','À gauche','M4 6h16M4 10h10M4 14h16M4 18h10'],['justifyCenter','Centré','M4 6h16M7 10h10M4 14h16M7 18h10'],['justifyRight','À droite','M4 6h16M10 10h10M4 14h16M10 18h10'],['justifyFull','Justifié','M4 6h16M4 10h16M4 14h16M4 18h16']]
@@ -5442,8 +5450,10 @@ function save(){
   const d = docs.find(x => x.id === activeId);
   if (d) { const t = d.ctitle || docTitle(), re = d.title !== t; if (re) { d.title = t; renderTabs(); } if (!same) d.updated = Date.now(); if (!same || re) saveDocs(); }
   statusEl.textContent = ok ? countLabel() : 'Non enregistré · ' + countLabel();
-  if (ok) addVersion(false);
+  if (ok) { delete unsaved[activeId]; addVersion(false); } else unsaved[activeId] = html;   // mémoire pleine : le texte reste au moins dans l'app ouverte
+  return ok;
 }
+const unsaved = {};
 function countLabel(){
   const words = docStats(countText()).words; // même compte que les statistiques et les versions
   // Avec un objectif : « 640 / 1 000 mots », et une petite fête quand il est atteint.
@@ -6070,7 +6080,7 @@ Réponds uniquement avec un objet JSON : {"remplacement": "le passage reformulé
 
 /* ---------- Bulle au-dessus d'une sélection ---------- */
 const selbar = $('#selbar');
-function hideSelbar(){ selbar.hidden = true; }
+function hideSelbar(){ if (!selbar.hidden) selbar.hidden = true; }   // réécrire hidden, même à l'identique, faisait tout repeindre en défilant
 function showSelbar(){
   const s = getSelection();
   if (painter || !pop.hidden || !s.rangeCount || s.isCollapsed || !editor.contains(s.anchorNode) || !cp.hidden || !mathPanel.hidden) { hideSelbar(); return; }
@@ -6562,7 +6572,7 @@ function openDoc(id){
   if (activeId) { save(); try { docPos[activeId] = { y: scrollY, caret: editor.contains(getSelection().anchorNode) ? caretOffsets() : null }; } catch(e) {} }
   aiCtl?.abort(); cpCtl?.abort(); closePop(); hideSelbar(); cp.hidden = true; closeMath(false);
   activeId = id; store.set('plume-active', id);
-  const html = store.get('plume-doc:' + id);
+  const html = unsaved[id] ?? store.get('plume-doc:' + id);
   editor.innerHTML = sanitize(html && html.trim() ? html : '<p><br></p>'); dropEmptyFmt(editor);
   { const b = docs.find(x => x.id === id)?.base; editor.style.fontFamily = b && b.font && /^[\p{L}0-9 .\-]{1,60}$/u.test(b.font) ? `'${b.font}', var(--doc-font)` : ''; editor.style.lineHeight = b && b.lh ? String(+(b.lh * 1.2).toFixed(2)) : ''; }
   ensureTail(); renderAllMath(); refold(); histReset(); renderNotes(); dockMsg = ''; updateDock(); updateEmpty();
@@ -7188,7 +7198,7 @@ function exportPDF(){
   const done = () => { numStyle?.remove(); numStyle = null; if (typeof paginate === 'function') paginate(); document.body.classList.remove('printing'); prevTheme ? root.setAttribute('data-theme', prevTheme) : root.removeAttribute('data-theme'); removeEventListener('afterprint', done); };
   addEventListener('afterprint', done);
   try { window.print(); } catch(e) { toast("L'impression n'est pas autorisée ici."); }
-  setTimeout(() => { if (!matchMedia('print').matches) done(); }, 1500);
+  setTimeout(() => { if (!matchMedia('print').matches) done(); }, window.__plumeNativePrint ? 120000 : 1500);   // l'app prévient elle-même quand la fenêtre d'impression se ferme
 }
 
 /* ---------- Export Markdown ---------- */
@@ -7604,7 +7614,7 @@ document.addEventListener('selectionchange', () => { if (olOpen) { clearTimeout(
 const verKey = id => 'plume-ver:' + id;
 function versions(id = activeId){ try { const v = JSON.parse(store.get(verKey(id)) || '[]'); return Array.isArray(v) ? v : []; } catch(e) { return []; } }
 function storeVersions(list, id = activeId){
-  while (list.length) { if (store.set(verKey(id), JSON.stringify(list))) return true; list.splice(Math.ceil(list.length / 2)); }
+  while (list.length) { if (store.set(verKey(id), JSON.stringify(list))) return true; list.length = Math.floor(list.length / 2); }
   return false;
 }
 function addVersion(force){
@@ -8136,10 +8146,10 @@ function tableOp(op){
 function removeTable(t){ if (t.nextElementSibling?.tagName === 'P' && !t.nextElementSibling.textContent.trim()) { const n = t.nextElementSibling; t.remove(); caretIn(n); changed(); tablebar.hidden = true; return; } const p = document.createElement('p'); p.append(document.createElement('br')); t.replaceWith(p); caretIn(p); changed(); tablebar.hidden = true; }
 function placeTablebar(){
   const cell = anchorEl()?.closest('td,th');
-  if (!cell || !editor.contains(cell)) { tablebar.hidden = true; return; }
+  if (!cell || !editor.contains(cell)) { if (!tablebar.hidden) tablebar.hidden = true; tablebar._off = false; return; }
   const r = cell.closest('table').getBoundingClientRect(), barB = barEl.getBoundingClientRect().bottom || 0;
-  if (r.bottom < barB + 8 || r.top > innerHeight) { tablebar.hidden = true; return; } // tableau hors de l'écran
-  tablebar.hidden = false;
+  if (r.bottom < barB + 8 || r.top > innerHeight) { tablebar.hidden = true; tablebar._off = true; return; } // tableau hors de l'écran
+  tablebar.hidden = false; tablebar._off = false;
   tablebar.style.left = Math.max(8, Math.min(r.left, innerWidth - tablebar.offsetWidth - 8)) + 'px';
   tablebar.style.top = Math.max((barEl.getBoundingClientRect().bottom || 0) + 6, r.top - tablebar.offsetHeight - 8) + 'px';
   const b = tablebar.getBoundingClientRect();
@@ -8148,7 +8158,7 @@ function placeTablebar(){
 tablebar.addEventListener('mousedown', e => e.preventDefault());
 tablebar.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) tableOp(b.dataset.t); });
 document.addEventListener('selectionchange', () => placeTablebar());
-window.addEventListener('scroll', () => { if (!tablebar.hidden) placeTablebar(); }, { passive: true });
+window.addEventListener('scroll', () => { if (!tablebar.hidden || tablebar._off) placeTablebar(); }, { passive: true });
 { const re = () => { requestAnimationFrame(placeTablebar); }; addEventListener('resize', re); new MutationObserver(re).observe(document.body,{attributes:true,attributeFilter:['class','hidden'],subtree:false}); visualViewport?.addEventListener('resize', re); new MutationObserver(re).observe(document.body,{attributes:true,attributeFilter:['class','hidden'],subtree:false}); new ResizeObserver(re).observe(editor); }
 
 // Images : réduites à 1600 px de large au plus, et enregistrées dans le document.
@@ -8684,7 +8694,9 @@ function binPut(k, m){
   if (!store.set('plume-bin', JSON.stringify(keep))) { freeSpace(); if (!store.set('plume-bin', JSON.stringify(keep))) { toast('Mémoire pleine : le fichier est gardé.'); return false; } }
   all.filter(t => !keep.includes(t)).forEach(binWipe); return true;
 }
-function binWipe(t){ if (t.k === 'code') { if (!codeList().some(f => f.id === t.id)) try { localStorage.removeItem('plume-code:' + t.id); } catch(e) {} } else if (!cnList().some(c => c.id === t.id)) carnet.wipe(t.id); }
+const copyCover = (a, b) => { const c = store.get('plume-cover:' + a); if (c) store.set('plume-cover:' + b, c); };
+function binWipe(t){ if (t.k === 'code' && !codeList().some(f => f.id === t.id)) try { localStorage.removeItem('plume-cover:' + t.id); } catch(e) {}
+  if (t.k === 'code') { if (!codeList().some(f => f.id === t.id)) try { localStorage.removeItem('plume-code:' + t.id); } catch(e) {} } else if (!cnList().some(c => c.id === t.id)) carnet.wipe(t.id); }
 function binBack(id){
   const t = binList().find(x => x.id === id); if (!t) return;
   const key = t.k === 'code' ? 'plume-codes' : 'plume-carnets', l = t.k === 'code' ? codeList() : cnList(), m = { ...t.m, updated: Date.now() }; if (m.folder && !folderOf(m.folder)) delete m.folder;
@@ -8729,7 +8741,7 @@ const textOf = html => {
 const wordsOf = html => (textOf(html).match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || []).length;
 const libDate = t => t ? verDate(t) : '';
 function openLibrary(){
-  closePop(); hideSelbar(); if (activeId) save();
+  if (!findbar.hidden) closeFind(); closePop(); hideSelbar(); if (activeId) save();
   library.hidden = false; document.body.classList.add('lib-open');
   libQ.value = ''; renderLibrary();
 }
@@ -8964,7 +8976,7 @@ function leaveLibrary(){ const k = libKind; closeLibrary();
   window.plumeSection?.(); }
 $('#lib-close').addEventListener('click', leaveLibrary);
 document.addEventListener('keydown', e => {
-  if (!library.hidden && e.key === 'Escape' && !escHadPop) { e.preventDefault(); leaveLibrary(); }
+  if (!library.hidden && e.key === 'Escape' && !escHadPop) { e.preventDefault(); if (!document.documentElement.classList.contains('plume-app')) leaveLibrary(); else if (libFolder) $('#lib-back').click(); }
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'o' && !e.target.closest?.('#studio')) { e.preventDefault(); library.hidden ? showLibraryOf(shownSection()) : leaveLibrary(); }
 });
 // Supprimer : le document part dans « Supprimés récemment » (30 au plus), d'où on peut le récupérer.
@@ -8997,15 +9009,16 @@ function trashDoc(id){
   function place(){
     const pre = preAt();
     if (!pre || !pre.dataset.lang || !editor.isContentEditable && editor.contentEditable !== 'true') { bar.hidden = true; curPre = null; return; }
-    curPre = pre; bar.hidden = false;
-    bar.querySelector('.lbl').textContent = (CELL_LANGS.find(l => l[0] === langOf(pre)) || [, 'Code'])[1];
-    bar.querySelector('.cell-run').hidden = !['python', 'javascript', 'html'].includes(langOf(pre));
-    const r = pre.getBoundingClientRect(), bw = bar.offsetWidth;
-    bar.style.left = Math.max(8, Math.min(innerWidth - bw - 8, r.right - bw - 6)) + 'px';
-    bar.style.top = Math.max(8, r.top - bar.offsetHeight - 6) + 'px';
+    curPre = pre; const r = pre.getBoundingClientRect(), hb = barEl.getBoundingClientRect(), lim = hb.height && hb.top < innerHeight / 2 ? Math.max(8, hb.bottom + 6) : 8;
+    // bloc sorti de l'écran : sa barre se cache (elle restait collée sur les outils) ; rien n'est réécrit si rien n'a changé
+    const off = r.bottom < lim + 44 || r.top > innerHeight; if (bar.hidden !== off) bar.hidden = off; if (off) return;
+    const nm = (CELL_LANGS.find(l => l[0] === langOf(pre)) || [, 'Code'])[1], lb = bar.querySelector('.lbl'); if (lb.textContent !== nm) lb.textContent = nm;
+    const run = bar.querySelector('.cell-run'), nr = !['python', 'javascript', 'html'].includes(langOf(pre)); if (run.hidden !== nr) run.hidden = nr;
+    const bw = bar.offsetWidth, L = Math.max(8, Math.min(innerWidth - bw - 8, r.right - bw - 6)) + 'px', T = Math.max(lim, r.top - bar.offsetHeight - 6) + 'px';
+    if (bar.style.left !== L) bar.style.left = L; if (bar.style.top !== T) bar.style.top = T;
   }
   document.addEventListener('selectionchange', () => requestAnimationFrame(place));
-  addEventListener('scroll', () => { if (!bar.hidden) place(); }, { passive: true });
+  let pr = 0; addEventListener('scroll', () => { if (curPre && !pr) pr = requestAnimationFrame(() => { pr = 0; place(); }); }, { passive: true });
   addEventListener('resize', () => { if (!bar.hidden) place(); });
   async function runCell(pre){
     if (!pre || busy) return; const lg = langOf(pre), src = textMap(pre).s;
@@ -9383,12 +9396,12 @@ libBody.addEventListener('click', e => {
   if (libKind !== 'code') return;
   const t = e.target;
   if (t.closest('[data-k="newcode"]')) { closeLibrary(); const id = studio.createFile('python', 'sans titre'); if (libFolder) { const l = codeList(), f = l.find(x => x.id === id); if (f) { f.folder = libFolder; store.set('plume-codes', JSON.stringify(l)); } } studio.openFile(id); return; }
-  if (t.closest('[data-k="opencode"]')) { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.style.display = 'none'; i.accept = (window.plumeIOSPick ? window.plumeCodeAcceptIOS : window.plumeCodeAccept) || 'text/*'; i.onchange = () => { const fl = [...i.files]; i.remove(); if (!fl.length) return; closeLibrary(); fl.forEach(f => studio.importFile(f)); }; document.body.append(i); i.click(); return; }
+  if (t.closest('[data-k="opencode"]')) { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.style.display = 'none'; i.accept = (window.plumeIOSPick ? window.plumeCodeAcceptIOS : window.plumeCodeAccept) || 'text/*'; i.onchange = () => { const fl = [...i.files]; i.remove(); if (!fl.length) return; const into = libFolder; closeLibrary(); fl.reduce((p, f) => p.then(() => { const had = new Set(codeList().map(x => x.id)); return studio.importFile(f).then(() => { if (!into) return; const l = codeList(); l.forEach(x => { if (!had.has(x.id)) x.folder = into; }); store.set('plume-codes', JSON.stringify(l)); }); }), Promise.resolve()); }; document.body.append(i); i.click(); return; }
   const o = t.closest('[data-code-open]'); if (o) { closeLibrary(); studio.openFile(o.dataset.codeOpen); return; }
   const m = t.closest('[data-code-more]'); if (m) { const id = m.dataset.codeMore, f = codeList().find(x => x.id === id); if (!f) return;
     const upd = fn => { const l = codeList(), x = l.find(y => y.id === id); if (x) { fn(x); store.set('plume-codes', JSON.stringify(l)); } };
-    itemMenu(m, { name: f.name, folder: f.folder, open: () => { closeLibrary(); studio.openFile(id); }, rename: n => upd(x => { const ext = (/\.[a-z0-9]+$/i.exec(x.name) || [''])[0]; x.name = /\.[a-z0-9]+$/i.test(n) ? n : n + ext; }), move: to => upd(x => { x.folder = to || undefined; }), remove: () => studio.remove(id),
-      dup: () => { const l = codeList(), nid = newId(); if (!store.set('plume-code:' + nid, store.get('plume-code:' + id) || '')) return false; l.unshift({ ...f, id: nid, updated: Date.now(), created: Date.now() }); store.set('plume-codes', JSON.stringify(l)); },
+    itemMenu(m, { name: f.name, folder: f.folder, open: () => { closeLibrary(); studio.openFile(id); }, rename: n => upd(x => { const ext = (/\.[a-z0-9]+$/i.exec(x.name) || [''])[0]; x.name = /\.[a-z0-9]+$/i.test(n) ? n : n + ext; x.lang = studio.langFor(x.name) || x.lang; }), move: to => upd(x => { x.folder = to || undefined; }), remove: () => studio.remove(id),
+      dup: () => { const l = codeList(), nid = newId(); if (!store.set('plume-code:' + nid, store.get('plume-code:' + id) || '')) return false; l.unshift({ ...f, id: nid, updated: Date.now(), created: Date.now() }); copyCover(id, nid); store.set('plume-codes', JSON.stringify(l)); },
       file: () => deliver([new File([store.get('plume-code:' + id) || ''], f.name, { type: 'text/plain' })]), cover: b => coverMenu(b, id, 'code', f.name) }); }
 }, true);
 libBody.addEventListener('click', e => {
@@ -9444,7 +9457,8 @@ libBody.addEventListener('click', e => {
     const trash = trashList(), t = trash.splice(+r.dataset.restore, 1)[0]; store.set('plume-trash', JSON.stringify(trash));
     if (t) {
       // Le document retrouve son identifiant (liens [[…]] et versions) et son dossier s'il existe encore.
-      const id = t.id && /^[a-z0-9]{4,40}$/.test(t.id) && !docs.some(d => d.id === t.id) && !store.get('plume-doc:' + t.id) ? t.id : newId();
+      const same = t.id && /^[a-z0-9]{4,40}$/.test(t.id) && !docs.some(d => d.id === t.id), live = same && store.get('plume-doc:' + t.id); if (live) t.html = live;   // modifié sur un autre appareil après la suppression : c'est cette version qui revient
+      const id = same ? t.id : newId();
       const d = { id, title: t.title || 'Sans titre', goal: t.goal || 0, updated: Date.now(), created: t.created || Date.now() }; if (t.noCheck) d.noCheck = true; if (t.track) d.track = true;
       if (t.folder && folderOf(t.folder)) d.folder = t.folder;
       if (!store.set('plume-doc:' + id, t.html || '<p><br></p>')) { trash.splice(+r.dataset.restore, 0, t); store.set('plume-trash', JSON.stringify(trash)); toast('Mémoire pleine : impossible de récupérer ce document.'); renderLibrary(); return; }
@@ -9453,7 +9467,7 @@ libBody.addEventListener('click', e => {
     renderLibrary(); return;
   }
   const pg = e.target.closest('[data-purge]');
-  if (pg) { const trash = trashList(), t = trash.splice(+pg.dataset.purge, 1)[0]; store.set('plume-trash', JSON.stringify(trash)); if (t?.id && !docs.some(d => d.id === t.id)) try { localStorage.removeItem('plume-ver:' + t.id); } catch(e) {} renderLibrary(); return; }
+  if (pg) { const trash = trashList(), t = trash.splice(+pg.dataset.purge, 1)[0]; store.set('plume-trash', JSON.stringify(trash)); if (t?.id && !docs.some(d => d.id === t.id)) try { localStorage.removeItem('plume-ver:' + t.id); localStorage.removeItem('plume-cover:' + t.id); } catch(e) {} renderLibrary(); return; }
   const more = e.target.closest('[data-more]');
   if (more) {
     const id = more.dataset.more, d = docs.find(x => x.id === id); if (!d) return;
@@ -9472,7 +9486,7 @@ libBody.addEventListener('click', e => {
         if (m === 'move') { folderPicker(more, 'Déplacer vers', d.folder || null, null, to => { if (to) d.folder = to; else delete d.folder; saveDocs(); renderLibrary(); toast(to ? `Déplacé dans « ${folderOf(to)?.name} »` : 'Sorti du dossier'); }); return; }
         closePop();
         if (m === 'open') { closeLibrary(); openDoc(id); }
-        if (m === 'dup') { if (id === activeId) save(); const nid = newId(), src = store.get('plume-doc:' + id) || ''; let ok = store.set('plume-doc:' + nid, src); if (!ok && freeSpace()) ok = store.set('plume-doc:' + nid, src); if (!ok) { toast('Mémoire pleine : impossible de dupliquer ce document.'); return; } const nd = { id: nid, title: d.title, goal: d.goal || 0, updated: Date.now(), created: Date.now() }; if (d.noCheck) nd.noCheck = true; if (d.track) nd.track = true; if (d.folder) nd.folder = d.folder; docs.push(nd); saveDocs(); renderLibrary(); toast('Fichier dupliqué'); }
+        if (m === 'dup') { if (id === activeId) save(); const nid = newId(), src = store.get('plume-doc:' + id) || ''; let ok = store.set('plume-doc:' + nid, src); if (!ok && freeSpace()) ok = store.set('plume-doc:' + nid, src); if (!ok) { toast('Mémoire pleine : impossible de dupliquer ce document.'); return; } const nd = { id: nid, title: d.title, goal: d.goal || 0, updated: Date.now(), created: Date.now() }; if (d.noCheck) nd.noCheck = true; if (d.track) nd.track = true; if (d.folder) nd.folder = d.folder; docs.push(nd); copyCover(id, nid); saveDocs(); renderLibrary(); toast('Fichier dupliqué'); }
         if (m === 'file') { if (id === activeId) save(); const box = document.createElement('div'); box.innerHTML = store.get('plume-doc:' + id) || ''; box.querySelectorAll('.math:empty').forEach(x => x.textContent = x.dataset.display === '1' ? `$$${x.dataset.tex}$$` : `$${x.dataset.tex}$`); deliver([fileFor(box.innerHTML, d.title)]); }
         if (m === 'del') { if (trashDoc(id) !== false) toast('Document supprimé. Il reste récupérable dans « Supprimés récemment ».'); renderLibrary(); }
       });
@@ -11399,7 +11413,7 @@ const carnet = (() => {
   // Pendant un zoom ou un défilement : redessin à chaque image (jamais de pixels visibles, comme GoodNotes).
   let shRaf = 0;
   function sharpNow(tight){ if (shRaf) return; shRaf = requestAnimationFrame(() => { shRaf = 0; sharp(tight); }); }
-  const sharpCovers = () => pageEls.every(pg => { if (!pg._vis) return true; const c = pg.querySelector('canvas.cn-sharp'), V = viewRect(pg); if (!V) return true; if (!c) return isBoard() ? false : !(z * dpr() > scaleFor(pg.offsetWidth / z, pg.offsetHeight / z) * 1.05);
+  const sharpCovers = () => pageEls.every(pageCovers), pageCovers = (pg => { if (!pg._vis) return true; const c = pg.querySelector('canvas.cn-sharp'), V = viewRect(pg); if (!V) return true; if (!c) return isBoard() ? false : !(z * dpr() > scaleFor(pg.offsetWidth / z, pg.offsetHeight / z) * 1.05);
     const x = parseFloat(c.style.left), y = parseFloat(c.style.top), w = parseFloat(c.style.width), h = parseFloat(c.style.height); return V.x >= x - 1 && V.y >= y - 1 && V.x + V.w <= x + w + 1 && V.y + V.h <= y + h + 1; });
   // ---------- PDF vectoriel : chaque tuile visible est redessinée depuis le PDF lui-même, à la résolution de l'écran ----------
   const b64of = u8 => { let s = ''; for (let k = 0; k < u8.length; k += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(k, k + 0x8000)); return btoa(s); };
@@ -11437,9 +11451,13 @@ const carnet = (() => {
   }
   function sharp(tight){
     if (!el || el.hidden || !data) return;
-    pageEls.forEach((pg, i) => sharpOne(pg, i, tight));
+    const only = tight === 'pan' && !isBoard(); if (tight === 'pan') tight = false;   // en défilant : seulement les pages qui arrivent
+    pageEls.forEach((pg, i) => { if (!(only && pageCovers(pg))) sharpOne(pg, i, tight); });
   }
-  async function pageCanvas(i, s, tile){
+  const paint0 = (...a) => paint(...a);
+  // light : version claire (PDF, impression), sans toucher aux pages affichées
+  async function pageCanvas(i, s, tile, light){
+    const own = cur && cur.id, paint = (...a) => { if (light && (!cur || cur.id !== own)) throw new Error('carnet changé'); const k = lightOut; lightOut = !!light; try { return paint0(...a); } finally { lightOut = k; } };
     const P = data.pages[i]; if (P.bg) await loadImg(P.bg); await Promise.all(P.items.filter(it => it.t === 'img').map(it => loadImg(it.key)));
     const { w, h } = sizeOf(i), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); if (isBoard()) { const B = boardBox(i); paint(c.getContext('2d'), i, s, false, B.x, B.y); } else { curTile = tile || null; try { paint(c.getContext('2d'), i, s); } finally { curTile = null; } } return c;
   }
@@ -11847,6 +11865,7 @@ const carnet = (() => {
       touches.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), x0: e.clientX, y0: e.clientY });
       pan = { id: e.pointerId, x: e.clientX, y: e.clientY, vx: 0, vy: 0, t: performance.now(), sx: sc.scrollLeft, sy: sc.scrollTop, moved: false, pg: e.target.closest('.cn-page') || (isBoard() ? pageEls[0] : null) }; return;
     }
+    if (e.pointerType === 'touch' && (act && act.pen || performance.now() - penAt < 300)) return;   // la paume posée pendant qu'on écrit ne fait rien
     if (e.pointerType === 'touch' || e.pointerType === 'pen') { cancelAnimationFrame(momo); momo = 0; }
     if (e.pointerType === 'touch') {
       touches.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), x0: e.clientX, y0: e.clientY });
@@ -11885,7 +11904,9 @@ const carnet = (() => {
   function animZoom(to, x, y){ const from = z, t0 = performance.now(), D = 320; const f = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); setZoom(from + (to - from) * e, x, y); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
   function dblTap(e){ const now = performance.now(), L = lastTap; lastTap = { t: now, x: e.clientX, y: e.clientY };
     if (L && now - L.t < 330 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 36) { lastTap = null; zoomToggle(e.clientX, e.clientY); return true; } return false; }
+  let penAt = -1e9;
   function onUp(e){
+    if (e.pointerType === 'pen') penAt = performance.now();
     if ((e.pointerType === 'touch' || e.pointerType === 'pen') && touches.has(e.pointerId)) {
       const t = touches.get(e.pointerId); touches.delete(e.pointerId);
       if (gest) { if (!touches.size) { if (!gest.moved && performance.now() - gest.t < 280) undo(); gest = null; settle(); } return; } // tape à deux doigts : annuler
@@ -12044,7 +12065,7 @@ const carnet = (() => {
       a.draw = () => { clr(ctx); if (r) { ctx.setLineDash([5, 4]); ctx.strokeStyle = '#0a84ff'; ctx.strokeRect(r.x, r.y, r.w, r.h); } };
       a.up = () => { const g = r && r.w > 60 && r.h > 50 ? r : { x: s0[0], y: s0[1], w: 380, h: 280 }; const it = { t: 'graph', x: r1((isBoard() ? g.x : Math.min(g.x, P.w - g.w))), y: r1(g.y), w: r1(g.w), h: r1(g.h), f: [], v: [-5, 5, -4, 4] }; graphEditor(i, it, true); };
     } else return;
-    act = a;
+    act = a; act.pen = e.pointerType === 'pen';
   }
   // le laser garde son canevas après le lever
   const _clearLive = clearLive;
@@ -12099,7 +12120,11 @@ const carnet = (() => {
   function paste(){ if (!clip) return; const i = visiblePage(), P = data.pages[i], u = snap(i), start = P.items.length; clip.forEach(it => { const c = xform(it, 30, 30, 1, 0, 0); P.items.push(c.t === 'img' && clipFrom !== cur.id ? ownImg(c, i) : c); }); render(i); commitSnap(u); setTool('lasso'); sel = { i, idx: clip.map((_, j) => start + j) }; showSel(); }
 
   // ---------- texte ----------
+  // l'app passe en arrière-plan : un texte en cours de frappe est rangé avant l'enregistrement
+  addEventListener('visibilitychange', () => { if (document.hidden) el?.querySelector('.cn-ta')?.blur(); }, true);
+  addEventListener('pagehide', () => el?.querySelector('.cn-ta')?.blur(), true);
   function editText(i, [x, y], existing){
+    el.querySelector('.cn-ta')?.blur();   // le texte précédent d'abord, sinon Annuler effaçait les deux
     const P = data.pages[i], pg = pageEls[i];
     let it = existing || P.items.slice().reverse().find(t => t.t === 'text' && (() => { const b = bbox(t); return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; })());
     const isNew = !it; if (isNew) it = { t: 'text', x: r1(x), y: r1(y - tset.textS * .6), w: r1(isBoard() ? 420 : Math.max(120, Math.min(420, P.w - x - 20))), s: tset.textS, c: tset.penC, v: '' };
@@ -12228,16 +12253,16 @@ const carnet = (() => {
     return new Blob(out, { type: 'application/pdf' });
   }
   async function exportPDF(){
-    await flush(); toast('Préparation du PDF'); const parts = []; lightOut = true; try {
-    for (let i = 0; i < data.pages.length; i++) { const { w, h } = sizeOf(i), s = Math.min(2.2, Math.sqrt(14e6 / (w * h))), c = await pageCanvas(i, s), b = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)); parts.push({ bytes: new Uint8Array(await b.arrayBuffer()), iw: c.width, ih: c.height, pw: w * .75, ph: h * .75 }); } } finally { lightOut = false; }
-    deliver([new File([makePDF(parts)], (cur.name || 'Carnet') + '.pdf', { type: 'application/pdf' })]);
+    await flush(); toast('Préparation du PDF'); const parts = [], own = cur.id, name = cur.name; try {
+    for (let i = 0; i < data.pages.length; i++) { const { w, h } = sizeOf(i), s = Math.min(2.2, Math.sqrt(14e6 / (w * h))), c = await pageCanvas(i, s, null, true), b = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)); if (!cur || cur.id !== own) throw 0; parts.push({ bytes: new Uint8Array(await b.arrayBuffer()), iw: c.width, ih: c.height, pw: w * .75, ph: h * .75 }); } } catch(e) { toast('Export arrêté : un autre fichier a été ouvert.'); return; }
+    deliver([new File([makePDF(parts)], (name || 'Carnet') + '.pdf', { type: 'application/pdf' })]);
   }
   async function printCarnet(){
     await flush(); let box = document.getElementById('carnet-print'); if (!box) { box = document.createElement('div'); box.id = 'carnet-print'; document.body.append(box); }
-    const urls = []; lightOut = true; try { for (let i = 0; i < data.pages.length; i++) { const { w, h } = sizeOf(i); urls.push((await pageCanvas(i, Math.min(2, Math.sqrt(14e6 / (w * h))))).toDataURL('image/jpeg', .9)); } } finally { lightOut = false; }
+    const urls = []; try { for (let i = 0; i < data.pages.length; i++) { const { w, h } = sizeOf(i); urls.push((await pageCanvas(i, Math.min(2, Math.sqrt(14e6 / (w * h))), null, true)).toDataURL('image/jpeg', .9)); } } catch(e) { return; }
     box.innerHTML = `<style>@media screen{#carnet-print{display:none}}@media print{@page{margin:0}body.print-carnet > :not(#carnet-print){display:none!important}#carnet-print{display:block}#carnet-print img{display:block;width:100%;page-break-after:always;break-after:page}}</style>` + urls.map(u => `<img src="${u}" alt="">`).join('');
     document.body.classList.add('print-carnet'); const done = () => { document.body.classList.remove('print-carnet'); box.innerHTML = ''; removeEventListener('afterprint', done); };
-    addEventListener('afterprint', done); try { window.print(); } catch(e) { toast("L'impression n'est pas autorisée ici."); } setTimeout(() => { if (!matchMedia('print').matches) done(); }, 1500);
+    addEventListener('afterprint', done); try { window.print(); } catch(e) { toast("L'impression n'est pas autorisée ici."); } setTimeout(() => { if (!matchMedia('print').matches) done(); }, window.__plumeNativePrint ? 120000 : 1500);
   }
 
   // ---------- PDF à annoter ----------
@@ -12246,7 +12271,7 @@ const carnet = (() => {
     try {
       toast('Ouverture du PDF'); const lib = await loadPdfJs(), bytes = new Uint8Array(await file.arrayBuffer()), pdfKey = newId(); await kv.set('cpdf:' + pdfKey, b64of(bytes)); const pdf = await lib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
       const pages = []; let ptext = '';
-      for (let k = 1; k <= Math.min(pdf.numPages, 200); k++) {
+      for (let k = 1; k <= Math.min(pdf.numPages, 1000); k++) {
         const pg = await pdf.getPage(k), vp0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 2000 / vp0.width }), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
         const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: ctx, viewport: vp }).promise;
         const key = newId(); await kv.set('cimg:' + key, c.toDataURL('image/jpeg', .85));
@@ -12296,7 +12321,9 @@ const carnet = (() => {
     kv.set('carnet:' + id, JSON.stringify(d)); store.set('plume-cn-last', id); return id;
   }
   // efface pour de bon le contenu (corbeille vidée)
-  function wipe(id){ kv.get('carnet:' + id).then(t => { try { (JSON.parse(t).pages || []).forEach(P => { if (P.bg) kv.del('cimg:' + P.bg); P.items.forEach(it => it.t === 'img' && kv.del('cimg:' + it.key)); }); } catch(e) {} kv.del('carnet:' + id); kv.del('cthumb:' + id); kv.del('ctext:' + id); }); }
+  function wipe(id){ kv.get('carnet:' + id).then(t => { try { (JSON.parse(t).pages || []).forEach(P => { if (P.bg) kv.del('cimg:' + P.bg); P.items.forEach(it => it.t === 'img' && kv.del('cimg:' + it.key)); }); } catch(e) {} kv.del('carnet:' + id); kv.del('cthumb:' + id); kv.del('ctext:' + id); try { localStorage.removeItem('plume-cover:' + id); } catch(e) {}
+    // le PDF d'origine aussi, sauf si une copie du fichier s'en sert encore
+    try { const ks = new Set((JSON.parse(t).pages || []).map(P => P.pdf && P.pdf[0]).filter(Boolean)); if (ks.size) (async () => { for (const c of [...list(), ...binList().filter(b => b.k !== 'code')]) { if (c.id === id) continue; const o = await kv.get('carnet:' + c.id); if (o) for (const k of [...ks]) if (o.includes(k)) ks.delete(k); } ks.forEach(k => kv.del('cpdf:' + k)); })(); } catch(e) {} }); }
   const revive = id => { gone.delete(id); };
   // copie complète : les images sont copiées aussi, sinon supprimer l'un viderait l'autre
   async function duplicate(id){
@@ -12305,7 +12332,7 @@ const carnet = (() => {
     const d = t ? JSON.parse(t) : null, nid = newId(), img = async k => { const v = await kv.get('cimg:' + k), nk = newId() + k.slice(-4); if (v != null) await kv.set('cimg:' + nk, v); return nk; };
     for (const P of d?.pages || []) { if (P.bg) P.bg = await img(P.bg); for (const it of P.items || []) if (it.t === 'img' && it.key) it.key = await img(it.key); }
     if (d) await kv.set('carnet:' + nid, JSON.stringify(d)); for (const k of ['cthumb:', 'ctext:']) { const v = await kv.get(k + id); if (v != null) await kv.set(k + nid, v); }
-    const l = list(); l.unshift({ ...m, id: nid, updated: Date.now(), created: Date.now() }); saveList(l); return true;
+    const l = list(); l.unshift({ ...m, id: nid, updated: Date.now(), created: Date.now() }); saveList(l); copyCover(id, nid); return true;
   }
   async function remove(id){
     if (cur && cur.id === id && data) await flush();
@@ -13102,12 +13129,21 @@ const studio = (() => {
   let sink = null;
   const out = (text, cls) => {
     if (sink) return sink(text, cls);
-    const o = el.querySelector('.st-out'), line = document.createElement('div');
-    line.className = 'st-line' + (cls ? ' ' + cls : ''); line.textContent = text;
-    o.append(line); o.scrollTop = o.scrollHeight;
+    outQ.push([text, cls]); if (outQ.length > 4000) { outQ.splice(0, 2000); outCut = true; }
+    if (!outT) outT = setTimeout(outFlush, 16);
+  };
+  // Les lignes arrivent par paquets, 2 000 au plus : un programme bavard ne fige plus la page.
+  let outQ = [], outT = 0, outCut = false;
+  const outFlush = () => {
+    clearTimeout(outT); outT = 0; if (!outQ.length || !el) return;
+    const o = el.querySelector('.st-out'), fr = document.createDocumentFragment(), q = outQ.length > 2000 ? (outCut = true, outQ.slice(-2000)) : outQ; outQ = [];
+    q.forEach(([t, c]) => { const line = document.createElement('div'); line.className = 'st-line' + (c ? ' ' + c : ''); line.textContent = t; fr.append(line); });
+    o.append(fr); let n = o.childElementCount - 2000; if (n > 0) { outCut = true; while (n-- > 0) o.firstElementChild.remove(); }
+    if (outCut) { outCut = false; o.querySelector('.st-cut')?.remove(); const c = document.createElement('div'); c.className = 'st-line st-info st-cut'; c.textContent = 'Début de la sortie masqué'; o.prepend(c); }
+    o.scrollTop = o.scrollHeight;
   };
   const outImg = src => { if (sink) return sink('(une figure : ouvre-la dans l\'espace Code pour la voir)', 'st-info');
-    const o = el.querySelector('.st-out'), im = document.createElement('img'); im.className = 'st-fig'; im.src = src; im.alt = 'Figure'; im.style.cssText = 'display:block;max-width:100%;margin:8px 0;border-radius:10px;background:#fff'; o.append(im); im.onload = () => { o.scrollTop = o.scrollHeight; }; };
+    outFlush(); const o = el.querySelector('.st-out'), im = document.createElement('img'); im.className = 'st-fig'; im.src = src; im.alt = 'Figure'; im.style.cssText = 'display:block;max-width:100%;margin:8px 0;border-radius:10px;background:#fff'; o.append(im); im.onload = () => { o.scrollTop = o.scrollHeight; }; };
   const fmt = v => { if (typeof v === 'string') return v; try { return JSON.stringify(v, null, v && typeof v === 'object' && JSON.stringify(v).length > 60 ? 2 : 0) ?? String(v); } catch(e) { return String(v); } };
   const setRun = on => { running = on; el.querySelector('#st-run').hidden = on; el.querySelector('#st-stop').hidden = !on; el.querySelector('.st-state').textContent = on ? 'En cours' : ''; };
   // --- Python ---
@@ -13192,8 +13228,9 @@ if 'matplotlib.pyplot' in sys.modules:
   async function runPython(src, repl, limit){
     if (engine() === 'lite') return runLite(src);
     if (!pyWBroken) {
-      try { await pyWorker(); }
+      const no = runNo; try { await pyWorker(); }
       catch (e) { pyWBroken = true; out('Python en arrière-plan indisponible (' + (e.message || e) + ') : essai dans la page.', 'st-info'); }
+      if (no !== runNo) return;   // arrêté pendant le chargement de Python
       if (pyW && !pyWBroken) {
         const w = pyW;
         return new Promise(res => {
@@ -13278,10 +13315,13 @@ if 'matplotlib.pyplot' in sys.modules:
     });
     execQ = job.catch(() => {}); return job;
   }
+  let runNo = 0;
   function stop(){
+    runNo++;
     // Ce qui tourne, pas le fichier affiché : on a pu passer à un fichier Python pendant qu'un JavaScript tournait.
     if (jsWorker && jsResolve) { jsWorker.terminate(); jsWorker = null; out('Arrêté.', 'st-warn'); jsResolve(); }
     else if (pyW && pyWRun) { pyWKill(); out('Arrêté. (Python repart à zéro au prochain lancement : les variables de la console sont effacées.)', 'st-warn'); }
+    else if (running && !pyWBroken) out('Arrêté.', 'st-warn');
     else if (py && running) out('Python ne peut pas être interrompu en cours de route : attends la fin, ou recharge la page.', 'st-warn');
     setRun(false);
   }
@@ -13316,9 +13356,9 @@ if 'matplotlib.pyplot' in sys.modules:
   function loadCur(){
     if (!cm) return syncUI();
     const f = cur(), lg = lang();
-    cm.setOption('mode', LANGS[lg].mode); cm.setOption('indentUnit', /python|ocaml/.test(lg) ? 4 : 2); cm.setOption('lineWrapping', !!cp.wrap); // écran tactile : les lignes longues passent à la ligne, rien ne défile dans le vide sur le côté
+    cm.setOption('mode', LANGS[lg].mode); cm.setOption('indentUnit', cp.tab || 4); cm.setOption('tabSize', cp.tab || 4); cm.setOption('lineWrapping', !!cp.wrap); // écran tactile : les lignes longues passent à la ligne, rien ne défile dans le vide sur le côté
     cm.setValue(f ? getText(f.id) : ''); cm.clearHistory(); cm.setOption('readOnly', !f);
-    el.querySelector('.st-out').innerHTML = ''; el.querySelector('.st-state').textContent = '';
+    outQ = []; el.querySelector('.st-out').innerHTML = ''; el.querySelector('.st-state').textContent = '';
     syncUI(); mdPreview(); if (lg === 'html' && f) el.querySelector('.st-preview').srcdoc = cm.getValue(); cm.focus();
   }
   function openFile(id){ flush(); curId = id; store.set('plume-code-cur', id); open(); loadCur(); }
@@ -13329,7 +13369,7 @@ if 'matplotlib.pyplot' in sys.modules:
   function rename(){
     const f = cur(); if (!f) return;
     askName(el.querySelector('#st-file'), 'Renommer le fichier', f.name, n => {
-    const l = files(), x = l.find(y => y.id === f.id); if (!x) return; x.name = n.trim().slice(0, 80);
+    const l = files(), x = l.find(y => y.id === f.id); if (!x) return; { const old = (/\.[a-z0-9]+$/i.exec(x.name) || [''])[0]; n = n.trim().slice(0, 80); x.name = /\.[a-z0-9]+$/i.test(n) ? n : n + old; }
     const ext = (/\.([a-z0-9]+)$/i.exec(x.name) || [])[1]?.toLowerCase(); if (ext && EXT_LANG[ext]) x.lang = EXT_LANG[ext];
     saveFiles(l); loadCur(); renderLibrary?.(); });
   }
@@ -13484,7 +13524,7 @@ if 'matplotlib.pyplot' in sys.modules:
         keyMap: 'sublime', foldGutter: true, gutters: ['CodeMirror-linenumbers', 'CodeMirror-foldgutter'],
         highlightSelectionMatches: { showToken: /\w/, minChars: 2, delay: 150 },
         extraKeys: {
-          'Ctrl-G': 'jumpToLine', 'Cmd-L': 'jumpToLine', 'Ctrl-H': 'replace', 'Cmd-Alt-F': 'replace',
+          'Ctrl-G': 'jumpToLine', 'Alt-Up': 'swapLineUp', 'Alt-Down': 'swapLineDown', 'Shift-Cmd-K': 'deleteLine', 'Cmd-P': () => exportCode('pdf'), 'Ctrl-H': 'replace', 'Cmd-Alt-F': 'replace',
           'Ctrl-Enter': () => run(cm.getValue()), 'Cmd-Enter': () => run(cm.getValue()),
           'Ctrl-/': 'toggleComment', 'Cmd-/': 'toggleComment',
           Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection(' '.repeat(c.getOption('indentUnit')), 'end'),
@@ -13512,7 +13552,7 @@ if 'matplotlib.pyplot' in sys.modules:
   const isCode = name => { const ext = (/\.([a-z0-9]+)$/i.exec(name) || [])[1]?.toLowerCase(); return !!ext && !!EXT_LANG[ext] && !/^(html|htm|md|markdown|txt)$/.test(ext); };
   window.addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
-  return { print: () => exportCode('pdf'), open, close, toggle: () => (el && !el.hidden ? close() : open()), openFile, files, createFile, remove, importFile, isCode, LANGS, exec, ensureCM: loadCM };
+  return { print: () => exportCode('pdf'), open, close, toggle: () => (el && !el.hidden ? close() : open()), openFile, files, createFile, remove, importFile, isCode, langFor: n => EXT_LANG[((/\.([a-z0-9]+)$/i.exec(n || '') || [])[1] || '').toLowerCase()], LANGS, exec, ensureCM: loadCM };
 })();
 window.plumeStudio = studio;
 document.addEventListener('scroll', e => { const t = e.target; if (t && t.classList && t.classList.contains('st-scroll')) { t.classList.toggle('more-l', t.scrollLeft > 2); t.classList.toggle('more-r', t.scrollLeft < t.scrollWidth - t.clientWidth - 2); } }, true);
@@ -13975,17 +14015,23 @@ const plumeSync = (() => {
   const now = () => Math.max(Date.now(), 2);
 
   // État d'une liste : quand chaque élément a été ajouté (1) ou supprimé (0) pour la dernière fois.
+  const NAMED = ['title', 'ctitle', 'name', 'folder', 'parent'];
   function noteList(key, oldV, newV){
     const st = meta.x[key] || (meta.x[key] = {}), t = now();
     const a = new Set(parseList(oldV).map(x => x.id)), b = new Set(parseList(newV).map(x => x.id));
     a.forEach(id => { if (!b.has(id)) st[id] = [t, 0]; });
     b.forEach(id => { if (!a.has(id) && !(st[id] && st[id][1])) st[id] = [t, 1]; });
+    // nom ou dossier changé : daté à part, pour que l'autre appareil ne l'annule pas en modifiant autre chose
+    const was = new Map(parseList(oldV).map(x => [x.id, x]));
+    parseList(newV).forEach(x => { const o = was.get(x.id); if (o && NAMED.some(k => o[k] !== x[k])) { st[x.id] = st[x.id] ? st[x.id].slice(0, 2) : [1, 1]; st[x.id][2] = t; } });
     const old = t - 90 * 864e5; for (const id in st) if (!st[id][1] && st[id][0] < old) delete st[id];
   }
+  // jamais plus ancien que la version déjà reçue, même si l'horloge de cet appareil retarde
+  const later = key => Math.max(now(), (meta.t[key] || 0) + 1);
   function touched(key, oldV, newV){
     if (applying) return;
     if (LISTS[key]) noteList(key, oldV, newV);
-    meta.t[key] = now(); saveMeta(); queue(key);
+    meta.t[key] = later(key); saveMeta(); queue(key);
   }
   // Toute écriture de Plume passe par ici, sans toucher au reste du code.
   P.setItem = function(k, v){ const mine = this === localStorage && LS.test(k), old = mine ? oGet.call(this, k) : null; const r = oSet.call(this, k, v); if (mine && old !== String(v)) touched(k, old, String(v)); return r; };
@@ -14032,9 +14078,10 @@ const plumeSync = (() => {
     }
     const s = typeof v === 'string' ? v : JSON.stringify(v), j = typeof v === 'string' ? 0 : 1, h = hash(s) + (x ? hash(x) : '');
     if (prev && !prev.del && prev.t >= t && meta.h[key] === h) return;
-    const n = Math.max(1, Math.ceil(s.length / PART));
-    for (let i = 1; i < n; i++) await col.doc(id + '.p' + i).set({ k: key, t, i, v: s.slice(i * PART, (i + 1) * PART) });
-    const body = { k: key, t, n, v: s.slice(0, PART) }; if (j) body.j = 1; if (x) body.x = x;
+    const cut = [0]; while (s.length - cut[cut.length - 1] > PART) { let p = cut[cut.length - 1] + PART; const c = s.charCodeAt(p - 1); if (c >= 0xD800 && c <= 0xDBFF) p--; cut.push(p); }   // jamais au milieu d'un emoji
+    const n = cut.length; cut.push(s.length);
+    for (let i = 1; i < n; i++) await col.doc(id + '.p' + i).set({ k: key, t, i, v: s.slice(cut[i], cut[i + 1]) });
+    const body = { k: key, t, n, v: s.slice(0, cut[1]) }; if (j) body.j = 1; if (x) body.x = x;
     await col.doc(id).set(body); remote.set(id, body);
     for (let i = n; i < (prev && prev.n || 1); i++) await col.doc(id + '.p' + i).delete();
     meta.h[key] = h; saveMeta();
@@ -14053,16 +14100,35 @@ const plumeSync = (() => {
     const remWins = (remT || 0) > (meta.t[key] || 0);
     let L = parseList(localV); const R = parseList(remV), sl = meta.x[key] || (meta.x[key] = {});
     let sr = {}; try { sr = JSON.parse(remX || '{}') || {}; } catch(e) {}
-    for (const id in sr) if (!sl[id] || sr[id][0] > sl[id][0]) sl[id] = sr[id];
-    let xNewer = false; for (const id in sl) if (!sr[id] || sl[id][0] > sr[id][0]) xNewer = true;
+    const nl = {}, nr = {};   // date du dernier nom / dossier, ici et là-bas
+    for (const id in sl) nl[id] = sl[id][2] || 0; for (const id in sr) nr[id] = sr[id][2] || 0;
+    for (const id in sr) { if (!sl[id] || sr[id][0] > sl[id][0]) sl[id] = sr[id].slice(0, 2); const m = Math.max(nl[id] || 0, nr[id] || 0); if (m) sl[id][2] = m; }
+    let xNewer = false; for (const id in sl) if (!sr[id] || sl[id][0] > sr[id][0] || (sl[id][2] || 0) > (sr[id][2] || 0)) xNewer = true;
+    const named = (win, o, id) => { const a = nl[id] || 0, b = nr[id] || 0; if (!o || a === b) return win; const src = a > b ? (o.l || win) : (o.r || win); if (src === win) return win; const c = { ...win }; NAMED.forEach(k => { if (src[k] === undefined) delete c[k]; else c[k] = src[k]; }); return c; };
     // Nouvel appareil : le document d'exemple créé à l'ouverture ne rejoint pas tes vrais fichiers.
     if (fresh && key === 'plume-docs' && R.length) L = L.filter(d => { if (R.some(r => r.id === d.id)) return true; const h = (lsGet('plume-doc:' + d.id) || '').trim(); if (h === SAMPLE.trim() || h === '<p><br></p>' || !h) { lsRem('plume-doc:' + d.id); return false; } return true; });
     const alive = id => !sl[id] || sl[id][1];
     const rm = new Map(R.map(x => [x.id, x])), out = [], seen = new Set();
-    for (const it of L) { if (!alive(it.id)) continue; const r = rm.get(it.id), ru = r ? r.updated || r.at || 0 : 0, lu = it.updated || it.at || 0; out.push(r && (ru > lu || (ru === lu && remWins)) ? r : it); seen.add(it.id); }
+    for (const it of L) { if (!alive(it.id)) continue; const r = rm.get(it.id), ru = r ? r.updated || r.at || 0 : 0, lu = it.updated || it.at || 0; out.push(named(r && (ru > lu || (ru === lu && remWins)) ? r : it, r && { l: it, r }, it.id)); seen.add(it.id); }
     for (const it of R) if (!seen.has(it.id) && alive(it.id)) { out.push(it); seen.add(it.id); }
     if (key === 'plume-trash') out.sort((a, b) => (b.at || 0) - (a.at || 0)); // corbeille : le plus récent d'abord (Rouvrir prend le premier)
     return { v: JSON.stringify(out), push: xNewer || sig(out) !== sig(R) };
+  }
+  // Le même fichier modifié sur deux appareils sans s'être vus : la version la plus récente gagne, l'autre est gardée dans une copie à côté.
+  const twins = {};
+  function keepBoth(key, id, m){
+    const base = meta.h[key], mine = lsGet(key); if (m.del || !base || base === 'del' || mine == null) return;
+    const a = assemble(id); if (!a || a.del || a.s === mine || hash(a.s) === base || hash(mine) === base) return;
+    const lost = (meta.t[key] || 0) >= m.t ? a.s : mine, bare = s => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); if (!bare(lost) || bare(lost) === bare(lost === mine ? a.s : mine)) return;
+    setTimeout(() => { try {
+      const isDoc = key.startsWith('plume-doc:'), fid = key.slice(key.indexOf(':') + 1), l = isDoc ? docs : parseList(lsGet('plume-codes')), f = l.find(x => x.id === fid); if (!f) return;
+      const tw = twins[key], again = tw && Date.now() - tw.at < 6e5 && l.some(x => x.id === tw.id), nid = again ? tw.id : newId();
+      if (!store.set((isDoc ? 'plume-doc:' : 'plume-code:') + nid, lost)) return;
+      twins[key] = { id: nid, at: again ? tw.at : Date.now() }; if (again) return;
+      const c = { ...f, id: nid, updated: Date.now(), created: Date.now() };
+      if (isDoc) { c.title = c.ctitle = f.title + ' (autre version)'; docs.push(c); saveDocs(); } else { c.name = f.name.replace(/(\.[a-z0-9]+)?$/i, ' (autre version)$1'); l.unshift(c); store.set('plume-codes', JSON.stringify(l)); }
+      toast('Modifié sur deux appareils à la fois : l’autre version est gardée à côté.'); if (!library.hidden) renderLibrary();
+    } catch(e) {} }, 0);
   }
   const changedKeys = new Set(), missed = new Set(); let missedToast = 0;
   async function apply(id){
@@ -14070,9 +14136,10 @@ const plumeSync = (() => {
     const key = m.k; if (!(LS.test(key) || (isKV(key) && KV.test(key.slice(3))))) return;
     // couvertures choisies sur deux appareils avant d'être synchronisées (même date « 1 ») : le même choix gagne partout
     const tie = COVER.test(key) && meta.t[key] === m.t && !m.del && lsGet(key) != null;
-    if ((meta.t[key] || 0) >= m.t && !LISTS[key] && !tie) return;
+    if (/^plume-(doc|code):/.test(key)) keepBoth(key, id, m);
+    if ((meta.t[key] || 0) >= m.t && !LISTS[key] && !tie) { if (meta.t[key] > m.t && !isKV(key) && !pending.has(key) && lsGet(key) != null && meta.h[key] !== hash(lsGet(key))) { pending.set(key, 1); queue(key); } return; }
     const a = assemble(id); if (!a) return;
-    if (tie) { const l = lsGet(key); if (a.s === l) return; if (coverRank(l) >= coverRank(a.s)) { meta.t[key] = now(); pending.set(key, 1); return; } }
+    if (tie) { const l = lsGet(key); if (a.s === l) return; if (coverRank(l) >= coverRank(a.s)) { meta.t[key] = later(key); pending.set(key, 1); return; } }
     let v = a.del ? null : a.s;
     if (v != null && m.j) { try { v = JSON.parse(v); } catch(e) { return; } }
     applying++;
@@ -14081,7 +14148,7 @@ const plumeSync = (() => {
         const loc = lsGet(key), M = mergeList(key, loc, v, m.x, m.t), merged = M.v;
         if (merged !== loc && sig(parseList(merged)) !== sig(parseList(loc))) { if (!lsSet(key, merged)) { missed.add(id); lastErr = 'Mémoire de l’appareil pleine'; setState('error'); return; } changedKeys.add(key); }
         meta.t[key] = Math.max(meta.t[key] || 0, m.t);
-        if (M.push) { meta.t[key] = now(); pending.set(key, 1); }
+        if (M.push) { meta.t[key] = later(key); pending.set(key, 1); }
         else meta.h[key] = hash(lsGet(key) || '[]') + hash(JSON.stringify(meta.x[key] || {}));
       } else if (isKV(key)) {
         if (!kvo) return;
@@ -14102,6 +14169,7 @@ const plumeSync = (() => {
       try {
         for (const k of ks) if (!isKV(k)) try { dispatchEvent(new StorageEvent('storage', { key: k, newValue: lsGet(k), storageArea: localStorage })); } catch(e) {}
         for (const k of ks) if (k.startsWith('kv:carnet:')) try { window.plumeCarnet?.remote?.(k.slice(10)); } catch(e) {}
+        if (ks.includes('plume-prefs')) { try { Object.assign(prefs, JSON.parse(lsGet('plume-prefs') || '{}')); applyPrefs(); } catch(e) {} }
         if (ks.includes('plume-theme')) { theme = lsGet('plume-theme') || 'auto'; applyTheme(); syncStatusColor(); }
         if (ks.includes('plume-accent') || ks.includes('plume-ui-colour')) applyAccent();
         if (ks.some(k => /^plume-(docs|codes|carnets|folders|trash|bin|prefs)$/.test(k) || COVER.test(k) || isKV(k)) && typeof renderLibrary === 'function' && !library.hidden) renderLibrary();
@@ -14125,11 +14193,13 @@ const plumeSync = (() => {
     const keys = new Set();
     try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (LS.test(k)) keys.add(k); } } catch(e) {}
     if (kvo && kvo.keys) try { (await kvo.keys()).forEach(k => KV.test(k) && keys.add('kv:' + k)); } catch(e) {}
+    const wait = new Set((window.__plumeSyncWait || []).map(x => x.replace(/\.p\d+$/, '')));   // présents dans le dossier mais pas encore descendus d'iCloud
     for (const k of keys) {
       if (!meta.t[k]) meta.t[k] = 1;
+      if (wait.has(enc(k))) continue;
       const r = remote.get(enc(k));
       if (!r || r.t < meta.t[k] || (r.t === meta.t[k] && meta.h[k] == null)) pending.set(k, 1);
-      else if (!isKV(k) && meta.h[k] && meta.h[k] !== 'del') { const v = lsGet(k); if (v != null && meta.h[k] !== hash(v) + (LISTS[k] ? hash(JSON.stringify(meta.x[k] || {})) : '')) { meta.t[k] = now(); pending.set(k, 1); } } // changé ici sans avoir été envoyé (fermé trop vite)
+      else if (!isKV(k) && meta.h[k] && meta.h[k] !== 'del') { const v = lsGet(k); if (v != null && meta.h[k] !== hash(v) + (LISTS[k] ? hash(JSON.stringify(meta.x[k] || {})) : '')) { meta.t[k] = later(k); pending.set(k, 1); } } // changé ici sans avoir été envoyé (fermé trop vite)
     }
     for (const k in meta.t) if (!keys.has(k) && !remote.has(enc(k))) delete meta.t[k];
     saveMeta();

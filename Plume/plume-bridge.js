@@ -143,6 +143,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)) .tb-group .tb:not(.tb-labelled):not(#cn-name):not(#cn-zoom):not(#para-btn):not(#font-btn):not(#size-btn):not(#st-file):not(#st-lang){width:34px!important;min-width:34px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app :is(body > header.bar,#studio > .st-bar,#carnet > .cn-bar:not(.cn-dock)) .tb-group .tb svg:not(.cn-fl){width:18px!important;height:18px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app .library > .lib-head{box-sizing:border-box!important;height:52px!important;min-height:52px!important;padding:7px 12px 7px 24px!important;align-items:center!important}
+html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac:not(.plume-fs) :is(.sec-barless .sec-bar-toggle,.bar-toggle){left:var(--mac-l)!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app:not(.plume-side-on) .library > .lib-head{padding-left:max(24px,var(--mac-l))!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app #lib-title{font-size:15px!important;line-height:20px!important;letter-spacing:0!important;font-weight:700!important;max-width:220px!important}
 html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):not(#r):not(#q).plume-mac.plume-app:not(.plume-side-on) #lib-title{max-width:calc(50vw - var(--bar-half) - var(--mac-l) - 16px)!important}
@@ -492,7 +493,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       soon();
     };
     const watch = () => {
-      new MutationObserver(soon).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'aria-checked', 'data-theme', 'data-uicol', 'data-section'] });
+      new MutationObserver(ms => { if (ms.some(m => !m.target.closest('.CodeMirror-scroll,#editor,.cn-scroll'))) soon(); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'aria-checked', 'data-theme', 'data-uicol', 'data-section'] });
       new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-uicol', 'data-section', 'style'] });
       addEventListener('focusin', soon); addEventListener('focusout', () => setTimeout(soon, 50)); addEventListener('resize', soon);
       soon();
@@ -927,7 +928,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           const pw = parseFloat(p.width), ph = parseFloat(p.height), pl = parseFloat(p.left), pt = parseFloat(p.top), pa = +p.opacity;
           if (!(pw > 0 && ph > 0) || isNaN(pl) || isNaN(pt) || pa < .01) continue;
           const pm0 = p.transform && p.transform !== 'none' ? new DOMMatrix(p.transform) : null;   // rond des interrupteurs, glissé à droite quand c'est allumé
-          const px = x + (parseFloat(c.borderLeftWidth) || 0) + pl + (pm0 ? pm0.e : 0), py = y + (parseFloat(c.borderTopWidth) || 0) + pt + (pm0 ? pm0.f : 0), pr = radiusOf(p, pw, ph);
+          const px = x + (parseFloat(c.borderLeftWidth) || 0) + pl + (parseFloat(p.marginLeft) || 0) + (pm0 ? pm0.e : 0), py = y + (parseFloat(c.borderTopWidth) || 0) + pt + (parseFloat(p.marginTop) || 0) + (pm0 ? pm0.f : 0), pr = radiusOf(p, pw, ph);
           ops.push({ t: 'save', a: pa });
           const pm = /url\(["']?(.*?)["']?\)/.exec(p.webkitMaskImage || p.maskImage || '');
           if (pm) { if (!transparent(p.backgroundColor)) ops.push({ t: 'mask', src: pm[1], x: px, y: py, w: pw, h: ph, fill: p.backgroundColor, grad: null }); }
@@ -1318,7 +1319,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           const tg = m.target;
           // tableau blanc qui bouge (carte, feuille) : rien à relire sur les bulles
           const te = tg.nodeType === 1 ? tg : tg.parentElement;
-          if (te && te.closest('.cn-mini,.cn-page')) continue;
+          if (te && te.closest('.cn-mini,.cn-page,.CodeMirror-scroll,.CodeMirror-vscrollbar,.CodeMirror-hscrollbar')) continue;
           if (tg.nodeType !== 1 && tg.parentElement && tg.parentElement.closest('.lgr')) continue;
           if (tg.nodeType === 1 && (tg.classList.contains('lg-thumb') || tg.closest('.lg-tint,.lgr') ||
               (m.attributeName === 'style' && tg.closest('.lg-seg')) || (m.attributeName === 'class' && tg.classList.contains('lg-seg')))) continue;
@@ -1360,7 +1361,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
       addEventListener('scroll', ev => {
         if (ev.target === appScroll && !st.get(appScroll)?.holes?.length) { innerScrolled = appScroll; innerScroll = performance.now(); return; }
         // une zone sans aucune bulle de verre (feuilles du carnet, bibliothèque, code) défile seule : rien à recalculer
-        if (ev.target !== document) { let any = false; for (const c of cands) if (!(c.pinAt && ev.target !== c.pinAt && ev.target.contains(c.pinAt)) && (ev.target.contains(c.e) || c.e.contains(ev.target))) { any = true; break; } if (!any) return; }
+        { let any = false; for (const c of cands) if (!(c.pinAt && ev.target !== c.pinAt && ev.target.contains(c.pinAt)) && (ev.target.contains(c.e) || c.e.contains(ev.target))) { any = true; break; } if (!any) return; }
         const b = bubbleOf(ev.target); if (b && b === ev.target) { innerScrolled = b; innerScroll = performance.now(); } if (b && b !== ev.target && ev.target !== document) dirty(b); kick(250); postNow(); }, { capture: true, passive: true });
       addEventListener('resize', () => { bump(); markAll(); kick(500); });
       if (window.visualViewport) { visualViewport.addEventListener('resize', () => kick(500)); visualViewport.addEventListener('scroll', () => kick(250)); }
@@ -1399,7 +1400,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(paint); };
     const start = () => {
-      const mo = new MutationObserver(ms => { if (ms.some(m => !(m.type === 'attributes' && (m.attributeName === 'data-pdiv' || (m.attributeName === 'style' && m.target.hasAttribute('data-pdiv')))))) kick(); });
+      const mo = new MutationObserver(ms => { if (ms.some(m => (m.target === document.body || /^(carnet|studio)$/.test(m.target.id) || m.target.closest('.cn-bar,.st-bar')) && !(m.type === 'attributes' && (m.attributeName === 'data-pdiv' || (m.attributeName === 'style' && m.target.hasAttribute('data-pdiv')))))) kick(); });
       mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
       addEventListener('resize', kick); kick();
     };
@@ -1597,9 +1598,8 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
           const key = 'c:' + ca.id, m = map[key], dirty = cnDirty[ca.id] || 0;
           const quiet = leaving || !ca.open || Date.now() - lastInput > 6000;
           if ((!m || dirty > m.u) && quiet) {
-            const blob = await C.pdf();
-            const n = freeName(map, key, ca.kind === 'pdf' ? 'PDF' : 'Carnets', ca.name, 'pdf');
-            put(map, key, n, await b64Blob(blob), Date.now()); changed = true;
+            const at = Date.now(), blob = await C.pdf();   // null : un autre carnet a été ouvert pendant la copie, elle sera refaite plus tard
+            if (blob) { const n = freeName(map, key, ca.kind === 'pdf' ? 'PDF' : 'Carnets', ca.name, 'pdf'); put(map, key, n, await b64Blob(blob), at); changed = true; }
           }
         }
 
@@ -1774,6 +1774,7 @@ html.plume-app:not(#z):not(#y):not(#x):not(#w):not(#v):not(#u):not(#t):not(#s):n
 
   /* ---------- Impression système ---------- */
   window.print = () => H.plumePrint.postMessage({});
+  window.__plumeNativePrint = true;
 
   /* ---------- Couleur du haut de la page → zones autour (heure, batterie, barre de titre du Mac) ----------
      On empile les fonds (semi-transparents compris) de ce qui est affiché tout en haut, au milieu,

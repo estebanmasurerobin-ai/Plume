@@ -28,6 +28,7 @@ final class SyncFolder: NSObject {
     // Ce que la page a déjà reçu : nom de fichier → (date, taille). Lu et écrit seulement sur `io`.
     nonisolated(unsafe) private var seen: [String: (Date, Int)] = [:]
     nonisolated(unsafe) private var scanning = false
+    nonisolated(unsafe) private var unsent: [String: (URL, Data)] = [:]   // écritures refusées (iCloud plein, dossier absent) : réessayées à chaque tour
 
     private static let bookmarkKey = "plume-sync-folder"
     private static let dataName = "Données Plume"
@@ -166,6 +167,7 @@ final class SyncFolder: NSObject {
 
     private func start() {
         started = true
+        io.async { [weak self] in self?.seen = [:] }   // page rechargée : tout lui est renvoyé
         if timer == nil {
             timer = Timer.scheduledTimer(withTimeInterval: 4, repeats: true) { [weak self] _ in
                 Task { @MainActor in self?.scan() }
@@ -179,13 +181,22 @@ final class SyncFolder: NSObject {
         let name = Self.fileName(id), url = dir.appendingPathComponent(name), data = Data(v.utf8)
         io.async { [weak self] in
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            var err: NSError?
-            NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &err) { u in
-                try? data.write(to: u, options: .atomic)
-            }
-            if let a = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]) {
-                self?.seen[name] = (a.contentModificationDate ?? Date(), a.fileSize ?? data.count)
-            }
+            self?.put(name, url, data)
+        }
+    }
+
+    /// Sur `io` seulement
+    nonisolated private func put(_ name: String, _ url: URL, _ data: Data) {
+        var err: NSError?, done = false
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &err) { u in
+            done = (try? data.write(to: u, options: .atomic)) != nil
+        }
+        guard done else { unsent[name] = (url, data); return }
+        unsent[name] = nil
+        var fresh = url
+        fresh.removeAllCachedResourceValues()
+        if let a = try? fresh.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]) {
+            seen[name] = (a.contentModificationDate ?? Date(), a.fileSize ?? data.count)
         }
     }
 
@@ -198,6 +209,7 @@ final class SyncFolder: NSObject {
                 try? FileManager.default.removeItem(at: u)
             }
             self?.seen[name] = nil
+            self?.unsent[name] = nil
         }
     }
 
@@ -221,7 +233,8 @@ final class SyncFolder: NSObject {
                 items = (try? fm.contentsOfDirectory(at: u, includingPropertiesForKeys: keys, options: [])) ?? []
             }
             if items.isEmpty { items = (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: keys, options: [])) ?? [] }
-            var present = Set<String>()
+            for (name, w) in self.unsent { self.put(name, w.0, w.1) }
+            var present = Set<String>(), waiting: [String] = []   // waiting : dans le dossier, mais pas encore lisibles ici
             var changes: [[String: Any]] = []
             for url in items {
                 let file = url.lastPathComponent
@@ -229,6 +242,7 @@ final class SyncFolder: NSObject {
                 if file.hasPrefix("."), file.hasSuffix(".icloud") {
                     let real = String(file.dropFirst().dropLast(7))
                     present.insert(real)
+                    if let id = Self.docId(real) { waiting.append(id) }
                     try? fm.startDownloadingUbiquitousItem(at: dir.appendingPathComponent(real))
                     continue
                 }
@@ -245,7 +259,7 @@ final class SyncFolder: NSObject {
                 var data: Data?
                 var err: NSError?
                 NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &err) { u in data = try? Data(contentsOf: u) }
-                guard let data, let obj = try? JSONSerialization.jsonObject(with: data) else { continue }
+                guard let data, let obj = try? JSONSerialization.jsonObject(with: data) else { waiting.append(id); continue }
                 self.seen[file] = stamp
                 changes.append(["t": initial ? "added" : "modified", "id": id, "d": obj])
             }
@@ -254,8 +268,11 @@ final class SyncFolder: NSObject {
                 if let id = Self.docId(file) { changes.append(["t": "removed", "id": id]) }
             }
             if initial || !changes.isEmpty {
-                let batch = changes
-                Task { @MainActor in self.send(batch, initial: initial) }
+                let batch = changes, wait = waiting
+                Task { @MainActor in
+                    if initial, let d = try? JSONSerialization.data(withJSONObject: wait), let s = String(data: d, encoding: .utf8) { self.js("window.__plumeSyncWait = \(s)") }
+                    self.send(batch, initial: initial)
+                }
             }
         }
     }

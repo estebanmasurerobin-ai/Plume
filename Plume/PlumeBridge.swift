@@ -288,15 +288,20 @@ final class PlumeBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         #if os(iOS)
         let pc = UIPrintInteractionController.shared
         pc.printFormatter = webView.viewPrintFormatter()
-        pc.present(animated: true)
+        pc.present(animated: true) { [weak self] _, _, _ in Task { @MainActor in self?.printDone() } }
         #else
         let info = NSPrintInfo.shared
         let op = webView.printOperation(with: info)
         op.view?.frame = webView.bounds
-        if let w = webView.window { op.runModal(for: w, delegate: nil, didRun: nil, contextInfo: nil) }
-        else { _ = op.run() }
+        if let w = webView.window { op.runModal(for: w, delegate: self, didRun: #selector(printRan(_:success:info:)), contextInfo: nil) }
+        else { _ = op.run(); printDone() }
         #endif
     }
+    /// Fenêtre d'impression refermée : la page reprend son affichage normal, pas avant (sinon de grands blancs dans le PDF)
+    private func printDone() { webView.evaluateJavaScript("dispatchEvent(new Event('afterprint'))", completionHandler: nil) }
+    #if os(macOS)
+    @objc private func printRan(_ op: NSPrintOperation, success: Bool, info: UnsafeMutableRawPointer?) { printDone() }
+    #endif
 
     // MARK: - Navigation : les liens web s'ouvrent dans le navigateur
 
