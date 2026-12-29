@@ -103,7 +103,7 @@ final class PlumeSchemeHandler: NSObject, WKURLSchemeHandler {
             ("    if (it.t === 'ink') for (let k = 0; k < it.p.length; k += 3) add(it.p[k], it.p[k + 1], it.w / 2);\n", "    if (it.t === 'ink') { const c0 = bbC1.get(it.p), n = it.p.length; if (c0 && c0.n === n && c0.w === it.w && c0.a === it.p[0] && c0.z === it.p[n - 2]) return { ...c0.v }; for (let k = 0; k < n; k += 3) add(it.p[k], it.p[k + 1], it.w / 2); const v = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; bbC1.set(it.p, { n, w: it.w, a: it.p[0], z: it.p[n - 2], v }); return { ...v }; }\n"),
             ("  function bbox(it){\n    let x0", "  const bbC1 = new WeakMap();\n  function bbox(it){\n    let x0"),
             ("sizePage(0); if (!sharpCovers()) sharpNow(true); sharpSoon(); return; } // tableau blanc : sans bord", "sizePage(0); if (!sharpCovers()) sharpNow(true, true); clearTimeout(shT); shT = setTimeout(() => { const c = pageEls[0] && pageEls[0].querySelector('canvas.cn-sharp'); if (c && c._z !== z) sharp(); else sharpNow(true, true); }, 160); return; } // tableau blanc : sans bord"),
-            ("pnum(); stretch(); if (!sharpCovers()) sharpNow(true); sharpSoon();", "pnum(); stretch(); if (!sharpCovers()) sharpNow(true, true); sharpSoon();"),
+            ("pnum(); stretch(); if (!sharpCovers()) sharpNow(true); sharpSoon();", "pnum(); stretch(); if (!sharpCovers()) sharpNow('pan', true); sharpSoon();"),
         ] {
             if let r = html.range(of: old) { html.replaceSubrange(r, with: new) }
         }
@@ -141,7 +141,7 @@ final class PlumeSchemeHandler: NSObject, WKURLSchemeHandler {
         }
         let cnHook = "  async function printCarnet(){"
         if let r = html.range(of: cnHook) {
-            html.replaceSubrange(r, with: "  window.__plumeCn = { active: () => (cur && data && el) ? { id: cur.id, name: cur.name || 'Carnet', kind: cur.kind === 'pdf' ? 'pdf' : 'cn', open: !el.hidden } : null, pdf: async () => { await flush(); const parts = []; lightOut = true; try { for (let i = 0; i < data.pages.length; i++) { const { w, h } = sizeOf(i), s = Math.min(2, Math.sqrt(12e6 / (w * h))), c = await pageCanvas(i, s), b = await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); parts.push({ bytes: new Uint8Array(await b.arrayBuffer()), iw: c.width, ih: c.height, pw: w * .75, ph: h * .75 }); await new Promise(r => setTimeout(r, 0)); } } finally { lightOut = false; } return new Blob([makePDF(parts)], { type: 'application/pdf' }); } };\n" + cnHook)
+            html.replaceSubrange(r, with: "  window.__plumeCn = { active: () => (cur && data && el) ? { id: cur.id, name: cur.name || 'Carnet', kind: cur.kind === 'pdf' ? 'pdf' : 'cn', open: !el.hidden } : null, pdf: async () => { await flush(); const parts = [], own = cur.id; try { for (let i = 0; i < data.pages.length; i++) { const { w, h } = sizeOf(i), s = Math.min(2, Math.sqrt(12e6 / (w * h))), c = await pageCanvas(i, s, null, true), b = await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); if (!cur || cur.id !== own) return null; parts.push({ bytes: new Uint8Array(await b.arrayBuffer()), iw: c.width, ih: c.height, pw: w * .75, ph: h * .75 }); await new Promise(r => setTimeout(r, 0)); } } catch(e) { return null; } return new Blob([makePDF(parts)], { type: 'application/pdf' }); } };\n" + cnHook)
         }
         return Data(html.utf8)
     }

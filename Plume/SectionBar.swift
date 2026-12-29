@@ -7,6 +7,7 @@ import SwiftUI
 /// un appui ou un glissé touche le vrai onglet de la page (window.__plumeSection).
 struct SectionBar: View {
     @ObservedObject var model: PlumeModel
+    @State private var lit = true
     @State private var drag: CGFloat?        // position de la bulle pendant un glissé (nil = au repos)
     @GestureState private var pressing = false   // revient tout seul à false si le geste est annulé
     @State private var startKind: String?
@@ -91,7 +92,7 @@ struct SectionBar: View {
             // 0 = au repos (pastille discrète), 1 = touchée (verre clair)
             let k = min(1, max(0, (d.h - Self.restHeight) / (Self.pressHeight - Self.restHeight)))
             ZStack(alignment: .topLeading) {
-                Color.clear.frame(width: w, height: 66).modifier(GlassCapsule())
+                Color.clear.frame(width: w, height: 66).modifier(GlassCapsule(on: model.libOpen || lit)).modifier(Lit(open: model.libOpen, lit: $lit))
                 ZStack(alignment: .topLeading) {
                     // Bulle : goutte qui suit le doigt avec deux bords à ressort (le bord avant part vite, le bord
                     // arrière suit) : elle s'étire en glissant puis se reforme, comme partout ailleurs dans Plume.
@@ -192,6 +193,7 @@ struct SectionBar: View {
 /// La bulle est celle de la barre dessinée par Plume (goutte, déformation, couleur de chaque section).
 struct TopSectionBar: View {
     @ObservedObject var model: PlumeModel
+    @State private var lit = true
     @State private var drag: CGFloat?       // centre de la bulle pendant un glissé
     @GestureState private var pressing = false
     @State private var held = false         // Mac : bouton de la souris enfoncé
@@ -262,8 +264,9 @@ struct TopSectionBar: View {
             .accessibilityLabel("Rechercher")
         }
         .padding(.horizontal, Self.pad)
-        .background { Color.clear.modifier(GlassCapsule()) }
+        .background { Color.clear.modifier(GlassCapsule(on: model.libOpen || lit)) }
         .fixedSize()
+        .modifier(Lit(open: model.libOpen, lit: $lit))
     }
 
     #if os(macOS)
@@ -435,11 +438,24 @@ struct SideSymbol: View {
     }
 }
 
+/// Le verre s'éteint un peu après la fermeture de la bibliothèque (le temps que la barre s'efface)
+struct Lit: ViewModifier {
+    let open: Bool
+    @Binding var lit: Bool
+    func body(content: Content) -> some View {
+        content.task(id: open) {
+            if !open { try? await Task.sleep(for: .milliseconds(400)); if Task.isCancelled { return } }
+            lit = open
+        }
+    }
+}
+
 /// Verre Liquid Glass d'Apple en forme de pilule (matériau translucide avant iOS 26 / macOS 26).
 private struct GlassCapsule: ViewModifier {
+    var on = true   // éteint quand un fichier est ouvert : un verre invisible était recalculé à chaque image du défilement
     func body(content: Content) -> some View {
         if #available(iOS 26.0, macOS 26.0, *) {
-            content.glassEffect(.regular, in: Capsule())
+            content.glassEffect(on ? .regular : .identity, in: Capsule())
         } else {
             content
                 .background(.ultraThinMaterial, in: Capsule())

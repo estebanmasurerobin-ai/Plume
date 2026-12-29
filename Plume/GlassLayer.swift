@@ -382,6 +382,7 @@ private struct GlassPiece: View, Equatable {
     /// Mode sombre : assombri par la teinte prévue par Apple pour le verre, plus ou moins selon le réglage d'opacité
     /// des barres. Transparente = verre clair, on voit l'arrière bouger au travers.
     private var glass: Glass {
+        if item.kind == 0 && item.opacity < 0.35 { return .identity }   // bouton presque effacé : pas de verre invisible à recalculer
         guard scheme == .dark else { return .regular }
         let a = tint.count == 4 ? tint[3] : 0
         if a < 0 && item.menu { return .regular.tint(.black.opacity(0.55)) }
@@ -464,7 +465,7 @@ private struct GlassIcons: View, Equatable {
         .animation(.linear(duration: 0.03), value: item.thumbs)   // la page donne 60 positions par seconde : l'écran à 120 Hz reçoit aussi celles d'entre deux
         .modifier(Slide(item: item, live: live))
         .frame(width: item.rect.width, height: item.rect.height, alignment: .topLeading)
-        .mask(alignment: .topLeading) { Below(top: item.scroll == nil ? nil : item.head) }
+        .modifier(ScrollCut(item: item))
         .overlay(alignment: .topLeading) {
             if item.scroll != nil, item.head > 0, item.version >= 0, let im = image {
                 picture(im).resizable().interpolation(.high).frame(width: sz.width, height: sz.height).animation(nil, value: sz)
@@ -477,8 +478,8 @@ private struct GlassIcons: View, Equatable {
                 SideSymbol().frame(width: 44, height: 44).offset(x: c.x - 22, y: c.y - 22)
             }
         }
-        .clipShape(ScrollClip(radius: item.scroll == nil ? nil : item.radius))
-        .modifier(Placed(item: item, overflow: item.thumbs.isEmpty ? 40 : 200))
+        .modifier(ScrollRound(item: item))
+        .modifier(Placed(item: item))
     }
 
     /// Hauteur de la barre sous une bulle : celle du choix glissant dans un menu, sinon la bulle de verre elle-même
@@ -542,6 +543,20 @@ private struct Slide: ViewModifier {
     }
 }
 
+// Un masque oblige l'iPad à redessiner la bulle à part à chaque image du défilement : seulement là où il coupe vraiment quelque chose.
+private struct ScrollCut: ViewModifier {
+    let item: GlassItem
+    @ViewBuilder func body(content: Content) -> some View {
+        if item.scroll != nil { content.mask(alignment: .topLeading) { Below(top: item.head) } } else { content }
+    }
+}
+private struct ScrollRound: ViewModifier {
+    let item: GlassItem
+    @ViewBuilder func body(content: Content) -> some View {
+        if item.scroll != nil { content.clipShape(ScrollClip(radius: item.radius)) } else { content }
+    }
+}
+
 /// Ce qui défile s'arrête sous le titre fixe de la bulle (nil : rien n'est coupé)
 private struct Below: Shape {
     let top: CGFloat?
@@ -563,27 +578,27 @@ private struct ScrollClip: Shape {
 /// Place une bulle à sa position, coupée si besoin (barre qui défile), avec son opacité.
 private struct Placed: ViewModifier {
     let item: GlassItem
-    var overflow: CGFloat = 40   // marge où la bulle peut dépasser (ombre, goutte élargie)
     func body(content: Content) -> some View {
-        let it = item, w = it.rect.width, h = it.rect.height
-        content
-            .frame(width: w, height: h, alignment: .topLeading)
-            .mask(alignment: .topLeading) {
-                if let c = it.clip {
-                    // bord coupé en fondu : on voit que la barre continue, sans bout de bouton tranché
-                    let soft: CGFloat = min(0.5, 16 / max(1, c.width))
-                    let l: CGFloat = c.minX > it.rect.minX + 1 ? soft : 0, r: CGFloat = c.maxX < it.rect.maxX - 1 ? soft : 0
-                    LinearGradient(stops: [.init(color: .black.opacity(l > 0 ? 0 : 1), location: 0), .init(color: .black, location: l),
-                                           .init(color: .black, location: 1 - r), .init(color: .black.opacity(r > 0 ? 0 : 1), location: 1)],
-                                   startPoint: .leading, endPoint: .trailing)
-                        .frame(width: max(0, c.width), height: max(0, c.height))
-                        .offset(x: c.minX - it.rect.minX, y: c.minY - it.rect.minY)
-                } else {
-                    Rectangle().frame(width: w + 2 * overflow, height: h + 2 * overflow).offset(x: -overflow, y: -overflow)
-                }
+        cut(content.frame(width: item.rect.width, height: item.rect.height, alignment: .topLeading))
+            .opacity(item.opacity)
+            .offset(x: item.rect.minX, y: item.rect.minY)
+    }
+    @ViewBuilder private func cut(_ content: some View) -> some View {
+        let it = item
+        if let c = it.clip {
+            // bord coupé en fondu : on voit que la barre continue, sans bout de bouton tranché
+            let soft: CGFloat = min(0.5, 16 / max(1, c.width))
+            let l: CGFloat = c.minX > it.rect.minX + 1 ? soft : 0, r: CGFloat = c.maxX < it.rect.maxX - 1 ? soft : 0
+            content.mask(alignment: .topLeading) {
+                LinearGradient(stops: [.init(color: .black.opacity(l > 0 ? 0 : 1), location: 0), .init(color: .black, location: l),
+                                       .init(color: .black, location: 1 - r), .init(color: .black.opacity(r > 0 ? 0 : 1), location: 1)],
+                               startPoint: .leading, endPoint: .trailing)
+                    .frame(width: max(0, c.width), height: max(0, c.height))
+                    .offset(x: c.minX - it.rect.minX, y: c.minY - it.rect.minY)
             }
-            .opacity(it.opacity)
-            .offset(x: it.rect.minX, y: it.rect.minY)
+        } else {
+            content
+        }
     }
 }
 
